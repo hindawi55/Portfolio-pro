@@ -1,7 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Language, PhotoSeries } from './types';
-import { translations } from './data/translations';
-import { photoSeriesData, getPhotoUrl } from './data/portfolioData';
+import { getPhotoUrl } from './data/portfolioData';
 import { ClientSession } from './data/clientPortalData';
 import { Loader } from './components/Loader';
 import { CustomCursor } from './components/CustomCursor';
@@ -82,12 +81,37 @@ export const App: React.FC = () => {
   const [lightboxInitialMode, setLightboxInitialMode] = useState<'default' | 'exif' | 'wallart'>('default');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [activeClientSession, setActiveClientSession] = useState<ClientSession | null>(null);
+  const [isCloudClientSession, setIsCloudClientSession] = useState<boolean>(false);
+  const [clientFavorites, setClientFavorites] = useState<Record<string, boolean>>({});
+  const [clientNotes, setClientNotes] = useState<Record<string, string>>({});
+  const [clientRatings, setClientRatings] = useState<Record<string, number>>({});
   const [isClientIsolated, setIsClientIsolated] = useState<boolean>(false);
   const [isClientPortalOpen, setIsClientPortalOpen] = useState<boolean>(false);
   const [isCVDossierOpen, setIsCVDossierOpen] = useState<boolean>(false);
   const [isAdminStudioOpen, setIsAdminStudioOpen] = useState<boolean>(false);
+  const [portalLaunchKey, setPortalLaunchKey] = useState<number>(0);
+  const preloadedUrlsRef = useRef<Set<string>>(new Set());
 
-  const { layout, seo } = useSiteCMS();
+  const { cloudLoaded, layout, seo, portfolioSeries, getTranslation } = useSiteCMS();
+  const activeDict = getTranslation(currentLang);
+  const clientSelectedCount = Object.values(clientFavorites).filter(Boolean).length;
+
+  useEffect(() => {
+    if (!cloudLoaded) return;
+    safeRun(
+      'App.Locale',
+      'applyDefaultCmsLanguage',
+      () => {
+        const hasUrlOverride = new URLSearchParams(window.location.search).get('lang');
+        const hasSessionChoice = sessionStorage.getItem('eao_session_lang');
+        if (!hasUrlOverride && !hasSessionChoice && (layout.defaultLang === 'ar' || layout.defaultLang === 'en')) {
+          setCurrentLang(layout.defaultLang);
+        }
+      },
+      undefined,
+      'warning'
+    );
+  }, [cloudLoaded, layout.defaultLang]);
 
   // Sync document language, direction, and dynamic White-Label SEO metadata
   useEffect(() => {
@@ -95,7 +119,7 @@ export const App: React.FC = () => {
     document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
     document.body.setAttribute('dir', currentLang === 'ar' ? 'rtl' : 'ltr');
 
-    const customTitle = (currentLang === 'ar' ? seo.siteTitleAr : seo.siteTitleEn) || translations[currentLang].pageTitle;
+    const customTitle = (currentLang === 'ar' ? seo.siteTitleAr : seo.siteTitleEn) || activeDict.pageTitle;
     const customDesc = (currentLang === 'ar' ? seo.metaDescriptionAr : seo.metaDescriptionEn) || '';
     document.title = customTitle;
 
@@ -123,6 +147,7 @@ export const App: React.FC = () => {
     seo.metaDescriptionAr,
     seo.metaDescriptionEn,
     seo.ogImageUrl,
+    activeDict.pageTitle,
   ]);
 
   // Listen for hash and pathname triggers: #portal?pin=..., /admin or /studio, #cv-dossier
@@ -175,37 +200,55 @@ export const App: React.FC = () => {
     };
   }, []);
 
-  // Image preloading in idle time
+  // Preload active CMS portfolio images in idle time without duplicate fetches
   useEffect(() => {
+    let cancelled = false;
+    let timerId: ReturnType<typeof globalThis.setTimeout> | undefined;
+    let idleId: number | undefined;
+
     safeRun(
       'App.Preloader',
       'preloadPortfolioPhotos',
       () => {
         const urls: string[] = [];
-        photoSeriesData.forEach((series) => {
+        portfolioSeries.forEach((series) => {
           series.photos.forEach((photo) => {
-            urls.push(getPhotoUrl(series.folder, photo.file));
+            const url = getPhotoUrl(series.folder, photo.file);
+            if (url && !preloadedUrlsRef.current.has(url)) {
+              preloadedUrlsRef.current.add(url);
+              urls.push(url);
+            }
           });
         });
 
+        if (urls.length === 0) return;
+
         let qIdx = 0;
         const loadNext = () => {
-          if (qIdx >= urls.length) return;
+          if (cancelled || qIdx >= urls.length) return;
           const img = new Image();
           img.src = urls[qIdx++];
-          setTimeout(loadNext, 40);
+          timerId = globalThis.setTimeout(loadNext, 40);
         };
 
-        if ('requestIdleCallback' in window) {
-          window.requestIdleCallback(() => loadNext());
+        if (typeof window.requestIdleCallback === 'function') {
+          idleId = window.requestIdleCallback(() => loadNext());
         } else {
-          setTimeout(loadNext, 200);
+          timerId = globalThis.setTimeout(loadNext, 200);
         }
       },
       undefined,
       'warning'
     );
-  }, []);
+
+    return () => {
+      cancelled = true;
+      if (timerId !== undefined) globalThis.clearTimeout(timerId);
+      if (idleId !== undefined && typeof window.cancelIdleCallback === 'function') {
+        window.cancelIdleCallback(idleId);
+      }
+    };
+  }, [portfolioSeries]);
 
   const toggleLanguage = () => {
     setCurrentLang((prev) => {
@@ -245,6 +288,41 @@ export const App: React.FC = () => {
     }, 4000);
   };
 
+  // Allows the photographer/admin to launch any client's live proofing portal in 1 click
+  const handleOpenClientSessionFromAdmin = (pin: string) => {
+    const trimmedPin = pin.trim();
+    if (!trimmedPin) return;
+    setActiveClientSession(null);
+    setIsCloudClientSession(false);
+    setClientFavorites({});
+    setClientNotes({});
+    setClientRatings({});
+    setIsClientIsolated(false);
+    setPortalLaunchKey((prev) => prev + 1);
+
+    safeRun(
+      'App.Router',
+      'openClientSessionFromAdmin',
+      () => {
+        const path = window.location.pathname || '';
+        const basePath =
+          path === '/admin' ||
+          path.startsWith('/admin/') ||
+          path === '/studio' ||
+          path.startsWith('/studio/')
+            ? '/'
+            : path;
+        const targetUrl = `${basePath}${window.location.search}#portal?pin=${encodeURIComponent(trimmedPin)}`;
+        history.replaceState(null, '', targetUrl);
+      },
+      undefined,
+      'warning'
+    );
+
+    setIsAdminStudioOpen(false);
+    setIsClientPortalOpen(true);
+  };
+
   return (
     <>
       {!isAdminStudioOpen && (
@@ -262,7 +340,12 @@ export const App: React.FC = () => {
               onToggleIsolated={() => setIsClientIsolated(!isClientIsolated)}
               onLockAndExit={() => {
                 setActiveClientSession(null);
+                setIsCloudClientSession(false);
+                setClientFavorites({});
+                setClientNotes({});
+                setClientRatings({});
                 setIsClientIsolated(false);
+                setIsClientPortalOpen(false);
                 showToast(
                   currentLang === 'ar' ? 'تم قفل جلسة العميل والخروج بأمان' : 'Client session locked'
                 );
@@ -274,12 +357,18 @@ export const App: React.FC = () => {
             <ClientPortalHeader
               currentLang={currentLang}
               activeSession={activeClientSession}
+              selectedCount={clientSelectedCount}
               onToggleLang={toggleLanguage}
               onToggleIsolated={() => setIsClientIsolated(false)}
               isIsolated={true}
               onLogout={() => {
                 setActiveClientSession(null);
+                setIsCloudClientSession(false);
+                setClientFavorites({});
+                setClientNotes({});
+                setClientRatings({});
                 setIsClientIsolated(false);
+                setIsClientPortalOpen(false);
                 showToast(currentLang === 'ar' ? 'تم قفل جلسة العميل والخروج بأمان' : 'Client session locked');
               }}
             />
@@ -314,7 +403,24 @@ export const App: React.FC = () => {
                 onOpenLightbox={handleOpenLightbox}
                 isIsolatedMode={true}
                 onToggleIsolatedMode={setIsClientIsolated}
-                onSessionStateChange={setActiveClientSession}
+                sharedSession={activeClientSession}
+                sharedIsCloudSession={isCloudClientSession}
+                sharedFavorites={clientFavorites}
+                sharedNotes={clientNotes}
+                sharedRatings={clientRatings}
+                onSessionStateChange={(session, isCloud) => {
+                  setActiveClientSession(session);
+                  if (typeof isCloud === 'boolean') setIsCloudClientSession(isCloud);
+                  if (!session) {
+                    setIsCloudClientSession(false);
+                    setClientFavorites({});
+                    setClientNotes({});
+                    setClientRatings({});
+                  }
+                }}
+                onFavoritesChange={setClientFavorites}
+                onNotesChange={setClientNotes}
+                onRatingsChange={setClientRatings}
                 onClose={() => {
                   setIsClientIsolated(false);
                   setIsClientPortalOpen(false);
@@ -410,12 +516,30 @@ export const App: React.FC = () => {
               onReset={() => setIsClientPortalOpen(false)}
             >
               <ClientPortal
+                key={portalLaunchKey}
                 currentLang={currentLang}
                 onShowToast={showToast}
                 onOpenLightbox={handleOpenLightbox}
                 isIsolatedMode={false}
                 onToggleIsolatedMode={setIsClientIsolated}
-                onSessionStateChange={setActiveClientSession}
+                sharedSession={activeClientSession}
+                sharedIsCloudSession={isCloudClientSession}
+                sharedFavorites={clientFavorites}
+                sharedNotes={clientNotes}
+                sharedRatings={clientRatings}
+                onSessionStateChange={(session, isCloud) => {
+                  setActiveClientSession(session);
+                  if (typeof isCloud === 'boolean') setIsCloudClientSession(isCloud);
+                  if (!session) {
+                    setIsCloudClientSession(false);
+                    setClientFavorites({});
+                    setClientNotes({});
+                    setClientRatings({});
+                  }
+                }}
+                onFavoritesChange={setClientFavorites}
+                onNotesChange={setClientNotes}
+                onRatingsChange={setClientRatings}
                 onClose={() => {
                   setIsClientPortalOpen(false);
                   safeRun(
@@ -488,6 +612,7 @@ export const App: React.FC = () => {
             currentLang={currentLang}
             onToggleLang={toggleLanguage}
             onShowToast={showToast}
+            onOpenClientSession={handleOpenClientSessionFromAdmin}
             onClose={() => {
               setIsAdminStudioOpen(false);
               safeRun(

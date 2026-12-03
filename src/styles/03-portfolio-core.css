@@ -149,6 +149,17 @@ body[dir='rtl'] .filter-btn.active::after {
   cursor: pointer;
 }
 
+.series-empty-stage {
+  min-height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  color: var(--text-muted);
+  text-align: center;
+  cursor: default;
+}
+
 .series-viewer-stage:hover .series-main-img {
   transform: scale(1.02);
 }
@@ -238,6 +249,8 @@ body[dir='rtl'] .filter-btn.active::after {
 .series-thumb-item {
   flex: 0 0 76px;
   height: 52px;
+  padding: 0;
+  font: inherit;
   border-radius: 6px;
   overflow: hidden;
   cursor: pointer;
@@ -246,6 +259,24 @@ body[dir='rtl'] .filter-btn.active::after {
   background: #101318;
   transition: all 0.25s ease;
   position: relative;
+}
+
+.portfolio-empty-state {
+  text-align: center;
+  padding: clamp(2rem, 5vw, 3.5rem) clamp(1.25rem, 4vw, 2rem);
+  background: var(--bg-card);
+  border: 1px dashed rgba(var(--accent-rgb), 0.35);
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-secondary);
+}
+
+.portfolio-empty-state i {
+  font-size: 1.85rem;
+  color: var(--accent);
 }
 
 .series-thumb-item:hover {

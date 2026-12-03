@@ -256,47 +256,341 @@ body[dir="ltr"] .lightbox-caption {
   color: var(--text-primary);
 }
 
-[data-theme-mode="light"] .navbar {
+[data-theme-mode="light"] .nav {
   background: rgba(248, 246, 242, 0.92);
-  border-bottom-color: var(--border);
+  border-bottom: 1px solid var(--border);
 }
 
-[data-theme-mode="light"] .navbar.scrolled {
+[data-theme-mode="light"] .nav.scrolled {
+  background: transparent;
+  border-bottom-color: transparent;
+}
+
+[data-theme-mode="light"] .nav.scrolled::before {
   background: rgba(255, 255, 255, 0.96);
+  border-bottom: 1px solid var(--border);
   box-shadow: 0 8px 28px rgba(15, 23, 42, 0.08);
+}
+
+[data-theme-mode="light"] .nav-control-capsule {
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+}
+
+[data-theme-mode="light"] .nav-control-capsule .capsule-btn:not(:hover) {
+  color: var(--text-primary);
+}
+
+[data-theme-mode="light"] .capsule-hamburger span {
+  background: var(--text-primary);
+}
+
+[data-theme-mode="light"] .nav-links a {
+  color: var(--text-secondary);
+}
+
+[data-theme-mode="light"] .nav-logo {
+  color: var(--text-primary);
 }
 
 [data-theme-mode="light"] .editorial-story-card,
 [data-theme-mode="light"] .cv-statement-box,
 [data-theme-mode="light"] .impact-matrix-card,
 [data-theme-mode="light"] .service-card,
-[data-theme-mode="light"] .contact-form-card,
+[data-theme-mode="light"] .mission-card,
+[data-theme-mode="light"] .series-card,
+[data-theme-mode="light"] .cv-summary-card,
+[data-theme-mode="light"] .cv-open-banner,
+[data-theme-mode="light"] .cv-content-card,
+[data-theme-mode="light"] .cv-list-item,
+[data-theme-mode="light"] .cv-award-card,
+[data-theme-mode="light"] .cv-gear-category-box,
+[data-theme-mode="light"] .cv-gear-item-card,
+[data-theme-mode="light"] .cv-client-pill,
+[data-theme-mode="light"] .timeline-card,
+[data-theme-mode="light"] .gear-editorial-item-box,
+[data-theme-mode="light"] .contact-form-container,
+[data-theme-mode="light"] .contact-form,
 [data-theme-mode="light"] .portal-lock-card,
 [data-theme-mode="light"] .portal-session-banner,
+[data-theme-mode="light"] .portal-toolbar,
 [data-theme-mode="light"] .proof-frameless-card,
-[data-theme-mode="light"] .dossier-modal-dialog {
+[data-theme-mode="light"] .client-footer-card,
+[data-theme-mode="light"] .dossier-modal-dialog,
+[data-theme-mode="light"] .cv-print-modal,
+[data-theme-mode="light"] .cv-printable-sheet,
+[data-theme-mode="light"] .editorial-chrono-node {
   background: var(--bg-card);
   border-color: var(--border);
   color: var(--text-primary);
   box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
 }
 
+[data-theme-mode="light"] .editorial-chrono-node {
+  border-color: var(--accent);
+  box-shadow: 0 4px 12px rgba(var(--accent-rgb), 0.22);
+}
+
+[data-theme-mode="light"] .dossier-status-dot {
+  border-color: var(--bg-card);
+}
+
+[data-theme-mode="light"] .cv-list-item:hover {
+  background: var(--bg-elevated);
+}
+
+[data-theme-mode="light"] .series-caption-bar,
+[data-theme-mode="light"] .series-inline-exif-drawer,
+[data-theme-mode="light"] .photo-action-capsule,
+[data-theme-mode="light"] .proof-card-actions,
+[data-theme-mode="light"] .proof-note-composer,
+[data-theme-mode="light"] .contact-trust-card,
+[data-theme-mode="light"] .wing-intro-bar,
+[data-theme-mode="light"] .dossier-modal-header,
+[data-theme-mode="light"] .dossier-wings-nav,
+[data-theme-mode="light"] .cv-modal-header,
+[data-theme-mode="light"] .cv-modal-footer,
+[data-theme-mode="light"] .client-suite-header,
+[data-theme-mode="light"] .client-header-status-capsule,
+[data-theme-mode="light"] .client-suite-footer,
+[data-theme-mode="light"] .client-active-ribbon {
+  background: var(--bg-elevated);
+  border-color: var(--border);
+  color: var(--text-primary);
+}
+
+[data-theme-mode="light"] .client-active-ribbon {
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+}
+
+[data-theme-mode="light"] .isolated-client-view {
+  background: var(--bg-dark);
+}
+
+[data-theme-mode="light"] .dossier-modal-header,
+[data-theme-mode="light"] .dossier-wings-nav,
+[data-theme-mode="light"] .dossier-mobile-menu {
+  background: var(--bg-card);
+  border-color: var(--border);
+}
+
+[data-theme-mode="light"] .dossier-mobile-menu {
+  box-shadow: 0 18px 42px rgba(15, 23, 42, 0.16);
+}
+
+[data-theme-mode="light"] .dossier-mobile-trigger {
+  background: rgba(var(--accent-rgb), 0.12);
+  border-color: rgba(var(--accent-rgb), 0.45);
+  color: var(--accent);
+}
+
+[data-theme-mode="light"] .dossier-mobile-menu-item {
+  color: var(--text-primary);
+}
+
+[data-theme-mode="light"] .dossier-mobile-menu-item:hover {
+  background: var(--bg-elevated);
+}
+
+[data-theme-mode="light"] .btn-series-nav,
+[data-theme-mode="light"] .btn-series-expand,
+[data-theme-mode="light"] .actionbar-btn,
+[data-theme-mode="light"] .mode-tab:not(.active),
+[data-theme-mode="light"] .cv-tab-btn:not(.active),
+[data-theme-mode="light"] .btn-secondary-luxe,
+[data-theme-mode="light"] .proof-action-btn:not(.proof-tool-dl):not(.has-note),
+[data-theme-mode="light"] .client-action-btn.lang-btn,
+[data-theme-mode="light"] .footer-client-link,
+[data-theme-mode="light"] .inline-exif-item,
+[data-theme-mode="light"] .inline-exif-close,
+[data-theme-mode="light"] .dossier-close-btn,
+[data-theme-mode="light"] .badge-tag,
+[data-theme-mode="light"] .dossier-pill-subtle,
+[data-theme-mode="light"] .client-session-tag,
+[data-theme-mode="light"] .portal-demo-toggle {
+  background: var(--bg-card);
+  border-color: var(--border);
+  color: var(--text-primary);
+}
+
+[data-theme-mode="light"] .portal-input-wrap input,
+[data-theme-mode="light"] .proof-note-composer textarea,
+[data-theme-mode="light"] .form-select option {
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border-color: var(--border);
+}
+
+[data-theme-mode="light"] .pin-vault-cell.is-revealed .pin-cell-input,
+[data-theme-mode="light"] .portal-recovery-trigger,
+[data-theme-mode="light"] .demo-chip,
+[data-theme-mode="light"] .cv-type-badge {
+  color: var(--accent);
+}
+
+[data-theme-mode="light"] .demo-chip {
+  background: rgba(var(--accent-rgb), 0.1);
+  border-color: rgba(var(--accent-rgb), 0.35);
+}
+
+/* Solid accent surfaces in Daylight mode use crisp white ink for >5:1 WCAG contrast */
+[data-theme-mode="light"] .btn-primary,
+[data-theme-mode="light"] .cv-tab-btn.active,
+[data-theme-mode="light"] .mode-tab.active,
+[data-theme-mode="light"] .capsule-cv-btn:hover,
+[data-theme-mode="light"] .footer-social a:hover,
+[data-theme-mode="light"] .service-card:hover .service-icon,
+[data-theme-mode="light"] .contact-item:hover .contact-item-icon,
+[data-theme-mode="light"] .cv-open-banner .banner-icon,
+[data-theme-mode="light"] .proof-action-btn.proof-tool-dl:hover,
+[data-theme-mode="light"] .portal-btn-share:hover,
+[data-theme-mode="light"] .footer-support-btn.email-btn:hover,
+[data-theme-mode="light"] .ribbon-btn-mode:hover,
+[data-theme-mode="light"] .demo-chip:hover:not(:disabled),
+[data-theme-mode="light"] .dossier-mobile-menu-item.is-primary .dossier-menu-icon,
+[data-theme-mode="light"] .exif-close:hover,
+[data-theme-mode="light"] .error-btn-primary {
+  color: #ffffff !important;
+}
+
+/* Emerald & semantic indicators calibrated for light cards */
+[data-theme-mode="light"] .portal-recovery-badge,
+[data-theme-mode="light"] .recovery-success-icon,
+[data-theme-mode="light"] .session-status-badge,
+[data-theme-mode="light"] .text-green,
+[data-theme-mode="light"] .footer-support-btn.whatsapp-btn,
+[data-theme-mode="light"] .vf-optical-mode.is-locked {
+  color: #047857 !important;
+}
+
+[data-theme-mode="light"] .footer-support-btn.whatsapp-btn:hover {
+  color: #ffffff !important;
+}
+
+/* Subtle light dividers & surfaces replacing dark white-alpha borders */
+[data-theme-mode="light"] .summary-badge-footer,
+[data-theme-mode="light"] .cv-timeline-item,
+[data-theme-mode="light"] .tech-specs-list li,
+[data-theme-mode="light"] .proof-card-actions,
+[data-theme-mode="light"] .portal-demo-bar,
+[data-theme-mode="light"] .client-footer-bottom,
+[data-theme-mode="light"] .sheet-section h4 {
+  border-color: var(--border);
+}
+
+[data-theme-mode="light"] .status-separator {
+  color: rgba(15, 23, 42, 0.22);
+}
+
+[data-theme-mode="light"] .proof-saved-note-pill {
+  background: rgba(var(--accent-rgb), 0.12);
+  color: var(--text-primary);
+}
+
+[data-theme-mode="light"] .proof-res-tag,
+[data-theme-mode="light"] .package-size-pill {
+  background: rgba(15, 23, 42, 0.05);
+  color: var(--text-secondary) !important;
+}
+
 [data-theme-mode="light"] .partner-name,
 [data-theme-mode="light"] .editorial-card-title,
 [data-theme-mode="light"] .dossier-name,
 [data-theme-mode="light"] .proof-photo-title,
-[data-theme-mode="light"] .vf-colophon-name {
+[data-theme-mode="light"] .vf-colophon-name,
+[data-theme-mode="light"] .summary-card-title,
+[data-theme-mode="light"] .cv-open-banner .banner-text h4,
+[data-theme-mode="light"] .form-header-title h4,
+[data-theme-mode="light"] .trust-card-text h6,
+[data-theme-mode="light"] .timeline-card h4,
+[data-theme-mode="light"] .gear-item-name,
+[data-theme-mode="light"] .inline-exif-title,
+[data-theme-mode="light"] .inline-exif-val,
+[data-theme-mode="light"] .brand-main,
+[data-theme-mode="light"] .card-top-header h5,
+[data-theme-mode="light"] .spec-val,
+[data-theme-mode="light"] .bottom-photographer,
+[data-theme-mode="light"] .session-name-chip,
+[data-theme-mode="light"] .ribbon-title strong,
+[data-theme-mode="light"] .footer-client-link:hover,
+[data-theme-mode="light"] .proof-action-btn:hover {
   color: var(--text-primary) !important;
 }
 
 [data-theme-mode="light"] .partner-role,
 [data-theme-mode="light"] .editorial-card-desc,
 [data-theme-mode="light"] .section-desc,
-[data-theme-mode="light"] .dossier-sub {
+[data-theme-mode="light"] .dossier-sub,
+[data-theme-mode="light"] .summary-card-body,
+[data-theme-mode="light"] .cv-open-banner .banner-text p,
+[data-theme-mode="light"] .trust-card-text p,
+[data-theme-mode="light"] .timeline-venue,
+[data-theme-mode="light"] .editorial-meta-row,
+[data-theme-mode="light"] .matrix-label,
+[data-theme-mode="light"] .wing-intro-bar,
+[data-theme-mode="light"] .inline-exif-label,
+[data-theme-mode="light"] .inline-exif-note-box,
+[data-theme-mode="light"] .exif-context-note,
+[data-theme-mode="light"] .card-desc,
+[data-theme-mode="light"] .spec-label,
+[data-theme-mode="light"] .bottom-credentials,
+[data-theme-mode="light"] .client-header-status-capsule,
+[data-theme-mode="light"] .ribbon-client-info,
+[data-theme-mode="light"] .dossier-wing-tab:not(.active),
+[data-theme-mode="light"] .client-footer-bottom,
+[data-theme-mode="light"] .footer-client-link {
   color: var(--text-secondary) !important;
 }
 
-/* 5. Mobile-First Touch Target Integrity (min 44px on interactive controls) */
+[data-theme-mode="light"] .portal-btn-logout,
+[data-theme-mode="light"] .ribbon-btn-logout,
+[data-theme-mode="light"] .client-action-btn.logout-btn {
+  color: #b91c1c;
+  border-color: rgba(185, 28, 28, 0.3);
+  background: rgba(239, 68, 68, 0.08);
+}
+
+@media (max-width: 768px) {
+  [data-theme-mode="light"] .nav-links {
+    background: var(--bg-card);
+    border-inline-start-color: var(--border);
+    box-shadow: -12px 0 36px rgba(15, 23, 42, 0.14);
+  }
+  [data-theme-mode="light"] .nav-drawer-brand-title,
+  [data-theme-mode="light"] .nav-links a,
+  [data-theme-mode="light"] .nav-drawer-close-btn,
+  [data-theme-mode="light"] .nav-drawer-portal-btn,
+  [data-theme-mode="light"] .nav-links a.nav-drawer-social-btn,
+  [data-theme-mode="light"] .nav-drawer-lang-btn {
+    color: var(--text-primary);
+    background: var(--bg-elevated);
+    border-color: var(--border);
+  }
+  [data-theme-mode="light"] .nav-drawer-divider,
+  [data-theme-mode="light"] .nav-drawer-footer {
+    border-color: var(--border);
+  }
+}
+
+/* 5. Tabular Numerals & Balanced Display Headlines */
+.matrix-number,
+.mission-number,
+.series-number,
+.lightbox-counter,
+.wing-badge-num,
+.selected-status strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.mission-card h4,
+.service-card h4,
+.portal-lock-card h3,
+.cv-open-banner .banner-text h4,
+.series-title {
+  text-wrap: balance;
+}
+
+/* 6. Mobile-First Touch Target Integrity (min 44px on interactive controls) */
 .btn,
 .filter-btn,
 .dossier-wing-tab,

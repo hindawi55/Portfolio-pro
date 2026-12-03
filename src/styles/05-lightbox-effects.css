@@ -324,6 +324,8 @@
 .lightbox-thumb {
   width: 60px;
   height: 44px;
+  padding: 0;
+  font: inherit;
   border-radius: 6px;
   overflow: hidden;
   flex-shrink: 0;
@@ -357,16 +359,17 @@
 .toast-notice {
   position: fixed;
   bottom: 30px;
-  right: 30px;
-  background: #12151b;
-  color: #e2b170;
-  border: 1px solid rgba(226, 177, 112, 0.4);
+  inset-inline-end: 24px;
+  max-width: min(440px, calc(100vw - 32px));
+  background: var(--bg-card);
+  color: var(--accent);
+  border: 1px solid rgba(var(--accent-rgb), 0.45);
   padding: 14px 24px;
   border-radius: 10px;
   font-size: 0.95rem;
-  z-index: 9999;
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6);
-  font-family: 'Cairo', sans-serif;
+  z-index: 10300;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+  font-family: inherit;
   backdrop-filter: blur(10px);
   animation: toastFadeIn 0.3s ease-out;
 }

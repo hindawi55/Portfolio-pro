@@ -29,5 +29,7 @@ export interface PhotoSeries {
   locationEn: string;
   date: string;
   folder: string;
+  order?: number;
+  visible?: boolean;
   photos: PhotoItem[];
 }

@@ -3,6 +3,7 @@ import { Language } from '../../types';
 import { useSiteCMS } from '../../context/SiteCMSContext';
 import { submitBookingInquiry } from '../../services/cmsService';
 import { safeRun } from '../../utils/errorDiagnostics';
+import { DEFAULT_LAYOUT_CONFIG, DEFAULT_SEO_CONFIG } from '../../types/cms';
 
 interface BookingInquiryFormProps {
   currentLang: Language;
@@ -15,12 +16,12 @@ export const BookingInquiryForm: React.FC<BookingInquiryFormProps> = ({
 }) => {
   const { getTranslation, seo, layout } = useSiteCMS();
   const t = getTranslation(currentLang);
-  const contactEmail = seo.contactEmail || 'alienaam634@gmail.com';
-  const waDigits = (seo.whatsappNumber || '249112135062').replace(/[^\d]/g, '');
+  const contactEmail = seo.contactEmail || DEFAULT_SEO_CONFIG.contactEmail;
+  const waDigits = (seo.whatsappNumber || DEFAULT_SEO_CONFIG.whatsappNumber).replace(/[^\d]/g, '');
   const brandName =
     currentLang === 'ar'
-      ? layout.brandNameAr || 'إنعام علي عثمان'
-      : layout.brandNameEn || 'Enaam Ali Osman';
+      ? layout.brandNameAr || DEFAULT_LAYOUT_CONFIG.brandNameAr
+      : layout.brandNameEn || DEFAULT_LAYOUT_CONFIG.brandNameEn;
 
   const [formData, setFormData] = useState({
     name: '',
@@ -262,15 +263,9 @@ export const BookingInquiryForm: React.FC<BookingInquiryFormProps> = ({
       <div className="form-unified-header">
         <div className="form-header-title">
           <i className="fas fa-calendar-check"></i>
-          <h4>
-            {currentLang === 'ar'
-              ? 'طلب مهمة تصوير أو حجز تغطية'
-              : 'Mission Inquiry & Booking Form'}
-          </h4>
+          <h4>{t.booking_form_title}</h4>
         </div>
-        <span className="form-header-badge">
-          {currentLang === 'ar' ? 'نموذج موحد وسريع' : 'Direct Booking'}
-        </span>
+        <span className="form-header-badge">{t.booking_form_badge}</span>
       </div>
 
       <form className="contact-form-inner unified-booking-form" onSubmit={(e) => void handleDirectCloudSubmit(e)}>
@@ -316,11 +311,7 @@ export const BookingInquiryForm: React.FC<BookingInquiryFormProps> = ({
 
         <div className="form-row">
           <div className="form-group">
-            <label htmlFor="bookingPhone">
-              {currentLang === 'ar'
-                ? 'رقم الهاتف / واتساب (اختياري)'
-                : 'Phone / WhatsApp (Optional)'}
-            </label>
+            <label htmlFor="bookingPhone">{t.booking_phone_label}</label>
             <input
               type="tel"
               id="bookingPhone"
@@ -419,21 +410,14 @@ export const BookingInquiryForm: React.FC<BookingInquiryFormProps> = ({
 
         <div className="form-group">
           <label htmlFor="bookingMessage">
-            {currentLang === 'ar'
-              ? 'موجز وأهداف المهمة المطلوبة'
-              : 'Mission Objectives & Scope of Work'}{' '}
-            <span className="text-accent">*</span>
+            {t.booking_scope_label} <span className="text-accent">*</span>
           </label>
           <textarea
             id="bookingMessage"
             name="message"
             required
             rows={4}
-            placeholder={
-              currentLang === 'ar'
-                ? 'اكتب نبذة عن أهداف التوثيق، الفئات المستهدفة، والمخرجات البصرية المطلوبة (تقارير، معارض، مواد تواصل)...'
-                : 'Describe mission goals, target communities, and expected visual deliverables (reports, advocacy, media)...'
-            }
+            placeholder={t.booking_scope_placeholder}
             value={formData.message}
             onChange={(e) => setFormData({ ...formData, message: e.target.value })}
           ></textarea>
@@ -451,9 +435,7 @@ export const BookingInquiryForm: React.FC<BookingInquiryFormProps> = ({
                 ? currentLang === 'ar'
                   ? 'جاري تسجيل الطلب...'
                   : 'Submitting Request...'
-                : currentLang === 'ar'
-                ? 'إرسال الطلب مباشرة للنظام'
-                : 'Submit Booking Request'}
+                : t.form_submit}
             </span>
           </button>
 
@@ -461,28 +443,20 @@ export const BookingInquiryForm: React.FC<BookingInquiryFormProps> = ({
             type="button"
             onClick={(e) => void handleWhatsAppSubmit(e)}
             className="btn btn-secondary-luxe btn-whatsapp-direct"
-            title={
-              currentLang === 'ar' ? 'إرسال مباشر عبر واتساب مع تلخيص البيانات' : 'Send via WhatsApp'
-            }
+            title={t.btn_send_whatsapp}
           >
             <i className="fab fa-whatsapp"></i>
-            <span>
-              {currentLang === 'ar' ? 'إرسال عبر واتساب' : 'Send via WhatsApp'}
-            </span>
+            <span>{t.btn_send_whatsapp}</span>
           </button>
 
           <button
             type="button"
             onClick={handleEmailSubmit}
             className="btn btn-secondary-luxe"
-            title={
-              currentLang === 'ar' ? 'إرسال رسمي عبر البريد الإلكتروني' : 'Send Official Email'
-            }
+            title={t.booking_email_btn}
           >
             <i className="fas fa-envelope"></i>
-            <span>
-              {currentLang === 'ar' ? 'إرسال بالبريد' : 'Send via Email'}
-            </span>
+            <span>{t.booking_email_btn}</span>
           </button>
         </div>
       </form>

@@ -105,9 +105,7 @@ export const Navigation: React.FC<NavigationProps> = ({
           <div className="nav-drawer-top-bar">
             <div className="nav-drawer-brand-chip">
               <span className="nav-drawer-brand-title">{brandText}</span>
-              <span className="nav-drawer-brand-sub">
-                {currentLang === 'ar' ? 'معرض التوثيق البصري' : 'Documentary Studio'}
-              </span>
+              <span className="nav-drawer-brand-sub">{t.nav_studio_subtitle}</span>
             </div>
             <button
               type="button"

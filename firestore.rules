@@ -158,10 +158,11 @@ service cloud.firestore {
 
     function isValidProofFeedback(data, sessionId, photoId) {
       return data.keys().hasAll(['sessionId', 'photoId', 'isFavorite', 'note', 'updatedAt']) &&
-        data.keys().hasOnly(['sessionId', 'photoId', 'isFavorite', 'note', 'updatedAt']) &&
+        data.keys().hasOnly(['sessionId', 'photoId', 'isFavorite', 'rating', 'note', 'updatedAt']) &&
         data.sessionId is string && data.sessionId == sessionId && isValidId(data.sessionId) &&
         data.photoId is string && data.photoId == photoId && isValidId(data.photoId) &&
         data.isFavorite is bool &&
+        (!('rating' in data) || (data.rating is number && data.rating >= 0 && data.rating <= 5)) &&
         data.note is string && data.note.size() <= 1000 &&
         data.updatedAt == request.time;
     }
@@ -292,7 +293,7 @@ service cloud.firestore {
           isValidProofFeedback(incoming(), sessionId, photoId) &&
           incoming().sessionId == existing().sessionId &&
           incoming().photoId == existing().photoId &&
-          incoming().diff(existing()).affectedKeys().hasOnly(['isFavorite', 'note', 'updatedAt']) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['isFavorite', 'rating', 'note', 'updatedAt']) &&
           exists(/databases/$(database)/documents/client_sessions/$(sessionId));
         allow delete: if isValidId(sessionId) && isValidId(photoId) && isAdmin();
       }

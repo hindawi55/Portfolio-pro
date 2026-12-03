@@ -168,7 +168,7 @@ export const AdminPortraitStudioCard: React.FC<AdminPortraitStudioCardProps> = (
               type="file"
               accept="image/jpeg,image/png,image/webp"
               onChange={handlePortraitUpload}
-              style={{ display: 'none' }}
+              className="sr-hidden-file-input"
             />
             <button
               type="button"
@@ -303,7 +303,7 @@ export const AdminPortraitStudioCard: React.FC<AdminPortraitStudioCardProps> = (
             </div>
           </div>
 
-          <div className="admin-save-bar" style={{ justifyContent: 'flex-start', paddingTop: 4 }}>
+          <div className="admin-save-bar admin-save-bar--start">
             <button
               type="button"
               className="admin-btn-primary"

@@ -1,6 +1,9 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Language } from '../types';
 import { ClientSession } from '../data/clientPortalData';
+import { useSiteCMS } from '../context/SiteCMSContext';
+import { DEFAULT_LAYOUT_CONFIG } from '../types/cms';
+import { computeSessionMetricsSummary } from '../utils/clientSessionMetrics';
 
 interface ClientPortalHeaderProps {
   currentLang: Language;
@@ -21,8 +24,24 @@ export const ClientPortalHeader: React.FC<ClientPortalHeaderProps> = ({
   isIsolated = true,
   onLogout,
 }) => {
+  const { layout } = useSiteCMS();
+  const brandText =
+    currentLang === 'ar'
+      ? layout.brandNameAr || DEFAULT_LAYOUT_CONFIG.brandNameAr
+      : layout.brandNameEn || DEFAULT_LAYOUT_CONFIG.brandNameEn;
+  const brandParts = brandText.trim().split(/\s+/);
+  const brandFirstWord = brandParts[0] || (currentLang === 'ar' ? 'إنعام' : 'ENAAM');
+  const brandRestWords = brandParts.slice(1).join(' ');
+
   const clientName = currentLang === 'ar' ? activeSession.clientNameAr : activeSession.clientNameEn;
   const projectTitle = currentLang === 'ar' ? activeSession.projectTitleAr : activeSession.projectTitleEn;
+  const metricsSummary = useMemo(
+    () => computeSessionMetricsSummary(activeSession.photos, currentLang),
+    [activeSession.photos, currentLang]
+  );
+  const displayPackageSize = activeSession.downloadUrl?.trim()
+    ? activeSession.packageSize || metricsSummary.packageSizeLabel
+    : metricsSummary.packageSizeLabel;
 
   return (
     <header className="client-suite-header">
@@ -30,8 +49,8 @@ export const ClientPortalHeader: React.FC<ClientPortalHeaderProps> = ({
         {/* Brand & Client Identification */}
         <div className="client-header-brand-group">
           <div className="client-brand-logo">
-            <span className="brand-main">ENAAM</span>
-            <span className="brand-accent">OSMAN</span>
+            <span className="brand-main">{brandFirstWord}</span>
+            {brandRestWords && <span className="brand-accent">{brandRestWords}</span>}
             <span className="client-suite-pill">
               <i className="fas fa-shield-alt"></i>
               <span>{currentLang === 'ar' ? 'مساحة تسليم العملاء' : 'VIP Client Suite'}</span>
@@ -56,7 +75,7 @@ export const ClientPortalHeader: React.FC<ClientPortalHeaderProps> = ({
           <span className="status-separator">|</span>
           <div className="status-item">
             <i className="fas fa-check-circle text-green"></i>
-            <span>{activeSession.packageSize}</span>
+            <span>{displayPackageSize}</span>
           </div>
         </div>
 

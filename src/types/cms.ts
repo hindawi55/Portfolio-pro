@@ -88,6 +88,7 @@ export interface ProofFeedbackRecord {
   sessionId: string;
   photoId: string;
   isFavorite: boolean;
+  rating?: number;
   note: string;
 }
 

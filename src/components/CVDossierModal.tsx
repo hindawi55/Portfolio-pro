@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Language } from '../types';
 import { useSiteCMS } from '../context/SiteCMSContext';
-import { FALLBACK_IMAGE_URL } from '../utils/assets';
+import { FALLBACK_IMAGE_URL, resolveAssetUrl } from '../utils/assets';
+import { DEFAULT_LAYOUT_CONFIG } from '../types/cms';
 import { copyTextSafely, safeRun, safeRunAsync } from '../utils/errorDiagnostics';
 import { downloadCVAsPdf } from '../utils/cvPdfGenerator';
 import { CVManifestoWing } from './cv/CVManifestoWing';
@@ -31,6 +32,14 @@ export const CVDossierModal: React.FC<CVDossierModalProps> = ({
   const menuContainerRef = useRef<HTMLDivElement>(null);
   const { cvDossier, layout, seo, getTranslation } = useSiteCMS();
   const t = getTranslation(currentLang);
+  const portraitSrc = layout.portraitUrl?.trim()
+    ? resolveAssetUrl(layout.portraitUrl.trim())
+    : FALLBACK_IMAGE_URL;
+  const focusY = typeof layout.portraitFocusY === 'number' ? layout.portraitFocusY : 38;
+  const brandDisplay =
+    currentLang === 'ar'
+      ? layout.brandNameAr || DEFAULT_LAYOUT_CONFIG.brandNameAr
+      : (layout.brandNameEn || DEFAULT_LAYOUT_CONFIG.brandNameEn).toUpperCase();
 
   useEffect(() => {
     const handleOutside = (e: MouseEvent | TouchEvent) => {
@@ -147,8 +156,9 @@ export const CVDossierModal: React.FC<CVDossierModalProps> = ({
           <div className="dossier-header-profile">
             <div className="dossier-avatar">
               <img
-                src={FALLBACK_IMAGE_URL}
-                alt="Enaam Ali Osman"
+                src={portraitSrc}
+                alt={brandDisplay}
+                style={{ objectPosition: `50% ${focusY}%` }}
                 onError={(e) => {
                   e.currentTarget.onerror = null;
                   e.currentTarget.src = FALLBACK_IMAGE_URL;
@@ -167,9 +177,7 @@ export const CVDossierModal: React.FC<CVDossierModalProps> = ({
                   {currentLang === 'ar' ? 'أرشيف توثيقي معتمد' : 'Accredited Archive'}
                 </span>
               </div>
-              <h2 className="dossier-name">
-                {currentLang === 'ar' ? 'إنعام علي عثمان' : 'ENAAM ALI OSMAN'}
-              </h2>
+              <h2 className="dossier-name">{brandDisplay}</h2>
               <p className="dossier-sub">
                 {currentLang === 'ar'
                   ? 'خبرة ميدانية موثقة في صحافة الصورة، التنمية، وتضخيم أصوات المجتمعات'

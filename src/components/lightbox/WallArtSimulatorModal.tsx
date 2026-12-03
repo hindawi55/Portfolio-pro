@@ -1,6 +1,7 @@
 import React from 'react';
 import { Language } from '../../types';
-import { translations } from '../../data/translations';
+import { useSiteCMS } from '../../context/SiteCMSContext';
+import { DEFAULT_LAYOUT_CONFIG, DEFAULT_SEO_CONFIG } from '../../types/cms';
 
 interface WallArtSimulatorModalProps {
   currentLang: Language;
@@ -23,7 +24,13 @@ export const WallArtSimulatorModal: React.FC<WallArtSimulatorModalProps> = ({
   onChangeFrameSize,
   onClose,
 }) => {
-  const t = translations[currentLang];
+  const { getTranslation, seo, layout } = useSiteCMS();
+  const t = getTranslation(currentLang);
+  const waDigits = (seo.whatsappNumber || DEFAULT_SEO_CONFIG.whatsappNumber).replace(/[^\d]/g, '');
+  const brandName =
+    currentLang === 'ar'
+      ? layout.brandNameAr || DEFAULT_LAYOUT_CONFIG.brandNameAr
+      : layout.brandNameEn || DEFAULT_LAYOUT_CONFIG.brandNameEn;
 
   const activeFrameLabel =
     frameType === 'black'
@@ -37,8 +44,8 @@ export const WallArtSimulatorModal: React.FC<WallArtSimulatorModalProps> = ({
 
   const orderText =
     currentLang === 'ar'
-      ? `مرحباً إنعام، أود الاستفسار عن طلب طباعة هذه اللوحة الجدارية:\n- العمل: "${caption}"\n- نوع الإطار: ${activeFrameLabel}\n- المقاس: ${activeSizeLabel}`
-      : `Hello Enaam, I would like to order a fine art print:\n- Artwork: "${caption}"\n- Frame: ${activeFrameLabel}\n- Dimension: ${activeSizeLabel}`;
+      ? `مرحباً ${brandName}، أود الاستفسار عن طلب طباعة هذه اللوحة الجدارية:\n- العمل: "${caption}"\n- نوع الإطار: ${activeFrameLabel}\n- المقاس: ${activeSizeLabel}`
+      : `Hello ${brandName}, I would like to order a fine art print:\n- Artwork: "${caption}"\n- Frame: ${activeFrameLabel}\n- Dimension: ${activeSizeLabel}`;
 
   return (
     <div className="wallart-modal-backdrop" onClick={onClose}>
@@ -157,7 +164,7 @@ export const WallArtSimulatorModal: React.FC<WallArtSimulatorModalProps> = ({
         {/* WhatsApp Print Order CTA */}
         <div className="wallart-action-footer">
           <a
-            href={`https://wa.me/249117789498?text=${encodeURIComponent(orderText)}`}
+            href={`https://wa.me/${waDigits}?text=${encodeURIComponent(orderText)}`}
             target="_blank"
             rel="noopener noreferrer"
             className="btn-wallart-order"

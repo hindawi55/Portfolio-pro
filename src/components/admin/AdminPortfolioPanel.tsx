@@ -111,25 +111,51 @@ export const AdminPortfolioPanel: React.FC<AdminPortfolioPanelProps> = ({
         </div>
 
         <div className="admin-grouped-list">
-          {portfolioSeries.map((series, idx) => (
-            <div key={series.id} className="admin-grouped-row">
-              <div className="admin-row-info">
-                <strong>
-                  #{series.number} · {isAr ? series.titleAr : series.titleEn}
-                </strong>
-                <span className="admin-row-meta">
-                  {series.photos.length} {isAr ? 'صورة' : 'photos'} · {series.category} · {series.date}
-                </span>
-              </div>
-              <div className="admin-row-actions">
-                <button
-                  type="button"
-                  className="admin-btn-secondary admin-btn-sm"
-                  onClick={() => setSelected({ ...series, order: idx, visible: true })}
-                >
-                  <i className="fas fa-edit"></i>
-                  <span>{isAr ? 'تعديل الصور والبيانات' : 'Edit Series'}</span>
-                </button>
+          {portfolioSeries.map((series, idx) => {
+            const isHiddenDraft = series.visible === false;
+            return (
+              <div key={series.id} className="admin-grouped-row">
+                <div className="admin-row-info">
+                  <div className="admin-row-info-inline">
+                    <strong>
+                      #{series.number} · {isAr ? series.titleAr : series.titleEn}
+                    </strong>
+                    <span
+                      className={`admin-status-badge ${
+                        isHiddenDraft ? 'status-archived' : 'status-booked'
+                      }`}
+                    >
+                      <i className={`fas ${isHiddenDraft ? 'fa-eye-slash' : 'fa-eye'}`}></i>
+                      <span>
+                        {isHiddenDraft
+                          ? isAr
+                            ? 'مخفية / مسودة'
+                            : 'Hidden Draft'
+                          : isAr
+                          ? 'منشورة'
+                          : 'Published'}
+                      </span>
+                    </span>
+                  </div>
+                  <span className="admin-row-meta">
+                    {series.photos.length} {isAr ? 'صورة' : 'photos'} · {series.category} · {series.date}
+                  </span>
+                </div>
+                <div className="admin-row-actions">
+                  <button
+                    type="button"
+                    className="admin-btn-secondary admin-btn-sm"
+                    onClick={() =>
+                      setSelected({
+                        ...series,
+                        order: typeof series.order === 'number' ? series.order : idx,
+                        visible: series.visible !== false,
+                      })
+                    }
+                  >
+                    <i className="fas fa-edit"></i>
+                    <span>{isAr ? 'تعديل الصور والبيانات' : 'Edit Series'}</span>
+                  </button>
                 <button
                   type="button"
                   className="admin-btn-danger admin-btn-sm"
@@ -141,7 +167,8 @@ export const AdminPortfolioPanel: React.FC<AdminPortfolioPanelProps> = ({
                 </button>
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       </section>
     </div>

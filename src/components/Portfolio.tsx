@@ -30,6 +30,7 @@ export const Portfolio: React.FC<PortfolioProps> = ({ currentLang, onOpenLightbo
   };
 
   const filteredSeries = portfolioSeries.filter((series) => {
+    if (series.visible === false) return false;
     if (activeFilter === 'all') return true;
     return series.category === activeFilter || series.tags.includes(activeFilter);
   });
@@ -43,33 +44,43 @@ export const Portfolio: React.FC<PortfolioProps> = ({ currentLang, onOpenLightbo
       </div>
 
       {/* Filter Tabs */}
-      <div className="portfolio-filter reveal active">
+      <div className="portfolio-filter reveal active" role="group" aria-label={t.portfolio_title}>
         <button
+          type="button"
           className={`filter-btn ${activeFilter === 'all' ? 'active' : ''}`}
+          aria-pressed={activeFilter === 'all'}
           onClick={() => setActiveFilter('all')}
         >
           {t.filter_all}
         </button>
         <button
+          type="button"
           className={`filter-btn ${activeFilter === 'humanitarian' ? 'active' : ''}`}
+          aria-pressed={activeFilter === 'humanitarian'}
           onClick={() => setActiveFilter('humanitarian')}
         >
           {t.filter_humanitarian}
         </button>
         <button
+          type="button"
           className={`filter-btn ${activeFilter === 'community' ? 'active' : ''}`}
+          aria-pressed={activeFilter === 'community'}
           onClick={() => setActiveFilter('community')}
         >
           {t.filter_community}
         </button>
         <button
+          type="button"
           className={`filter-btn ${activeFilter === 'documentary' ? 'active' : ''}`}
+          aria-pressed={activeFilter === 'documentary'}
           onClick={() => setActiveFilter('documentary')}
         >
           {t.filter_documentary}
         </button>
         <button
+          type="button"
           className={`filter-btn ${activeFilter === 'workshops' ? 'active' : ''}`}
+          aria-pressed={activeFilter === 'workshops'}
           onClick={() => setActiveFilter('workshops')}
         >
           {t.filter_workshops}
@@ -78,6 +89,23 @@ export const Portfolio: React.FC<PortfolioProps> = ({ currentLang, onOpenLightbo
 
       {/* Series Cards Container */}
       <div className="portfolio-series-container" id="portfolioSeriesContainer">
+        {filteredSeries.length === 0 && (
+          <div className="portfolio-empty-state" role="status">
+            <i className="fas fa-images" aria-hidden="true"></i>
+            <p>
+              {currentLang === 'ar'
+                ? 'لا توجد سلاسل مصوّرة ضمن هذا التصنيف حالياً.'
+                : 'No photography series found in this category yet.'}
+            </p>
+            <button
+              type="button"
+              className="btn btn-outline"
+              onClick={() => setActiveFilter('all')}
+            >
+              {t.filter_all}
+            </button>
+          </div>
+        )}
         {filteredSeries.map((series) => {
           const safeMax = series.photos.length;
           const currentIndex = safeMax > 0 ? Math.min(getActiveIndex(series.id), safeMax - 1) : 0;
@@ -118,17 +146,7 @@ export const Portfolio: React.FC<PortfolioProps> = ({ currentLang, onOpenLightbo
               </div>
 
               {!currentPhoto ? (
-                <div
-                  className="series-viewer-stage"
-                  style={{
-                    minHeight: '220px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    padding: '32px',
-                    color: 'var(--text-muted)',
-                  }}
-                >
+                <div className="series-viewer-stage series-empty-stage">
                   <span>
                     {currentLang === 'ar'
                       ? 'لا توجد صور منشورة في هذه السلسلة بعد.'
@@ -144,6 +162,7 @@ export const Portfolio: React.FC<PortfolioProps> = ({ currentLang, onOpenLightbo
                       src={photoUrl}
                       alt={caption}
                       loading="eager"
+                      referrerPolicy="no-referrer"
                       onError={(e) => {
                         const target = e.currentTarget;
                         target.onerror = null;
@@ -234,7 +253,7 @@ export const Portfolio: React.FC<PortfolioProps> = ({ currentLang, onOpenLightbo
                         {currentLang === 'ar' ? 'الكاميرا' : 'Camera'}
                       </span>
                       <span className="inline-exif-val">
-                        {currentPhoto.camera || 'Sony Alpha 7 IV (Full-Frame)'}
+                        {currentPhoto.camera || (currentLang === 'ar' ? 'غير مضمّن في الملف' : 'Not embedded')}
                       </span>
                     </div>
                     <div className="inline-exif-item">
@@ -243,7 +262,7 @@ export const Portfolio: React.FC<PortfolioProps> = ({ currentLang, onOpenLightbo
                         {currentLang === 'ar' ? 'العدسة' : 'Lens'}
                       </span>
                       <span className="inline-exif-val">
-                        {currentPhoto.lens || 'FE 35mm f/1.4 GM'}
+                        {currentPhoto.lens || (currentLang === 'ar' ? 'غير مضمّن في الملف' : 'Not embedded')}
                       </span>
                     </div>
                     <div className="inline-exif-item">
@@ -252,7 +271,7 @@ export const Portfolio: React.FC<PortfolioProps> = ({ currentLang, onOpenLightbo
                         {currentLang === 'ar' ? 'التعريض' : 'Exposure'}
                       </span>
                       <span className="inline-exif-val">
-                        {currentPhoto.settings || '1/640s · f/2.2 · ISO 200'}
+                        {currentPhoto.settings || (currentLang === 'ar' ? 'غير مضمّن في الملف' : 'Not embedded')}
                       </span>
                     </div>
                     <div className="inline-exif-item">
@@ -325,9 +344,21 @@ export const Portfolio: React.FC<PortfolioProps> = ({ currentLang, onOpenLightbo
                   </div>
 
                   {/* Filmstrip Thumbnails */}
-                  <div className="series-filmstrip" role="tablist">
+                  <div
+                    className="series-filmstrip"
+                    role="tablist"
+                    aria-label={title}
+                  >
                     {series.photos.map((photo, pIdx) => (
-                      <div
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={pIdx === currentIndex}
+                        aria-label={
+                          currentLang === 'ar'
+                            ? photo.captionAr || `صورة ${pIdx + 1}`
+                            : photo.captionEn || `Photo ${pIdx + 1}`
+                        }
                         key={pIdx}
                         className={`series-thumb-item ${pIdx === currentIndex ? 'active' : ''}`}
                         onClick={() => handleSelectPhoto(series.id, pIdx, series.photos.length)}
@@ -338,13 +369,14 @@ export const Portfolio: React.FC<PortfolioProps> = ({ currentLang, onOpenLightbo
                           src={getPhotoUrl(series.folder, photo.file)}
                           alt={currentLang === 'ar' ? photo.captionAr : photo.captionEn}
                           loading="lazy"
+                          referrerPolicy="no-referrer"
                           onError={(e) => {
                             const target = e.currentTarget;
                             target.onerror = null;
                             target.src = FALLBACK_IMAGE_URL;
                           }}
                         />
-                      </div>
+                      </button>
                     ))}
                   </div>
 

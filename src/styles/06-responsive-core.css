@@ -42,10 +42,11 @@
     gap: 5px;
   }
   .about-grid .vf-seg-btn {
-    min-height: 44px;
-    padding-block: 6px;
-    padding-inline: 8px;
-    font-size: 0.69rem;
+    min-height: 26px;
+    height: 26px;
+    padding-block: 0;
+    padding-inline: 9px;
+    font-size: 0.68rem;
   }
   .about-grid .vf-colophon {
     width: 100%;
@@ -426,7 +427,6 @@
   .vf-stage {
     padding-block: 4px 12px;
   }
-  .vf-card,
   .vf-monograph {
     max-width: 340px;
   }

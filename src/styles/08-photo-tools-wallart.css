@@ -102,7 +102,8 @@
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   overflow-y: auto;
-  padding: 30px 16px 60px;
+  overflow-x: hidden;
+  padding: 16px 12px 12px;
   animation: portalModalFade 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -112,8 +113,14 @@
 }
 
 .portal-modal-dialog {
+  width: 100%;
   max-width: 1300px;
   margin: 0 auto;
+}
+
+.portal-modal-dialog .client-portal-section {
+  padding-inline: 0 !important;
+  padding-block: 12px 0 !important;
 }
 
 .portal-overlay-topbar {

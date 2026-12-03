@@ -391,10 +391,13 @@ export async function fetchProofFeedback(sessionId: string): Promise<ProofFeedba
     const snap = await getDocs(q);
     return snap.docs.map((d) => {
       const data = d.data();
+      const rawRating = typeof data.rating === 'number' ? Math.round(data.rating) : 0;
+      const clampedRating = Math.min(5, Math.max(0, rawRating));
       return {
         sessionId: String(data.sessionId),
         photoId: String(data.photoId),
         isFavorite: Boolean(data.isFavorite),
+        rating: clampedRating,
         note: String(data.note || ''),
       };
     });
@@ -407,16 +410,19 @@ export async function saveProofFeedback(
   sessionId: string,
   photoId: string,
   isFavorite: boolean,
-  note: string
+  note: string,
+  rating = 0
 ): Promise<void> {
   const safeSession = sanitizeId(sessionId);
   const safePhoto = sanitizeId(photoId);
   const path = `client_sessions/${safeSession}/proof_feedback/${safePhoto}`;
+  const safeRating = Math.min(5, Math.max(0, Math.round(Number(rating) || 0)));
   try {
     await setDoc(doc(db, 'client_sessions', safeSession, 'proof_feedback', safePhoto), {
       sessionId: safeSession,
       photoId: safePhoto,
       isFavorite: Boolean(isFavorite),
+      rating: safeRating,
       note: clampStr(note, 1000),
       updatedAt: serverTimestamp(),
     });

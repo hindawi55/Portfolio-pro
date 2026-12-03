@@ -3,17 +3,20 @@ import { Language } from '../../types';
 import { ClientProofPhoto } from '../../data/clientPortalData';
 import { useSiteCMS } from '../../context/SiteCMSContext';
 import { getPhotoUrl } from '../../data/portfolioData';
+import { FALLBACK_IMAGE_URL } from '../../utils/assets';
 
 interface PortalProofCardProps {
   currentLang: Language;
   photo: ClientProofPhoto;
   photoIndex: number;
   isFav: boolean;
+  rating?: number;
   savedNote?: string;
   isNoteComposerOpen: boolean;
   noteDraft: string;
   onOpenLightbox: (index: number, mode?: 'default' | 'exif' | 'wallart') => void;
   onToggleFavorite: (photoId: string, e?: React.MouseEvent) => void;
+  onRatePhoto: (photoId: string, rating: number, e?: React.MouseEvent) => void;
   onOpenNote: (photoId: string, e?: React.MouseEvent) => void;
   onChangeNoteDraft: (value: string) => void;
   onCancelNote: () => void;
@@ -26,11 +29,13 @@ export const PortalProofCard: React.FC<PortalProofCardProps> = ({
   photo,
   photoIndex,
   isFav,
+  rating = 0,
   savedNote,
   isNoteComposerOpen,
   noteDraft,
   onOpenLightbox,
   onToggleFavorite,
+  onRatePhoto,
   onOpenNote,
   onChangeNoteDraft,
   onCancelNote,
@@ -40,8 +45,17 @@ export const PortalProofCard: React.FC<PortalProofCardProps> = ({
   const { getTranslation } = useSiteCMS();
   const t = getTranslation(currentLang);
   const photoUrl = getPhotoUrl(photo.folder, photo.file);
+  const downloadTargetUrl = photo.masterUrl?.trim() || photoUrl;
   const title = currentLang === 'ar' ? photo.titleAr : photo.titleEn;
   const hasNote = !!savedNote;
+  const downloadTitle = photo.masterUrl?.trim()
+    ? currentLang === 'ar'
+      ? 'تحميل الملف الأصلي بدقة كاملة'
+      : 'Download Original Master'
+    : currentLang === 'ar'
+    ? `تحميل الصورة (${photo.filesize || 'ملف المعاينة'})`
+    : `Download (${photo.filesize || 'Proof file'})`;
+  const techSpecs = [photo.lens, photo.settings].filter((v) => Boolean(v && v.trim())).join(' · ');
 
   return (
     <div
@@ -55,7 +69,13 @@ export const PortalProofCard: React.FC<PortalProofCardProps> = ({
           alt={title}
           className="proof-img-art"
           loading="lazy"
+          referrerPolicy="no-referrer"
           onContextMenu={(e) => e.preventDefault()}
+          onError={(e) => {
+            const target = e.currentTarget;
+            target.onerror = null;
+            target.src = FALLBACK_IMAGE_URL;
+          }}
         />
 
         <div className="proof-top-badges">
@@ -115,11 +135,11 @@ export const PortalProofCard: React.FC<PortalProofCardProps> = ({
         <button
           type="button"
           className="proof-action-btn proof-tool-dl"
-          onClick={(e) => onDownloadSingle(photo.id, photoUrl, e)}
-          title="Download High-Res 24MP"
+          onClick={(e) => onDownloadSingle(photo.id, downloadTargetUrl, e)}
+          title={downloadTitle}
         >
           <i className="fas fa-arrow-down"></i>
-          <span>{photo.filesize}</span>
+          <span>{photo.filesize || (currentLang === 'ar' ? 'تحميل' : 'Save')}</span>
         </button>
       </div>
 
@@ -130,12 +150,48 @@ export const PortalProofCard: React.FC<PortalProofCardProps> = ({
           <span className="proof-res-tag">{photo.resolution}</span>
         </div>
 
-        {photo.lens && (
+        <div className="proof-rating-row">
+          <span className="proof-rating-label">
+            {currentLang === 'ar' ? 'التقييم:' : 'Rating:'}
+          </span>
+          <div
+            className="proof-stars-group"
+            role="group"
+            aria-label={
+              currentLang === 'ar'
+                ? `تقييم الصورة ${photo.id}`
+                : `Rate photo ${photo.id}`
+            }
+          >
+            {[1, 2, 3, 4, 5].map((star) => {
+              const isFilled = star <= rating;
+              return (
+                <button
+                  key={star}
+                  type="button"
+                  className={`proof-star-btn ${isFilled ? 'is-active' : ''}`}
+                  aria-pressed={rating === star}
+                  aria-label={
+                    currentLang === 'ar'
+                      ? `${star} من 5 نجوم`
+                      : `${star} of 5 stars`
+                  }
+                  onClick={(e) => onRatePhoto(photo.id, star, e)}
+                >
+                  <i className={isFilled ? 'fas fa-star' : 'far fa-star'}></i>
+                </button>
+              );
+            })}
+          </div>
+          <span className="proof-rating-value">
+            {rating > 0 ? `${rating}/5` : '—'}
+          </span>
+        </div>
+
+        {techSpecs && (
           <div className="proof-tech-sub">
             <i className="fas fa-circle-notch"></i>
-            <span>
-              {photo.lens} · {photo.settings}
-            </span>
+            <span>{techSpecs}</span>
           </div>
         )}
 
@@ -151,6 +207,7 @@ export const PortalProofCard: React.FC<PortalProofCardProps> = ({
             <button
               type="button"
               className="note-edit-icon"
+              aria-label={currentLang === 'ar' ? 'تعديل الملاحظة' : 'Edit retouch note'}
               onClick={(e) => onOpenNote(photo.id, e)}
             >
               <i className="fas fa-pen"></i>

@@ -210,7 +210,7 @@
   padding-block: var(--space-section-block);
   padding-inline: clamp(1.25rem, 5vw, 3.75rem);
   position: relative;
-  scroll-margin-top: 88px;
+  scroll-margin-top: calc(88px + var(--client-ribbon-h, 0px));
 }
 
 .section-header {
@@ -709,7 +709,7 @@ body[dir='rtl'] .vf-curtain-beam {
 /* Precision Rangefinder Corner Brackets & Eye-AF Box */
 .vf-hud {
   position: absolute;
-  inset: 14px;
+  inset: 8px;
   z-index: 3;
   pointer-events: none;
   animation: vfOpticalBreathe 5.2s ease-in-out infinite;
@@ -743,14 +743,14 @@ body[dir='rtl'] .vf-curtain-beam {
 }
 
 .vf-c-bl {
-  inset-block-end: 28px;
+  inset-block-end: 0;
   inset-inline-start: 0;
   border-block-end-width: 1.5px;
   border-inline-start-width: 1.5px;
 }
 
 .vf-c-br {
-  inset-block-end: 28px;
+  inset-block-end: 0;
   inset-inline-end: 0;
   border-block-end-width: 1.5px;
   border-inline-end-width: 1.5px;
@@ -995,31 +995,45 @@ body[dir='rtl'] .vf-monograph.is-focus-pulsing .vf-eye-af {
 .vf-seg-track {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 3px;
-  border-radius: 10px;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 8px;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(var(--accent-rgb), 0.24);
   flex-shrink: 0;
 }
 
 .vf-seg-btn {
+  position: relative;
   appearance: none;
   border: 1px solid transparent;
   background: transparent;
   color: var(--text-secondary);
-  min-height: 44px;
-  padding-block: 8px;
-  padding-inline: clamp(10px, 2.8vw, 15px);
-  border-radius: 7px;
-  font-size: clamp(0.72rem, 2.1vw, 0.78rem);
+  min-height: 28px;
+  height: 28px;
+  padding-block: 0;
+  padding-inline: clamp(10px, 2.2vw, 14px);
+  border-radius: 6px;
+  font-size: clamp(0.7rem, 1.9vw, 0.76rem);
   font-weight: 600;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
   white-space: nowrap;
   transition:
     background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1),
     color 0.2s ease,
     border-color 0.2s ease;
+}
+
+/* Preserve 44px accessible touch target height without visually inflating the pill */
+.vf-seg-btn::after {
+  content: '';
+  position: absolute;
+  inset-block: -8px;
+  inset-inline: -2px;
 }
 
 .vf-seg-btn:hover,
@@ -1128,6 +1142,11 @@ body[dir='rtl'] .vf-monograph.is-focus-pulsing .vf-eye-af {
 
 /* Respect accessibility reduced-motion preference */
 @media (prefers-reduced-motion: reduce) {
+  .hero-label,
+  .hero-title,
+  .hero-subtitle,
+  .hero-cta,
+  .hero-scroll,
   .vf-plate-glint,
   .vf-hud,
   .scroll-line,
@@ -1135,9 +1154,14 @@ body[dir='rtl'] .vf-monograph.is-focus-pulsing .vf-eye-af {
   .vf-curtain-beam,
   .vf-canvas.is-shutter .vf-shutter-veil {
     animation: none !important;
+    opacity: 1 !important;
   }
   .vf-canvas,
-  .vf-offset-plate {
+  .vf-offset-plate,
+  .mission-card:hover,
+  .service-card:hover,
+  .series-card:hover,
+  .btn:hover {
     transform: none !important;
   }
 }

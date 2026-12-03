@@ -70,9 +70,9 @@ export const AdminSeriesEditor: React.FC<AdminSeriesEditorProps> = ({
           file: optimized.dataUrl,
           captionAr: file.name.replace(/\.[^.]+$/, ''),
           captionEn: file.name.replace(/\.[^.]+$/, ''),
-          camera: exif.camera || 'Sony Alpha 7 IV',
-          lens: exif.lens || 'FE 35mm f/1.4 GM',
-          settings: exif.settings || '1/500s · f/2.0 · ISO 200',
+          camera: exif.camera || '',
+          lens: exif.lens || '',
+          settings: exif.settings || '',
           locationAr: draftSeries.locationAr,
           locationEn: draftSeries.locationEn,
         };
@@ -119,9 +119,9 @@ export const AdminSeriesEditor: React.FC<AdminSeriesEditorProps> = ({
       file: url,
       captionAr: `صورة رقم ${selected.photos.length + idx + 1}`,
       captionEn: `Documentary Frame #${selected.photos.length + idx + 1}`,
-      camera: 'Sony Alpha 7 IV',
-      lens: 'FE 35mm f/1.4 GM',
-      settings: '1/640s · f/2.2 · ISO 200',
+      camera: '',
+      lens: '',
+      settings: '',
       locationAr: selected.locationAr,
       locationEn: selected.locationEn,
     }));
@@ -329,7 +329,7 @@ export const AdminSeriesEditor: React.FC<AdminSeriesEditorProps> = ({
           multiple
           accept="image/jpeg,image/png,image/webp"
           onChange={handlePhotoFilesUpload}
-          style={{ display: 'none' }}
+          className="sr-hidden-file-input"
         />
 
         <div className="admin-photo-editor-list">

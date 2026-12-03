@@ -1,6 +1,11 @@
 import { Language } from '../types';
 import { CVData } from '../data/cvData';
-import { SiteLayoutConfig, SiteSeoConfig } from '../types/cms';
+import {
+  DEFAULT_LAYOUT_CONFIG,
+  DEFAULT_SEO_CONFIG,
+  SiteLayoutConfig,
+  SiteSeoConfig,
+} from '../types/cms';
 
 interface CVPdfExportOptions {
   lang: Language;
@@ -197,13 +202,13 @@ class EditorialPdfComposer {
 
     if (!isFirstPage) {
       ctx.fillStyle = '#0c0e12';
-      ctx.fillRect(0, 0, PAGE_W, 58);
+      ctx.fillRect(0, 0, PAGE_W, 54);
       ctx.fillStyle = '#e2b170';
-      ctx.fillRect(0, 58, PAGE_W, 3);
+      ctx.fillRect(0, 54, PAGE_W, 3);
       ctx.font = `700 18px ${this.fontStack}`;
       ctx.fillStyle = '#e2b170';
-      ctx.fillText(this.brandTitle, this.anchorX, 19);
-      this.y = 90;
+      ctx.fillText(this.brandTitle, this.anchorX, 17);
+      this.y = 82;
     } else {
       this.y = 0;
     }
@@ -215,15 +220,15 @@ class EditorialPdfComposer {
     }
   }
 
-  addSectionGap(extra = 12) {
-    if (this.y > 130) {
+  addSectionGap(extra = 10) {
+    if (this.y > 120) {
       this.y += extra;
     }
   }
 
   drawHeroBanner(subtitle: string, contactLine: string, stamp: string) {
     const ctx = this.ctx;
-    const bannerH = 232;
+    const bannerH = 224;
     ctx.fillStyle = '#0c0e12';
     ctx.fillRect(0, 0, PAGE_W, bannerH);
 
@@ -232,33 +237,33 @@ class EditorialPdfComposer {
     ctx.fillRect(0, bannerH, PAGE_W, 5);
 
     // Stamp badge
-    ctx.font = `700 16px ${this.fontStack}`;
+    ctx.font = `700 15.5px ${this.fontStack}`;
     ctx.fillStyle = '#e2b170';
-    ctx.fillText(stamp.toUpperCase(), this.anchorX, 30);
+    ctx.fillText(stamp.toUpperCase(), this.anchorX, 28);
 
     // Primary Name
-    ctx.font = `700 50px ${this.fontStack}`;
+    ctx.font = `700 48px ${this.fontStack}`;
     ctx.fillStyle = '#f8fafc';
-    ctx.fillText(this.brandTitle, this.anchorX, 64);
+    ctx.fillText(this.brandTitle, this.anchorX, 60);
 
     // Role / Subtitle
-    ctx.font = `500 22.5px ${this.fontStack}`;
+    ctx.font = `500 22px ${this.fontStack}`;
     ctx.fillStyle = '#e2e8f0';
-    ctx.fillText(subtitle, this.anchorX, 128);
+    ctx.fillText(subtitle, this.anchorX, 122);
 
     // Contact Strip
-    ctx.font = `500 18px ${this.fontStack}`;
+    ctx.font = `500 17.5px ${this.fontStack}`;
     ctx.fillStyle = '#e2b170';
-    ctx.fillText(contactLine, this.anchorX, 174);
+    ctx.fillText(contactLine, this.anchorX, 168);
 
-    this.y = bannerH + 30;
+    this.y = bannerH + 26;
   }
 
   drawStatsStrip(stats: { value: string; label: string }[]) {
-    this.ensureSpace(110);
+    this.ensureSpace(106);
     const ctx = this.ctx;
     const colW = CONTENT_W / stats.length;
-    const boxH = 92;
+    const boxH = 88;
 
     ctx.fillStyle = '#f4efe6';
     ctx.strokeStyle = '#d6c5a9';
@@ -273,8 +278,8 @@ class EditorialPdfComposer {
       if (i > 0) {
         const divX = MARGIN_X + i * colW;
         ctx.beginPath();
-        ctx.moveTo(divX, this.y + 16);
-        ctx.lineTo(divX, this.y + boxH - 16);
+        ctx.moveTo(divX, this.y + 15);
+        ctx.lineTo(divX, this.y + boxH - 15);
         ctx.strokeStyle = '#d6c5a9';
         ctx.stroke();
       }
@@ -282,47 +287,51 @@ class EditorialPdfComposer {
       ctx.save();
       ctx.textAlign = 'center';
       ctx.direction = 'ltr';
-      ctx.font = `700 31px ${this.fontStack}`;
+      ctx.font = `700 30px ${this.fontStack}`;
       ctx.fillStyle = '#744a14';
-      ctx.fillText(st.value, cellCenter, this.y + 14);
+      ctx.fillText(st.value, cellCenter, this.y + 13);
 
       ctx.direction = this.isRtl ? 'rtl' : 'ltr';
-      ctx.font = `600 16px ${this.fontStack}`;
+      ctx.font = `600 15.5px ${this.fontStack}`;
       ctx.fillStyle = '#1e293b';
-      ctx.fillText(st.label, cellCenter, this.y + 56);
+      ctx.fillText(st.label, cellCenter, this.y + 53);
       ctx.restore();
     });
 
-    this.y += boxH + 32;
+    this.y += boxH + 28;
   }
 
-  drawSectionHeader(title: string, minFirstItemReserve = 118) {
-    // Always reserve header + first item so headings are never orphaned at page bottom
-    this.ensureSpace(64 + minFirstItemReserve);
+  private renderSectionHeadingOnly(title: string) {
     const ctx = this.ctx;
-    ctx.font = `700 27px ${this.fontStack}`;
+    ctx.font = `700 26px ${this.fontStack}`;
     ctx.fillStyle = '#0b1120';
     ctx.fillText(title, this.anchorX, this.y);
 
-    const lineY = this.y + 40;
+    const lineY = this.y + 37;
     ctx.fillStyle = '#b88236';
-    ctx.fillRect(this.isRtl ? PAGE_W - MARGIN_X - 84 : MARGIN_X, lineY, 84, 3.5);
+    ctx.fillRect(this.isRtl ? PAGE_W - MARGIN_X - 82 : MARGIN_X, lineY, 82, 3.5);
     ctx.fillStyle = '#cbd5e1';
     ctx.fillRect(
-      this.isRtl ? MARGIN_X : MARGIN_X + 88,
+      this.isRtl ? MARGIN_X : MARGIN_X + 86,
       lineY + 1,
-      CONTENT_W - 88,
+      CONTENT_W - 86,
       1.5
     );
 
-    this.y += 60;
+    this.y += 54;
   }
 
-  drawParagraph(text: string, fontSize = 19, color = '#1e293b', extraBottom = 22) {
+  drawSectionHeader(title: string, minFirstItemReserve = 110) {
+    // Always reserve header + first item so headings are never orphaned at page bottom
+    this.ensureSpace(54 + minFirstItemReserve);
+    this.renderSectionHeadingOnly(title);
+  }
+
+  drawParagraph(text: string, fontSize = 18.5, color = '#1e293b', extraBottom = 18) {
     const ctx = this.ctx;
     ctx.font = `400 ${fontSize}px ${this.fontStack}`;
     const lines = wrapTextLines(ctx, text, CONTENT_W);
-    const lineHeight = Math.round(fontSize * 1.68);
+    const lineHeight = Math.round(fontSize * 1.65);
 
     for (const line of lines) {
       this.ensureSpace(lineHeight + 6);
@@ -338,69 +347,69 @@ class EditorialPdfComposer {
 
   drawMilestoneItem(meta: string, title: string, sub?: string, desc?: string) {
     const ctx = this.ctx;
-    const railInset = 22;
+    const railInset = 20;
     const availW = CONTENT_W - railInset;
 
     // Pre-measure exact lines for atomic page-break protection (zero mid-item splits)
-    ctx.font = `700 21.5px ${this.fontStack}`;
+    ctx.font = `700 21px ${this.fontStack}`;
     const titleLines = wrapTextLines(ctx, title, availW);
 
-    ctx.font = `600 18px ${this.fontStack}`;
+    ctx.font = `600 17.5px ${this.fontStack}`;
     const subLines = sub ? wrapTextLines(ctx, sub, availW) : [];
 
-    ctx.font = `400 17.5px ${this.fontStack}`;
+    ctx.font = `400 17px ${this.fontStack}`;
     const descLines = desc ? wrapTextLines(ctx, desc, availW) : [];
 
-    const metaH = meta ? 26 : 0;
-    const titleH = titleLines.length * 30;
-    const subH = subLines.length > 0 ? 4 + subLines.length * 26 : 0;
-    const descH = descLines.length > 0 ? 5 + descLines.length * 27 : 0;
+    const metaH = meta ? 24 : 0;
+    const titleH = titleLines.length * 28;
+    const subH = subLines.length > 0 ? 3 + subLines.length * 25 : 0;
+    const descH = descLines.length > 0 ? 4 + descLines.length * 25 : 0;
     const totalItemH = metaH + titleH + subH + descH;
 
-    this.ensureSpace(totalItemH + 22);
+    this.ensureSpace(totalItemH + 18);
 
-    const barX = this.isRtl ? PAGE_W - MARGIN_X - 4 : MARGIN_X;
+    const barX = this.isRtl ? PAGE_W - MARGIN_X - 3.5 : MARGIN_X;
     const textX = this.isRtl ? PAGE_W - MARGIN_X - railInset : MARGIN_X + railInset;
     const startY = this.y;
 
     if (meta) {
-      this.ctx.font = `700 15.5px ${this.fontStack}`;
+      this.ctx.font = `700 15px ${this.fontStack}`;
       this.ctx.fillStyle = '#744a14';
       this.ctx.fillText(meta, textX, this.y);
-      this.y += 26;
+      this.y += 24;
     }
 
-    this.ctx.font = `700 21.5px ${this.fontStack}`;
+    this.ctx.font = `700 21px ${this.fontStack}`;
     this.ctx.fillStyle = '#0b1120';
     for (const tl of titleLines) {
       this.ctx.fillText(tl, textX, this.y);
-      this.y += 30;
+      this.y += 28;
     }
 
     if (subLines.length > 0) {
-      this.y += 4;
-      this.ctx.font = `600 18px ${this.fontStack}`;
+      this.y += 3;
+      this.ctx.font = `600 17.5px ${this.fontStack}`;
       this.ctx.fillStyle = '#1e293b';
       for (const sl of subLines) {
         this.ctx.fillText(sl, textX, this.y);
-        this.y += 26;
+        this.y += 25;
       }
     }
 
     if (descLines.length > 0) {
-      this.y += 5;
-      this.ctx.font = `400 17.5px ${this.fontStack}`;
+      this.y += 4;
+      this.ctx.font = `400 17px ${this.fontStack}`;
       this.ctx.fillStyle = '#334155';
       for (const dl of descLines) {
         this.ctx.fillText(dl, textX, this.y);
-        this.y += 27;
+        this.y += 25;
       }
     }
 
     // Gold timeline rail aligned strictly with content block
     this.ctx.fillStyle = '#cc913d';
-    this.ctx.fillRect(barX, startY + 4, 4, Math.max(24, this.y - startY - 6));
-    this.y += 22;
+    this.ctx.fillRect(barX, startY + 3, 3.5, Math.max(22, this.y - startY - 5));
+    this.y += 18;
   }
 
   drawGearCategory(
@@ -408,26 +417,24 @@ class EditorialPdfComposer {
     items: { name: string; description: string }[]
   ) {
     if (!items.length) return;
-    const colGap = 22;
+    const colGap = 28;
     const halfW = (CONTENT_W - colGap) / 2;
-    const innerPadX = 18;
-    const innerPadY = 14;
+    const railInset = 16;
 
     const measureRow = (pair: { name: string; description: string }[]) => {
       const spanFull = pair.length === 1;
       const cellW = spanFull ? CONTENT_W : halfW;
-      const availW = cellW - innerPadX * 2;
+      const availW = cellW - railInset;
       const measured = pair.map((item) => {
-        this.ctx.font = `700 19px ${this.fontStack}`;
+        this.ctx.font = `700 18.5px ${this.fontStack}`;
         const nameLines = wrapTextLines(this.ctx, item.name, availW);
-        this.ctx.font = `400 16.5px ${this.fontStack}`;
+        this.ctx.font = `400 16px ${this.fontStack}`;
         const descLines = item.description
           ? wrapTextLines(this.ctx, item.description, availW)
           : [];
         const h =
-          innerPadY * 2 +
-          nameLines.length * 26 +
-          (descLines.length > 0 ? 5 + descLines.length * 24 : 0);
+          nameLines.length * 25 +
+          (descLines.length > 0 ? 4 + descLines.length * 23 : 0);
         return { item, nameLines, descLines, h };
       });
       return {
@@ -438,167 +445,197 @@ class EditorialPdfComposer {
       };
     };
 
-    const firstPair = items.slice(0, 2);
-    const firstRow = measureRow(firstPair);
-    const pillH = 34;
+    const firstRow = measureRow(items.slice(0, 2));
+    const catHeaderH = 34;
 
-    // Ensure category header band stays attached to at least its first row
-    this.ensureSpace(pillH + 14 + firstRow.rowH + 16);
+    // Keep open category heading paired with its first row
+    this.ensureSpace(catHeaderH + firstRow.rowH + 14);
 
-    ctxFillCategoryBand: {
-      this.ctx.fillStyle = '#f4efe6';
-      this.ctx.fillRect(MARGIN_X, this.y, CONTENT_W, pillH);
-      this.ctx.fillStyle = '#b88236';
-      this.ctx.fillRect(
-        this.isRtl ? PAGE_W - MARGIN_X - 4 : MARGIN_X,
-        this.y,
-        4,
-        pillH
-      );
-      this.ctx.font = `700 15.5px ${this.fontStack}`;
-      this.ctx.fillStyle = '#744a14';
-      this.ctx.fillText(
-        categoryTitle.toUpperCase(),
-        this.isRtl ? PAGE_W - MARGIN_X - 16 : MARGIN_X + 16,
-        this.y + 9
-      );
-      this.y += pillH + 14;
-      break ctxFillCategoryBand;
-    }
+    // Open archival subheading with thin underline rule (no heavy box/fill)
+    this.ctx.font = `700 15.5px ${this.fontStack}`;
+    this.ctx.fillStyle = '#744a14';
+    this.ctx.fillText(categoryTitle.toUpperCase(), this.anchorX, this.y);
+
+    const subRuleY = this.y + 23;
+    this.ctx.fillStyle = '#cc913d';
+    this.ctx.fillRect(
+      this.isRtl ? PAGE_W - MARGIN_X - 42 : MARGIN_X,
+      subRuleY,
+      42,
+      2
+    );
+    this.ctx.fillStyle = '#e5ddd0';
+    this.ctx.fillRect(
+      this.isRtl ? MARGIN_X : MARGIN_X + 46,
+      subRuleY + 0.5,
+      CONTENT_W - 46,
+      1
+    );
+    this.y += catHeaderH;
 
     for (let i = 0; i < items.length; i += 2) {
       const pair = items.slice(i, i + 2);
       const row = i === 0 ? firstRow : measureRow(pair);
       if (i > 0) {
-        this.ensureSpace(row.rowH + 16);
+        this.ensureSpace(row.rowH + 14);
       }
 
       row.measured.forEach((m, colIdx) => {
         const visualCol = this.isRtl && !row.spanFull ? 1 - colIdx : colIdx;
-        const cardX = MARGIN_X + (row.spanFull ? 0 : visualCol * (halfW + colGap));
-        const cardY = this.y;
+        const colX = MARGIN_X + (row.spanFull ? 0 : visualCol * (halfW + colGap));
+        const itemStartY = this.y;
 
-        this.ctx.fillStyle = '#f9f7f2';
-        this.ctx.strokeStyle = '#dfd2bc';
-        this.ctx.lineWidth = 1.2;
-        this.ctx.fillRect(cardX, cardY, row.cellW, row.rowH);
-        this.ctx.strokeRect(cardX, cardY, row.cellW, row.rowH);
-
-        // Subtle side accent bar per equipment spec card
-        this.ctx.fillStyle = '#cc913d';
-        this.ctx.fillRect(
-          this.isRtl ? cardX + row.cellW - 3.5 : cardX,
-          cardY,
-          3.5,
-          row.rowH
-        );
-
-        let curY = cardY + innerPadY;
+        const railX = this.isRtl ? colX + row.cellW - 3.5 : colX;
         const textAnchorX = this.isRtl
-          ? cardX + row.cellW - innerPadX
-          : cardX + innerPadX;
+          ? colX + row.cellW - railInset
+          : colX + railInset;
 
-        this.ctx.font = `700 19px ${this.fontStack}`;
+        let curY = itemStartY;
+
+        this.ctx.font = `700 18.5px ${this.fontStack}`;
         this.ctx.fillStyle = '#0b1120';
         for (const nl of m.nameLines) {
           this.ctx.fillText(nl, textAnchorX, curY);
-          curY += 26;
+          curY += 25;
         }
 
         if (m.descLines.length > 0) {
-          curY += 5;
-          this.ctx.font = `400 16.5px ${this.fontStack}`;
+          curY += 4;
+          this.ctx.font = `400 16px ${this.fontStack}`;
           this.ctx.fillStyle = '#334155';
           for (const dl of m.descLines) {
             this.ctx.fillText(dl, textAnchorX, curY);
-            curY += 24;
+            curY += 23;
           }
         }
+
+        // Consistent gold side rail matching Sections 02-04 (zero card box)
+        this.ctx.fillStyle = '#cc913d';
+        this.ctx.fillRect(
+          railX,
+          itemStartY + 3,
+          3.5,
+          Math.max(20, curY - itemStartY - 5)
+        );
       });
 
       this.y += row.rowH + 14;
     }
 
-    this.y += 10;
+    this.y += 8;
   }
 
-  drawPartnersGrid(
+  drawPartnersSection(
+    sectionTitle: string,
     partners: { category: string; name: string; role: string }[]
   ) {
     if (!partners.length) return;
-    const colGap = 22;
+    const colGap = 28;
     const halfW = (CONTENT_W - colGap) / 2;
-    const innerPadX = 18;
-    const innerPadY = 15;
+    const railInset = 16;
 
+    interface MeasuredPartnerRow {
+      spanFull: boolean;
+      cellW: number;
+      rowH: number;
+      measured: {
+        p: { category: string; name: string; role: string };
+        nameLines: string[];
+        roleLines: string[];
+      }[];
+    }
+
+    const rows: MeasuredPartnerRow[] = [];
     for (let i = 0; i < partners.length; i += 2) {
       const pair = partners.slice(i, i + 2);
-      // Extend final odd partner across full width so grid closes cleanly with zero orphan gap
       const spanFull = pair.length === 1;
       const cellW = spanFull ? CONTENT_W : halfW;
-      const innerW = cellW - innerPadX * 2;
+      const availW = cellW - railInset;
 
       const measured = pair.map((p) => {
-        this.ctx.font = `700 19.5px ${this.fontStack}`;
-        const nameLines = wrapTextLines(this.ctx, p.name, innerW);
-        this.ctx.font = `400 16.5px ${this.fontStack}`;
-        const roleLines = p.role ? wrapTextLines(this.ctx, p.role, innerW) : [];
+        this.ctx.font = `700 18.5px ${this.fontStack}`;
+        const nameLines = wrapTextLines(this.ctx, p.name, availW);
+        this.ctx.font = `400 16px ${this.fontStack}`;
+        const roleLines = p.role ? wrapTextLines(this.ctx, p.role, availW) : [];
         const h =
-          innerPadY * 2 +
-          22 +
-          nameLines.length * 27 +
-          (roleLines.length ? 5 + roleLines.length * 24 : 0);
+          21 +
+          nameLines.length * 25 +
+          (roleLines.length ? 3 + roleLines.length * 23 : 0);
         return { p, nameLines, roleLines, h };
       });
 
-      const rowH = Math.max(...measured.map((m) => m.h));
-      this.ensureSpace(rowH + 16);
+      rows.push({
+        spanFull,
+        cellW,
+        rowH: Math.max(...measured.map((m) => m.h)),
+        measured,
+      });
+    }
 
-      measured.forEach((m, colIdx) => {
-        const visualCol = this.isRtl && !spanFull ? 1 - colIdx : colIdx;
-        const cardX = MARGIN_X + (spanFull ? 0 : visualCol * (halfW + colGap));
-        const cardY = this.y;
+    const totalGridH = rows.reduce((sum, r) => sum + r.rowH + 16, 0);
+    const fullSectionH = 54 + totalGridH;
+    const maxPageBodyH = SAFE_BOTTOM_Y - 82;
 
-        this.ctx.fillStyle = '#f8f6f1';
-        this.ctx.strokeStyle = '#dfd2bc';
-        this.ctx.lineWidth = 1.2;
-        this.ctx.fillRect(cardX, cardY, cellW, rowH);
-        this.ctx.strokeRect(cardX, cardY, cellW, rowH);
+    // Keep entire Partners section intact on one page whenever it fits comfortably
+    if (fullSectionH <= maxPageBodyH) {
+      this.ensureSpace(fullSectionH);
+    } else if (rows.length > 0) {
+      this.ensureSpace(54 + rows[0].rowH + 16);
+    }
 
-        // Top Gold Hairline Stripe
-        this.ctx.fillStyle = '#b88236';
-        this.ctx.fillRect(cardX, cardY, cellW, 3);
+    this.renderSectionHeadingOnly(sectionTitle);
 
-        let curY = cardY + innerPadY + 3;
-        const cardAnchorX = this.isRtl
-          ? cardX + cellW - innerPadX
-          : cardX + innerPadX;
+    rows.forEach((row, idx) => {
+      if (idx > 0 && fullSectionH > maxPageBodyH) {
+        this.ensureSpace(row.rowH + 16);
+      }
 
-        this.ctx.font = `700 14.5px ${this.fontStack}`;
+      row.measured.forEach((m, colIdx) => {
+        const visualCol = this.isRtl && !row.spanFull ? 1 - colIdx : colIdx;
+        const colX = MARGIN_X + (row.spanFull ? 0 : visualCol * (halfW + colGap));
+        const itemStartY = this.y;
+
+        const railX = this.isRtl ? colX + row.cellW - 3.5 : colX;
+        const textAnchorX = this.isRtl
+          ? colX + row.cellW - railInset
+          : colX + railInset;
+
+        let curY = itemStartY;
+
+        this.ctx.font = `700 14px ${this.fontStack}`;
         this.ctx.fillStyle = '#744a14';
-        this.ctx.fillText(m.p.category.toUpperCase(), cardAnchorX, curY);
-        curY += 22;
+        this.ctx.fillText(m.p.category.toUpperCase(), textAnchorX, curY);
+        curY += 21;
 
-        this.ctx.font = `700 19.5px ${this.fontStack}`;
+        this.ctx.font = `700 18.5px ${this.fontStack}`;
         this.ctx.fillStyle = '#0b1120';
         for (const nl of m.nameLines) {
-          this.ctx.fillText(nl, cardAnchorX, curY);
-          curY += 27;
+          this.ctx.fillText(nl, textAnchorX, curY);
+          curY += 25;
         }
 
         if (m.roleLines.length > 0) {
-          curY += 5;
-          this.ctx.font = `400 16.5px ${this.fontStack}`;
+          curY += 3;
+          this.ctx.font = `400 16px ${this.fontStack}`;
           this.ctx.fillStyle = '#334155';
           for (const rl of m.roleLines) {
-            this.ctx.fillText(rl, cardAnchorX, curY);
-            curY += 24;
+            this.ctx.fillText(rl, textAnchorX, curY);
+            curY += 23;
           }
         }
+
+        // Open borderless archival rail matching Sections 02-05
+        this.ctx.fillStyle = '#cc913d';
+        this.ctx.fillRect(
+          railX,
+          itemStartY + 3,
+          3.5,
+          Math.max(22, curY - itemStartY - 5)
+        );
       });
 
-      this.y += rowH + 16;
-    }
+      this.y += row.rowH + 16;
+    });
   }
 
   finalizeToJpegs(footerBrand: string): Uint8Array<ArrayBuffer>[] {
@@ -645,15 +682,16 @@ export async function downloadCVAsPdf({
 
   const isRtl = lang === 'ar';
   const name = isRtl
-    ? layout.brandNameAr || 'إنعام علي عثمان'
-    : (layout.brandNameEn || 'ENAAM ALI OSMAN').toUpperCase();
+    ? layout.brandNameAr || DEFAULT_LAYOUT_CONFIG.brandNameAr
+    : (layout.brandNameEn || DEFAULT_LAYOUT_CONFIG.brandNameEn).toUpperCase();
 
   const subtitle = isRtl
     ? 'مصورة وثائقية · صحافة الصورة الإنسانية · مدربة توثيق مجتمعي'
     : 'Documentary Storyteller · Visual Journalist · Community Documentation Trainer';
 
-  const email = seo.contactEmail || 'alienaam634@gmail.com';
-  const whatsapp = seo.whatsappNumber ? `+${seo.whatsappNumber.replace(/^\+/, '')}` : '+249117789498';
+  const email = seo.contactEmail || DEFAULT_SEO_CONFIG.contactEmail;
+  const whatsappDigits = (seo.whatsappNumber || DEFAULT_SEO_CONFIG.whatsappNumber).replace(/^\+/, '');
+  const whatsapp = `+${whatsappDigits}`;
   const contactLine = isRtl
     ? `${email}  |  واتساب: ${whatsapp}`
     : `${email}  |  WhatsApp: ${whatsapp}`;
@@ -678,7 +716,7 @@ export async function downloadCVAsPdf({
     (isRtl ? cvDossier?.artistStatementAr : cvDossier?.artistStatementEn) ||
     (isRtl ? 'ممارسة وثائقية وإنسانية معتمدة.' : 'Verified documentary photography practice.');
   composer.drawParagraph(statementText);
-  composer.addSectionGap(10);
+  composer.addSectionGap(8);
 
   // 2. Education
   const educationList = Array.isArray(cvDossier?.education) ? cvDossier.education : [];
@@ -691,7 +729,7 @@ export async function downloadCVAsPdf({
         String((isRtl ? edu.institutionAr : edu.institutionEn) || '')
       );
     });
-    composer.addSectionGap(10);
+    composer.addSectionGap(8);
   }
 
   // 3. Exhibitions
@@ -709,7 +747,7 @@ export async function downloadCVAsPdf({
         role
       );
     });
-    composer.addSectionGap(10);
+    composer.addSectionGap(8);
   }
 
   // 4. Awards
@@ -724,13 +762,13 @@ export async function downloadCVAsPdf({
         String((isRtl ? award.descriptionAr : award.descriptionEn) || '')
       );
     });
-    composer.addSectionGap(10);
+    composer.addSectionGap(8);
   }
 
-  // 5. Field Gear (2-Column Archival Spec Cards per Category)
+  // 5. Field Gear (Open Borderless 2-Column Archival Format per Category)
   const gearList = Array.isArray(cvDossier?.gear) ? cvDossier.gear : [];
   if (gearList.length > 0) {
-    composer.drawSectionHeader(isRtl ? '05. العتاد والتجهيزات الميدانية' : '05. Field Production Kit', 150);
+    composer.drawSectionHeader(isRtl ? '05. العتاد والتجهيزات الميدانية' : '05. Field Production Kit', 130);
     gearList.forEach((kit) => {
       const cat = String((isRtl ? kit.categoryAr : kit.categoryEn) || '');
       const items = (Array.isArray(kit.items) ? kit.items : []).map((item) => ({
@@ -739,14 +777,14 @@ export async function downloadCVAsPdf({
       }));
       composer.drawGearCategory(cat, items);
     });
-    composer.addSectionGap(8);
+    composer.addSectionGap(6);
   }
 
-  // 6. Partners (Structured 2-Column Cards with Full-Row Odd Closing)
+  // 6. Partners (Open Borderless 2-Column Archival Layout with Full Section Integrity)
   const clientsList = Array.isArray(cvDossier?.clients) ? cvDossier.clients : [];
   if (clientsList.length > 0) {
-    composer.drawSectionHeader(isRtl ? '06. الشركاء والهيئات الدولية' : '06. Institutional Partners', 136);
-    composer.drawPartnersGrid(
+    composer.drawPartnersSection(
+      isRtl ? '06. الشركاء والهيئات الدولية' : '06. Institutional Partners',
       clientsList.map((client) => ({
         category: String(client.category || 'partner'),
         name: String(client.name || ''),
@@ -769,7 +807,12 @@ export async function downloadCVAsPdf({
     throw new Error('Assembled PDF document failed non-empty size verification.');
   }
 
-  const fileName = isRtl ? 'Enaam-Ali-Osman-CV-AR.pdf' : 'Enaam-Ali-Osman-CV-EN.pdf';
+  const slug =
+    (layout.brandNameEn || DEFAULT_LAYOUT_CONFIG.brandNameEn)
+      .trim()
+      .replace(/[^a-zA-Z0-9]+/g, '-')
+      .replace(/^-|-$/g, '') || 'Photographer';
+  const fileName = `${slug}-CV-${isRtl ? 'AR' : 'EN'}.pdf`;
   const url = URL.createObjectURL(pdfBlob);
   const link = document.createElement('a');
   link.style.display = 'none';

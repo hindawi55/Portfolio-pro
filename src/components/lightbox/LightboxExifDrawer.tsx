@@ -44,7 +44,7 @@ export const LightboxExifDrawer: React.FC<LightboxExifDrawerProps> = ({
               {currentLang === 'ar' ? 'الكاميرا' : 'Camera'}
             </span>
             <span className="exif-value">
-              {photo.camera || 'Sony Alpha 7 IV (Full-Frame)'}
+              {photo.camera || (currentLang === 'ar' ? 'غير مضمّن في الملف' : 'Not embedded')}
             </span>
           </div>
 
@@ -53,7 +53,9 @@ export const LightboxExifDrawer: React.FC<LightboxExifDrawerProps> = ({
               <i className="fas fa-circle-notch"></i>{' '}
               {currentLang === 'ar' ? 'العدسة' : 'Lens'}
             </span>
-            <span className="exif-value">{photo.lens || 'FE 35mm f/1.4 GM'}</span>
+            <span className="exif-value">
+              {photo.lens || (currentLang === 'ar' ? 'غير مضمّن في الملف' : 'Not embedded')}
+            </span>
           </div>
 
           <div className="exif-item">
@@ -62,7 +64,7 @@ export const LightboxExifDrawer: React.FC<LightboxExifDrawerProps> = ({
               {currentLang === 'ar' ? 'إعدادات التعريض' : 'Exposure'}
             </span>
             <span className="exif-value">
-              {photo.settings || '1/640s · f/2.2 · ISO 200'}
+              {photo.settings || (currentLang === 'ar' ? 'غير مضمّن في الملف' : 'Not embedded')}
             </span>
           </div>
 

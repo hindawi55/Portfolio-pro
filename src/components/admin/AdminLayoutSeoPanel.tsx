@@ -1,7 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { Language } from '../../types';
 import { useSiteCMS } from '../../context/SiteCMSContext';
-import { SiteLayoutConfig, SiteSectionId, SiteSeoConfig } from '../../types/cms';
+import {
+  DEFAULT_LAYOUT_CONFIG,
+  SiteLayoutConfig,
+  SiteSectionId,
+  SiteSeoConfig,
+} from '../../types/cms';
 
 interface AdminLayoutSeoPanelProps {
   currentLang: Language;
@@ -90,6 +95,19 @@ export const AdminLayoutSeoPanel: React.FC<AdminLayoutSeoPanelProps> = ({
                 : 'Toggle visibility or reorder any website section live without editing code.'}
             </p>
           </div>
+          <button
+            type="button"
+            className="admin-btn-ghost admin-btn-sm"
+            onClick={() =>
+              setLayoutDraft((prev) => ({
+                ...prev,
+                sectionOrder: [...DEFAULT_LAYOUT_CONFIG.sectionOrder],
+              }))
+            }
+          >
+            <i className="fas fa-undo"></i>
+            <span>{isAr ? 'استعادة الترتيب الافتراضي' : 'Reset Order'}</span>
+          </button>
         </div>
 
         <div className="admin-grouped-list">
@@ -183,6 +201,21 @@ export const AdminLayoutSeoPanel: React.FC<AdminLayoutSeoPanelProps> = ({
               value={layoutDraft.brandNameEn}
               onChange={(e) => setLayoutDraft({ ...layoutDraft, brandNameEn: e.target.value })}
             />
+          </div>
+          <div className="admin-field">
+            <label htmlFor="defaultLangSelect">
+              {isAr ? 'اللغة الافتراضية عند الفتح لأول مرة' : 'Default Initial Site Language'}
+            </label>
+            <select
+              id="defaultLangSelect"
+              value={layoutDraft.defaultLang || 'en'}
+              onChange={(e) =>
+                setLayoutDraft({ ...layoutDraft, defaultLang: e.target.value as Language })
+              }
+            >
+              <option value="en">English (LTR)</option>
+              <option value="ar">العربية (RTL)</option>
+            </select>
           </div>
         </div>
 

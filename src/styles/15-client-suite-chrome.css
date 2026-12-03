@@ -178,8 +178,9 @@
 .client-suite-footer {
   background: linear-gradient(180deg, #0b0f16 0%, #06080c 100%);
   border-top: 1px solid rgba(226, 177, 112, 0.25);
-  padding: 48px 24px 28px;
-  margin-top: 40px;
+  padding: 20px 16px 12px !important;
+  margin-top: 24px !important;
+  margin-bottom: 0 !important;
 }
 
 .client-footer-container {
@@ -187,23 +188,24 @@
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 36px;
+  gap: 20px;
 }
 
 .client-footer-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: 24px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 16px;
 }
 
 .client-footer-card {
   background: rgba(255, 255, 255, 0.02);
   border: 1px solid rgba(255, 255, 255, 0.07);
   border-radius: 16px;
-  padding: 24px;
+  padding: 18px;
   display: flex;
   flex-direction: column;
   gap: 14px;
+  min-width: 0;
 }
 
 .card-top-header {
@@ -262,6 +264,8 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
   font-size: 0.8rem;
   padding-bottom: 6px;
   border-bottom: 1px dashed rgba(255, 255, 255, 0.07);
@@ -322,7 +326,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-top: 20px;
+  padding-top: 14px;
+  padding-bottom: 0;
+  margin-bottom: 0;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   font-size: 0.8rem;
   color: #64748b;

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Language, PhotoSeries } from '../types';
 import { getPhotoUrl } from '../data/portfolioData';
-import { translations } from '../data/translations';
+import { useSiteCMS } from '../context/SiteCMSContext';
 import { FALLBACK_IMAGE_URL } from '../utils/assets';
 import { LightboxExifDrawer } from './lightbox/LightboxExifDrawer';
 import { WallArtSimulatorModal } from './lightbox/WallArtSimulatorModal';
@@ -35,7 +35,8 @@ export const CinemaLightbox: React.FC<CinemaLightboxProps> = ({
 
   const stageRef = useRef<HTMLDivElement>(null);
   const touchStartRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
-  const t = translations[currentLang];
+  const { getTranslation } = useSiteCMS();
+  const t = getTranslation(currentLang);
 
   const totalPhotos = series?.photos.length || 0;
   const currentPhoto = series && series.photos[currentIndex] ? series.photos[currentIndex] : null;
@@ -189,6 +190,7 @@ export const CinemaLightbox: React.FC<CinemaLightboxProps> = ({
             id="lightboxImg"
             className="lightbox-main-img"
             draggable="false"
+            referrerPolicy="no-referrer"
             onContextMenu={(e) => e.preventDefault()}
             onError={(e) => {
               const target = e.currentTarget;
@@ -250,9 +252,17 @@ export const CinemaLightbox: React.FC<CinemaLightboxProps> = ({
           <span id="lightboxCaptionText">{caption}</span>
         </div>
         <div className="lightbox-filmstrip-wrap">
-          <div className="lightbox-filmstrip" id="lightboxFilmstrip" role="tablist">
+          <div className="lightbox-filmstrip" id="lightboxFilmstrip" role="tablist" aria-label={title}>
             {series.photos.map((p, idx) => (
-              <div
+              <button
+                type="button"
+                role="tab"
+                aria-selected={idx === currentIndex}
+                aria-label={
+                  currentLang === 'ar'
+                    ? p.captionAr || `صورة ${idx + 1}`
+                    : p.captionEn || `Photo ${idx + 1}`
+                }
                 key={idx}
                 className={`lightbox-thumb ${idx === currentIndex ? 'active' : ''}`}
                 onClick={() => onSelectPhoto(idx)}
@@ -262,6 +272,7 @@ export const CinemaLightbox: React.FC<CinemaLightboxProps> = ({
                   src={getPhotoUrl(series.folder, p.file)}
                   alt={currentLang === 'ar' ? p.captionAr : p.captionEn}
                   loading="lazy"
+                  referrerPolicy="no-referrer"
                   onContextMenu={(e) => e.preventDefault()}
                   onError={(e) => {
                     const target = e.currentTarget;
@@ -269,7 +280,7 @@ export const CinemaLightbox: React.FC<CinemaLightboxProps> = ({
                     target.src = FALLBACK_IMAGE_URL;
                   }}
                 />
-              </div>
+              </button>
             ))}
           </div>
         </div>

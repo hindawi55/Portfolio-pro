@@ -40,6 +40,7 @@ export const PortalLockScreen: React.FC<PortalLockScreenProps> = ({
 
   const isLockedOut = cooldownSeconds > 0;
   const remainingAttempts = Math.max(0, 5 - failedAttempts);
+  const isPinComplete = pinInput.trim().length >= 6;
 
   return (
     <div className="portal-lock-card">
@@ -55,13 +56,11 @@ export const PortalLockScreen: React.FC<PortalLockScreenProps> = ({
             <i className={`fas ${isLockedOut ? 'fa-shield-alt' : 'fa-lock'}`}></i>
           </div>
 
-          <h3>
-            {isAr ? 'تسجيل الدخول للمساحة الخاصة' : 'Private Gallery Authorization'}
-          </h3>
+          <h3>{isAr ? 'دخول العملاء' : 'Client Access'}</h3>
           <p>
             {isAr
-              ? 'أدخل رمز المرور السري (PIN) المستلم مع وثيقة تسليم الجلسة لمراجعة الصور واعتماد المفضلات والتحميل المباشر.'
-              : 'Enter your private access PIN provided in your delivery dossier to review, proof, and download your archive.'}
+              ? 'أدخل الرمز السري من 6 أرقام لفتح جلستك.'
+              : 'Enter your 6-digit PIN to access your gallery.'}
           </p>
 
           <form onSubmit={onUnlock} className="portal-pin-form">
@@ -72,7 +71,7 @@ export const PortalLockScreen: React.FC<PortalLockScreenProps> = ({
               hasError={pinError || Boolean(expiredError)}
               disabled={unlocking || isLockedOut}
               onSubmitReady={() => {
-                if (!unlocking && !isLockedOut && pinInput.trim().length >= 3) {
+                if (!unlocking && !isLockedOut && isPinComplete) {
                   const syntheticEvent = { preventDefault: () => {} } as React.FormEvent;
                   onUnlock(syntheticEvent);
                 }
@@ -84,8 +83,8 @@ export const PortalLockScreen: React.FC<PortalLockScreenProps> = ({
                 <i className="fas fa-hourglass-half"></i>
                 <span>
                   {isAr
-                    ? `تم إيقاف المحاولات مؤقتاً لحماية خصوصية العميل — يرجى الانتظار ${cooldownSeconds} ثانية`
-                    : `Too many invalid attempts — please wait ${cooldownSeconds}s before trying again`}
+                    ? `تم إيقاف المحاولات مؤقتاً — يرجى الانتظار ${cooldownSeconds} ثانية`
+                    : `Too many attempts — wait ${cooldownSeconds}s`}
                 </span>
               </div>
             )}
@@ -103,8 +102,8 @@ export const PortalLockScreen: React.FC<PortalLockScreenProps> = ({
                 {failedAttempts >= 2 && remainingAttempts > 0 && (
                   <small className="portal-attempts-note">
                     {isAr
-                      ? ` (${remainingAttempts} محاولات متبقية قبل القفل المؤقت)`
-                      : ` (${remainingAttempts} attempts remaining)`}
+                      ? ` (${remainingAttempts} محاولات متبقية)`
+                      : ` (${remainingAttempts} attempts left)`}
                   </small>
                 )}
               </div>
@@ -113,7 +112,7 @@ export const PortalLockScreen: React.FC<PortalLockScreenProps> = ({
             <button
               type="submit"
               className="btn btn-primary portal-submit-btn"
-              disabled={unlocking || isLockedOut || pinInput.trim().length < 3}
+              disabled={unlocking || isLockedOut || !isPinComplete}
             >
               <i
                 className={`fas ${
@@ -127,11 +126,11 @@ export const PortalLockScreen: React.FC<PortalLockScreenProps> = ({
               <span>
                 {unlocking
                   ? isAr
-                    ? 'جاري التحقق من الرمز...'
-                    : 'Verifying PIN...'
+                    ? 'جاري التحقق...'
+                    : 'Verifying...'
                   : isLockedOut
                   ? isAr
-                    ? `مقفل مؤقتاً (${cooldownSeconds}ث)`
+                    ? `مقفل (${cooldownSeconds}ث)`
                     : `Locked (${cooldownSeconds}s)`
                   : t.portal_unlock_btn}
               </span>
@@ -144,16 +143,12 @@ export const PortalLockScreen: React.FC<PortalLockScreenProps> = ({
                 onClick={() => setShowRecovery(true)}
               >
                 <i className="fas fa-life-ring"></i>
-                <span>
-                  {isAr
-                    ? 'نسيت رمز الجلسة؟ استرجاعه عبر واتساب أو البريد'
-                    : 'Forgot Access PIN? Recover via WhatsApp or Email'}
-                </span>
+                <span>{isAr ? 'نسيت الرمز؟' : 'Forgot PIN?'}</span>
               </button>
             </div>
           </form>
 
-          {/* Discreet collapsible demo preview for evaluators — keeps public client lock screen uncluttered */}
+          {/* Single clean 6-digit demo session preview */}
           <div className="portal-demo-bar">
             <button
               type="button"
@@ -165,11 +160,11 @@ export const PortalLockScreen: React.FC<PortalLockScreenProps> = ({
               <span>
                 {isAr
                   ? showDemoPreview
-                    ? 'إخفاء معاينة العرض التجريبي'
-                    : 'هل تود معاينة نموذج تسليم تجريبي؟'
+                    ? 'إخفاء المعاينة'
+                    : 'معاينة تجريبية'
                   : showDemoPreview
-                  ? 'Hide Demo Gallery Preview'
-                  : 'Preview a sample client delivery?'}
+                  ? 'Hide Preview'
+                  : 'Sample Preview'}
               </span>
             </button>
 
@@ -181,19 +176,12 @@ export const PortalLockScreen: React.FC<PortalLockScreenProps> = ({
                     type="button"
                     className="demo-chip"
                     disabled={isLockedOut || unlocking}
-                    onClick={() => onAutofillPin('2026')}
+                    onClick={() => onAutofillPin('202601')}
                   >
                     <i className="fas fa-hand-holding-heart"></i>
-                    <span>2026 · UNICEF</span>
-                  </button>
-                  <button
-                    type="button"
-                    className="demo-chip"
-                    disabled={isLockedOut || unlocking}
-                    onClick={() => onAutofillPin('7788')}
-                  >
-                    <i className="fas fa-users"></i>
-                    <span>7788 · Youth Summit</span>
+                    <span>
+                      {isAr ? '202601 · جلسة تجريبية' : '202601 · UNICEF Demo'}
+                    </span>
                   </button>
                 </div>
               </div>

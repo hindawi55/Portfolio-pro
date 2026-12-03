@@ -1,6 +1,7 @@
 import React from 'react';
 import { Language } from '../../types';
 import { useSiteCMS } from '../../context/SiteCMSContext';
+import { DEFAULT_SEO_CONFIG } from '../../types/cms';
 
 interface ContactInfoColumnProps {
   currentLang: Language;
@@ -9,16 +10,14 @@ interface ContactInfoColumnProps {
 export const ContactInfoColumn: React.FC<ContactInfoColumnProps> = ({ currentLang }) => {
   const { seo, getTranslation } = useSiteCMS();
   const t = getTranslation(currentLang);
-  const email = seo.contactEmail || 'alienaam634@gmail.com';
-  const waDigits = (seo.whatsappNumber || '249112135062').replace(/[^\d]/g, '');
+  const email = seo.contactEmail || DEFAULT_SEO_CONFIG.contactEmail;
+  const waDigits = (seo.whatsappNumber || DEFAULT_SEO_CONFIG.whatsappNumber).replace(/[^\d]/g, '');
 
   return (
     <div className="contact-info reveal active">
       <div className="contact-info-badge">
         <i className="fas fa-camera"></i>
-        <span>
-          {currentLang === 'ar' ? 'حجز وتوثيق ميداني معتمد' : 'Accredited Field Missions'}
-        </span>
+        <span>{t.contact_badge}</span>
       </div>
 
       <h3>{t.contact_heading}</h3>
@@ -67,16 +66,8 @@ export const ContactInfoColumn: React.FC<ContactInfoColumnProps> = ({ currentLan
           <i className="fas fa-shield-alt"></i>
         </div>
         <div className="trust-card-text">
-          <h6>
-            {currentLang === 'ar'
-              ? 'التزام أخلاقي وحماية بيانات كاملة'
-              : 'Ethical Storytelling & Data Protection'}
-          </h6>
-          <p>
-            {currentLang === 'ar'
-              ? 'التزام تام بمعايير الحماية الإنسانية والموافقة المستنيرة (Informed Consent) وصون كرامة المجتمعات في كافة المهمات الميدانية.'
-              : 'Full adherence to humanitarian protection standards, informed consent protocols, and community dignity in every field mission.'}
-          </p>
+          <h6>{t.contact_trust_title}</h6>
+          <p>{t.contact_trust_desc}</p>
         </div>
       </div>
     </div>

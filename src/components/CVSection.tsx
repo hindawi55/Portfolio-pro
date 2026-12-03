@@ -53,11 +53,7 @@ export const CVSection: React.FC<CVSectionProps> = ({
       <div className="section-header reveal active">
         <div className="section-label">{t.cv_label}</div>
         <h2 className="section-title">{t.cv_title}</h2>
-        <p className="section-desc">
-          {currentLang === 'ar'
-            ? 'موجز الاعتمادات والخبرات الميدانية الموثقة في التصوير الصحفي والإنساني وتدريب المجتمعات.'
-            : 'Executive summary of accredited field background, visual journalism honors, and verified credentials.'}
-        </p>
+        <p className="section-desc">{t.cv_desc}</p>
       </div>
 
       <div className="cv-executive-container">
@@ -69,20 +65,12 @@ export const CVSection: React.FC<CVSectionProps> = ({
               <div className="summary-icon-box">
                 <i className="fas fa-graduation-cap"></i>
               </div>
-              <span className="summary-tag">
-                {currentLang === 'ar' ? 'التأهيل والتدريب' : 'Education'}
-              </span>
+              <span className="summary-tag">{t.cv_card1_tag}</span>
             </div>
-            <h3 className="summary-card-title">
-              {currentLang === 'ar' ? 'صحافة الصورة والدراسات الإنسانية' : 'Visual Journalism & Human Studies'}
-            </h3>
-            <p className="summary-card-body">
-              {currentLang === 'ar'
-                ? 'دبلوم متقدم في الصحافة البصرية وسرد القصص، وبكالوريوس دراسات تنمية المجتمع والإعلام.'
-                : 'Advanced Diploma in Visual Journalism & Storytelling, alongside Community Development studies.'}
-            </p>
+            <h3 className="summary-card-title">{t.cv_card1_title}</h3>
+            <p className="summary-card-body">{t.cv_card1_desc}</p>
             <div className="summary-badge-footer">
-              <span>{currentLang === 'ar' ? 'أكاديميات إقليمية معتمدة' : 'Accredited Fellowships'}</span>
+              <span>{t.cv_card1_badge}</span>
             </div>
           </div>
 
@@ -92,20 +80,12 @@ export const CVSection: React.FC<CVSectionProps> = ({
               <div className="summary-icon-box">
                 <i className="fas fa-award"></i>
               </div>
-              <span className="summary-tag">
-                {currentLang === 'ar' ? 'الجوائز والزمالات' : 'Grants & Honors'}
-              </span>
+              <span className="summary-tag">{t.cv_card2_tag}</span>
             </div>
-            <h3 className="summary-card-title">
-              {currentLang === 'ar' ? 'منح التوثيق الإنساني الميداني' : 'Humanitarian Storytelling Fellow'}
-            </h3>
-            <p className="summary-card-body">
-              {currentLang === 'ar'
-                ? 'حائزة على منحة التوثيق الإنساني (2024) وزمالة صحافة الأزمات الإقليمية وتكريمات التميز البصري.'
-                : 'Recipient of Humanitarian Visual Grant (2024), Regional Photojournalism Fellow & documentary honors.'}
-            </p>
+            <h3 className="summary-card-title">{t.cv_card2_title}</h3>
+            <p className="summary-card-body">{t.cv_card2_desc}</p>
             <div className="summary-badge-footer">
-              <span>2023 — 2025</span>
+              <span>{t.cv_card2_badge}</span>
             </div>
           </div>
 
@@ -115,20 +95,12 @@ export const CVSection: React.FC<CVSectionProps> = ({
               <div className="summary-icon-box">
                 <i className="fas fa-camera"></i>
               </div>
-              <span className="summary-tag">
-                {currentLang === 'ar' ? 'العتاد الاحترافي' : 'Production Kit'}
-              </span>
+              <span className="summary-tag">{t.cv_card3_tag}</span>
             </div>
-            <h3 className="summary-card-title">
-              {currentLang === 'ar' ? 'منظومة سوني الإطارية الكاملة' : 'Sony Alpha Full-Frame Masters'}
-            </h3>
-            <p className="summary-card-body">
-              {currentLang === 'ar'
-                ? 'كاميرات Sony Alpha 7 IV بدقة 24.2MP، وعدسات فئة G-Master (35mm f/1.4 و24-70mm f/2.8 و85mm f/1.4).'
-                : 'Dual Sony Alpha 7 IV bodies with GM prime & zoom lenses engineered for harsh frontline lighting.'}
-            </p>
+            <h3 className="summary-card-title">{t.cv_card3_title}</h3>
+            <p className="summary-card-body">{t.cv_card3_desc}</p>
             <div className="summary-badge-footer">
-              <span>24.2MP RAW Masters</span>
+              <span>{t.cv_card3_badge}</span>
             </div>
           </div>
 
@@ -138,20 +110,12 @@ export const CVSection: React.FC<CVSectionProps> = ({
               <div className="summary-icon-box">
                 <i className="fas fa-handshake"></i>
               </div>
-              <span className="summary-tag">
-                {currentLang === 'ar' ? 'الشركاء والجهات' : 'Partners & NGOs'}
-              </span>
+              <span className="summary-tag">{t.cv_card4_tag}</span>
             </div>
-            <h3 className="summary-card-title">
-              {currentLang === 'ar' ? 'هيئات الأمم المتحدة والمجتمع المدني' : 'UN Bodies & International Civil Society'}
-            </h3>
-            <p className="summary-card-body">
-              {currentLang === 'ar'
-                ? 'توثيق ميداني معتمد مع منظمة اليونيسف، ومفوضية اللاجئين، ومبادرات الإسناد الإنساني المجتمعي.'
-                : 'Accredited documentation for UNICEF missions, UNHCR community hubs, and frontline humanitarian campaigns.'}
-            </p>
+            <h3 className="summary-card-title">{t.cv_card4_title}</h3>
+            <p className="summary-card-body">{t.cv_card4_desc}</p>
             <div className="summary-badge-footer">
-              <span>{currentLang === 'ar' ? 'مهام توثيق معتمدة' : 'Verified Field Missions'}</span>
+              <span>{t.cv_card4_badge}</span>
             </div>
           </div>
         </div>
@@ -163,16 +127,8 @@ export const CVSection: React.FC<CVSectionProps> = ({
               <i className="fas fa-file-contract"></i>
             </div>
             <div className="banner-text">
-              <h4>
-                {currentLang === 'ar'
-                  ? 'السيرة الذاتية المهنية والمصورة الكاملة'
-                  : 'Official Comprehensive Curriculum Vitae'}
-              </h4>
-              <p>
-                {currentLang === 'ar'
-                  ? 'تتضمن بيان الفنان الكامل، وتواريخ المعارض، وقائمة المعدات التفصيلية، والتغطيات الصحفية.'
-                  : 'Includes full artist statement, complete exhibition timeline, exhaustive gear kit specs, and press archive.'}
-              </p>
+              <h4>{t.cv_banner_title}</h4>
+              <p>{t.cv_banner_desc}</p>
             </div>
           </div>
 
@@ -183,28 +139,18 @@ export const CVSection: React.FC<CVSectionProps> = ({
               onClick={onOpenFullDossier}
             >
               <i className="fas fa-file-contract"></i>
-              <span>
-                {currentLang === 'ar'
-                  ? 'ملف السيرة الذاتية ↗'
-                  : 'Curated CV File ↗'}
-              </span>
+              <span>{t.cv_banner_btn_open}</span>
             </button>
             <button
               type="button"
               className="btn btn-outline cv-btn-pdf"
               onClick={handleDownloadPdf}
               disabled={isExporting}
-              title={currentLang === 'ar' ? 'تحميل السيرة الذاتية PDF' : 'Download CV PDF'}
+              title={t.cv_banner_btn_pdf}
             >
               <i className={`fas ${isExporting ? 'fa-spinner fa-spin' : 'fa-download'}`}></i>
               <span>
-                {isExporting
-                  ? currentLang === 'ar'
-                    ? 'جاري تجهيز الملف...'
-                    : 'Generating PDF...'
-                  : currentLang === 'ar'
-                  ? 'تحميل السيرة (PDF) ↓'
-                  : 'Download CV (PDF) ↓'}
+                {isExporting ? t.cv_banner_btn_pdf_loading : t.cv_banner_btn_pdf}
               </span>
             </button>
           </div>

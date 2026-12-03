@@ -292,6 +292,10 @@
         "totalPhotos": {
           "type": "number"
         },
+        "downloadUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
         "photos": {
           "type": "array"
         },
@@ -341,6 +345,10 @@
         },
         "isFavorite": {
           "type": "boolean"
+        },
+        "rating": {
+          "type": "number",
+          "description": "Optional client star rating from 0 (unrated) to 5."
         },
         "note": {
           "type": "string",

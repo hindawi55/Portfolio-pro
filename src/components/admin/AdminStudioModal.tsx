@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Language } from '../../types';
+import { ClientSession } from '../../data/clientPortalData';
+import { BookingInquiryRecord } from '../../types/cms';
 import { useSiteCMS } from '../../context/SiteCMSContext';
-import { subscribeNewBookingCount } from '../../services/cmsService';
+import { subscribeNewBookingCount, updateBookingInquiryStatus } from '../../services/cmsService';
 import { AdminAuthGate } from './AdminAuthGate';
 import { AdminThemePanel } from './AdminThemePanel';
 import { AdminLayoutSeoPanel } from './AdminLayoutSeoPanel';
@@ -17,6 +19,7 @@ interface AdminStudioModalProps {
   onToggleLang: () => void;
   onClose: () => void;
   onShowToast: (message: string) => void;
+  onOpenClientSession?: (pin: string) => void;
 }
 
 type AdminTab =
@@ -62,8 +65,8 @@ const ADMIN_NAV_GROUPS: NavGroup[] = [
       {
         id: 'cv',
         icon: 'fa-id-card',
-        labelAr: 'أركان السيرة الذاتية',
-        labelEn: '5-Wing CV Dossier',
+        labelAr: 'السيرة الذاتية والعتاد',
+        labelEn: 'CV & Field Gear',
       },
     ],
   },
@@ -118,12 +121,52 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
   onToggleLang,
   onClose,
   onShowToast,
+  onOpenClientSession,
 }) => {
   const { user, isAdmin, signOutAdmin } = useSiteCMS();
   const [activeTab, setActiveTab] = useState<AdminTab>('content');
   const [newBookingsCount, setNewBookingsCount] = useState<number>(0);
+  const [bookingSessionDraft, setBookingSessionDraft] = useState<ClientSession | null>(null);
 
   const isAr = currentLang === 'ar';
+
+  const handleCreateSessionFromBooking = async (inquiry: BookingInquiryRecord) => {
+    const randomPin = String(Math.floor(100000 + Math.random() * 900000));
+    const expiryIso = new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    const clientLabel = inquiry.organization
+      ? `${inquiry.name} — ${inquiry.organization}`
+      : inquiry.name;
+
+    setBookingSessionDraft({
+      pin: randomPin,
+      clientNameAr: clientLabel,
+      clientNameEn: clientLabel,
+      projectTitleAr: inquiry.serviceType || 'تغطية توثيقية خاصة',
+      projectTitleEn: inquiry.serviceType || 'Private Documentary Commission',
+      date: inquiry.eventDate || new Date().getFullYear().toString(),
+      statusAr: 'جاهز للاختيار والاعتماد النهائي',
+      statusEn: 'Ready for Review & Proofing',
+      expiryDate: expiryIso,
+      totalPhotos: 0,
+      packageSize: isAr ? '0 صور' : '0 frames',
+      downloadUrl: '',
+      photos: [],
+    });
+
+    // Automatically update booking inquiry status to 'booked' in CRM pipeline
+    try {
+      await updateBookingInquiryStatus(inquiry, 'booked', inquiry.adminNotes || (isAr ? 'تم تحويل الطلب إلى جلسة اعتماد عميل سحابية.' : 'Converted lead to secure client proofing session.'));
+    } catch {
+      // Non-fatal if offline
+    }
+
+    setActiveTab('clients');
+    onShowToast(
+      isAr
+        ? `تم تجهيز جلسة للعميل ${inquiry.name} برمز #${randomPin} وتحويل الطلب إلى (تم الحجز)`
+        : `Created client session #${randomPin} & moved inquiry to Booked`
+    );
+  };
 
   useEffect(() => {
     const prevOverflow = document.body.style.overflow;
@@ -277,10 +320,20 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                   <AdminCVPanel currentLang={currentLang} onShowToast={onShowToast} />
                 )}
                 {activeTab === 'bookings' && (
-                  <AdminBookingsPanel currentLang={currentLang} onShowToast={onShowToast} />
+                  <AdminBookingsPanel
+                    currentLang={currentLang}
+                    onShowToast={onShowToast}
+                    onCreateClientSession={handleCreateSessionFromBooking}
+                  />
                 )}
                 {activeTab === 'clients' && (
-                  <AdminClientsPanel currentLang={currentLang} onShowToast={onShowToast} />
+                  <AdminClientsPanel
+                    currentLang={currentLang}
+                    onShowToast={onShowToast}
+                    onOpenClientSession={onOpenClientSession}
+                    draftSessionFromBooking={bookingSessionDraft}
+                    onClearBookingDraft={() => setBookingSessionDraft(null)}
+                  />
                 )}
                 {activeTab === 'theme' && (
                   <AdminThemePanel currentLang={currentLang} onShowToast={onShowToast} />

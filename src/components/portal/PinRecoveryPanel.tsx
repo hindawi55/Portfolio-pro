@@ -3,6 +3,7 @@ import { Language } from '../../types';
 import { useSiteCMS } from '../../context/SiteCMSContext';
 import { submitBookingInquiry } from '../../services/cmsService';
 import { safeRun } from '../../utils/errorDiagnostics';
+import { DEFAULT_LAYOUT_CONFIG, DEFAULT_SEO_CONFIG } from '../../types/cms';
 
 interface PinRecoveryPanelProps {
   currentLang: Language;
@@ -29,11 +30,11 @@ export const PinRecoveryPanel: React.FC<PinRecoveryPanelProps> = ({
   const [errorMsg, setErrorMsg] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
-  const waDigits = (seo.whatsappNumber || '249112135062').replace(/[^\d]/g, '');
-  const studioEmail = seo.contactEmail || 'info@enaamaliosman.com';
+  const waDigits = (seo.whatsappNumber || DEFAULT_SEO_CONFIG.whatsappNumber).replace(/[^\d]/g, '');
+  const studioEmail = seo.contactEmail || DEFAULT_SEO_CONFIG.contactEmail;
   const brandName = isAr
-    ? layout.brandNameAr || 'إنعام علي عثمان'
-    : layout.brandNameEn || 'Enaam Ali Osman';
+    ? layout.brandNameAr || DEFAULT_LAYOUT_CONFIG.brandNameAr
+    : layout.brandNameEn || DEFAULT_LAYOUT_CONFIG.brandNameEn;
 
   const buildWhatsappHref = () => {
     const body =

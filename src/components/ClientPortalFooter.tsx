@@ -1,6 +1,9 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Language } from '../types';
 import { ClientSession } from '../data/clientPortalData';
+import { useSiteCMS } from '../context/SiteCMSContext';
+import { DEFAULT_LAYOUT_CONFIG, DEFAULT_SEO_CONFIG } from '../types/cms';
+import { computeSessionMetricsSummary } from '../utils/clientSessionMetrics';
 
 interface ClientPortalFooterProps {
   currentLang: Language;
@@ -11,8 +14,24 @@ export const ClientPortalFooter: React.FC<ClientPortalFooterProps> = ({
   currentLang,
   activeSession,
 }) => {
+  const { seo, layout } = useSiteCMS();
+  const waDigits = (seo.whatsappNumber || DEFAULT_SEO_CONFIG.whatsappNumber).replace(/[^\d]/g, '');
+  const contactEmail = seo.contactEmail || DEFAULT_SEO_CONFIG.contactEmail;
+  const brandName =
+    currentLang === 'ar'
+      ? layout.brandNameAr || DEFAULT_LAYOUT_CONFIG.brandNameAr
+      : layout.brandNameEn || DEFAULT_LAYOUT_CONFIG.brandNameEn;
+
   const clientName = currentLang === 'ar' ? activeSession.clientNameAr : activeSession.clientNameEn;
   const projectTitle = currentLang === 'ar' ? activeSession.projectTitleAr : activeSession.projectTitleEn;
+  const metricsSummary = useMemo(
+    () => computeSessionMetricsSummary(activeSession.photos, currentLang),
+    [activeSession.photos, currentLang]
+  );
+  const displayPackageSize = activeSession.downloadUrl?.trim()
+    ? activeSession.packageSize || metricsSummary.packageSizeLabel
+    : metricsSummary.packageSizeLabel;
+  const hasMasterArchive = Boolean(activeSession.downloadUrl?.trim() || metricsSummary.anyMasterUrl);
 
   return (
     <footer className="client-suite-footer">
@@ -50,20 +69,32 @@ export const ClientPortalFooter: React.FC<ClientPortalFooterProps> = ({
             </div>
             <ul className="tech-specs-list">
               <li>
-                <span className="spec-label">{currentLang === 'ar' ? 'أبعاد الماستر:' : 'Master Resolution:'}</span>
-                <span className="spec-val">6000 × 4000 px (24.2 MP)</span>
+                <span className="spec-label">
+                  {currentLang === 'ar' ? 'أبعاد الصور الفعلية:' : 'Frame Resolution:'}
+                </span>
+                <span className="spec-val">{metricsSummary.resolutionSummary}</span>
               </li>
               <li>
-                <span className="spec-label">{currentLang === 'ar' ? 'كثافة الطباعة:' : 'Print Density:'}</span>
-                <span className="spec-val">300 DPI (Exhibition Grade)</span>
+                <span className="spec-label">
+                  {currentLang === 'ar' ? 'نوع النسخة:' : 'Delivery Tier:'}
+                </span>
+                <span className="spec-val">
+                  {hasMasterArchive
+                    ? currentLang === 'ar'
+                      ? 'دقة أصلية للطباعة والمعارض (300 DPI)'
+                      : '300 DPI (Print & Master Archive)'
+                    : currentLang === 'ar'
+                    ? 'نسخة معاينة واعتماد ويب (72–150 DPI)'
+                    : 'Web & Proofing Ready (72–150 DPI)'}
+                </span>
               </li>
               <li>
                 <span className="spec-label">{currentLang === 'ar' ? 'الفضاء اللوني:' : 'Color Space:'}</span>
-                <span className="spec-val">sRGB / Adobe RGB (1998)</span>
+                <span className="spec-val">sRGB IEC61966-2.1</span>
               </li>
               <li>
-                <span className="spec-label">{currentLang === 'ar' ? 'حجم الحزمة:' : 'Master Package:'}</span>
-                <span className="spec-val text-gold">{activeSession.packageSize}</span>
+                <span className="spec-label">{currentLang === 'ar' ? 'حجم الحزمة الفعلي:' : 'Package Size:'}</span>
+                <span className="spec-val text-gold">{displayPackageSize}</span>
               </li>
             </ul>
           </div>
@@ -81,7 +112,7 @@ export const ClientPortalFooter: React.FC<ClientPortalFooterProps> = ({
             </p>
             <div className="client-support-links">
               <a
-                href={`https://wa.me/249112135062?text=${encodeURIComponent(
+                href={`https://wa.me/${waDigits}?text=${encodeURIComponent(
                   currentLang === 'ar'
                     ? `استفسار ودعم مباشر لجلسة العميل #${activeSession.pin} — ${clientName}`
                     : `Direct support request for client session #${activeSession.pin} — ${clientName}`
@@ -95,7 +126,7 @@ export const ClientPortalFooter: React.FC<ClientPortalFooterProps> = ({
               </a>
 
               <a
-                href={`mailto:alienaam634@gmail.com?subject=${encodeURIComponent(
+                href={`mailto:${contactEmail}?subject=${encodeURIComponent(
                   `VIP Support: Session #${activeSession.pin} - ${clientName}`
                 )}`}
                 className="footer-support-btn email-btn"
@@ -110,9 +141,7 @@ export const ClientPortalFooter: React.FC<ClientPortalFooterProps> = ({
         {/* Footer Bottom Bar */}
         <div className="client-footer-bottom">
           <div className="bottom-credentials">
-            <span className="bottom-photographer">
-              {currentLang === 'ar' ? 'إنعام علي عثمان' : 'Enaam Ali Osman'}
-            </span>
+            <span className="bottom-photographer">{brandName}</span>
             <span className="bottom-dot">·</span>
             <span className="bottom-role">
               {currentLang === 'ar' ? 'مصورة وثائقية معتمدة' : 'Accredited Documentary Photographer'}

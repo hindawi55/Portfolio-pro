@@ -10,6 +10,7 @@ import {
 interface AdminBookingsPanelProps {
   currentLang: Language;
   onShowToast: (message: string) => void;
+  onCreateClientSession?: (inquiry: BookingInquiryRecord) => void;
 }
 
 const STATUS_META: Record<
@@ -25,6 +26,7 @@ const STATUS_META: Record<
 export const AdminBookingsPanel: React.FC<AdminBookingsPanelProps> = ({
   currentLang,
   onShowToast,
+  onCreateClientSession,
 }) => {
   const [inquiries, setInquiries] = useState<BookingInquiryRecord[]>([]);
   const [loading, setLoading] = useState(true);
@@ -277,15 +279,29 @@ export const AdminBookingsPanel: React.FC<AdminBookingsPanelProps> = ({
                       </div>
 
                       <div className="admin-lead-editor-actions">
-                        <button
-                          type="button"
-                          className="admin-btn-danger admin-btn-sm"
-                          onClick={() => void handleDelete(item.id)}
-                          disabled={saving}
-                        >
-                          <i className="fas fa-trash-alt"></i>
-                          <span>{isAr ? 'حذف الطلب' : 'Delete'}</span>
-                        </button>
+                        <div className="admin-inline-actions">
+                          <button
+                            type="button"
+                            className="admin-btn-danger admin-btn-sm"
+                            onClick={() => void handleDelete(item.id)}
+                            disabled={saving}
+                          >
+                            <i className="fas fa-trash-alt"></i>
+                            <span>{isAr ? 'حذف الطلب' : 'Delete'}</span>
+                          </button>
+                          {onCreateClientSession && (
+                            <button
+                              type="button"
+                              className="admin-btn-secondary admin-btn-sm"
+                              onClick={() => onCreateClientSession(item)}
+                            >
+                              <i className="fas fa-user-shield"></i>
+                              <span>
+                                {isAr ? 'إنشاء جلسة عميل' : 'Create Client Session'}
+                              </span>
+                            </button>
+                          )}
+                        </div>
                         <button
                           type="button"
                           className="admin-btn-primary admin-btn-sm"
