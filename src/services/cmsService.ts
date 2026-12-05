@@ -24,17 +24,19 @@ import {
   BookingInquiryInput,
   BookingInquiryRecord,
   BookingStatus,
+  DEFAULT_CATALOG_CONFIG,
   DEFAULT_CONTENT_OVERRIDES,
   DEFAULT_LAYOUT_CONFIG,
   DEFAULT_SEO_CONFIG,
   ProofFeedbackRecord,
+  SiteCatalogConfig,
   SiteContentOverrides,
   SiteLayoutConfig,
   SiteSeoConfig,
   ThemeBackupRecord,
 } from '../types/cms';
 
-export type SiteConfigKey = 'theme' | 'layout' | 'seo' | 'content';
+export type SiteConfigKey = 'theme' | 'layout' | 'seo' | 'content' | 'catalog';
 
 const sanitizeId = (raw: string): string => {
   const cleaned = raw.trim().replace(/[^a-zA-Z0-9_-]/g, '-').slice(0, 120);
@@ -82,6 +84,7 @@ export async function fetchPublicSiteConfig(): Promise<{
   layout: SiteLayoutConfig;
   seo: SiteSeoConfig;
   content: SiteContentOverrides;
+  catalog: SiteCatalogConfig;
 }> {
   const readSingleton = async <T,>(key: SiteConfigKey, fallback: T): Promise<T> => {
     try {
@@ -98,14 +101,30 @@ export async function fetchPublicSiteConfig(): Promise<{
     }
   };
 
-  const [theme, layout, seo, content] = await Promise.all([
+  const [theme, layout, seo, content, rawCatalog] = await Promise.all([
     readSingleton<SiteThemeConfig>('theme', DEFAULT_THEME_CONFIG),
     readSingleton<SiteLayoutConfig>('layout', DEFAULT_LAYOUT_CONFIG),
     readSingleton<SiteSeoConfig>('seo', DEFAULT_SEO_CONFIG),
     readSingleton<SiteContentOverrides>('content', DEFAULT_CONTENT_OVERRIDES),
+    readSingleton<SiteCatalogConfig>('catalog', DEFAULT_CATALOG_CONFIG),
   ]);
 
-  return { theme, layout, seo, content };
+  const catalog: SiteCatalogConfig = {
+    portfolioCategories:
+      Array.isArray(rawCatalog.portfolioCategories) && rawCatalog.portfolioCategories.length > 0
+        ? rawCatalog.portfolioCategories
+        : DEFAULT_CATALOG_CONFIG.portfolioCategories,
+    coverageGenres:
+      Array.isArray(rawCatalog.coverageGenres) && rawCatalog.coverageGenres.length > 0
+        ? rawCatalog.coverageGenres
+        : DEFAULT_CATALOG_CONFIG.coverageGenres,
+    budgetTiers:
+      Array.isArray(rawCatalog.budgetTiers) && rawCatalog.budgetTiers.length > 0
+        ? rawCatalog.budgetTiers
+        : DEFAULT_CATALOG_CONFIG.budgetTiers,
+  };
+
+  return { theme, layout, seo, content, catalog };
 }
 
 /**
@@ -543,6 +562,7 @@ export async function seedInitialStudioData(): Promise<void> {
     saveSiteConfig('layout', DEFAULT_LAYOUT_CONFIG),
     saveSiteConfig('seo', DEFAULT_SEO_CONFIG),
     saveSiteConfig('content', DEFAULT_CONTENT_OVERRIDES),
+    saveSiteConfig('catalog', DEFAULT_CATALOG_CONFIG),
     saveCVDossier(cvData),
     ...photoSeriesData.map((series, idx) =>
       savePortfolioSeries({ ...series, order: idx, visible: true })

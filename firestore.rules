@@ -53,7 +53,7 @@ service cloud.firestore {
     }
 
     function isValidSiteConfig(data, configId) {
-      return configId in ['theme', 'layout', 'seo', 'content'] &&
+      return configId in ['theme', 'layout', 'seo', 'content', 'catalog'] &&
         data.keys().hasAll(['configType', 'payload', 'updatedBy', 'updatedAt']) &&
         data.keys().hasOnly(['configType', 'payload', 'updatedBy', 'updatedAt']) &&
         data.configType == configId &&
@@ -78,7 +78,7 @@ service cloud.firestore {
         data.number is string && data.number.size() <= 24 &&
         data.order is number && data.order >= 0 && data.order <= 999 &&
         data.visible is bool &&
-        data.category in ['humanitarian', 'community', 'workshops', 'documentary'] &&
+        data.category is string && data.category.size() >= 1 && data.category.size() <= 40 && isValidId(data.category) &&
         data.titleAr is string && data.titleAr.size() >= 1 && data.titleAr.size() <= 200 &&
         data.titleEn is string && data.titleEn.size() >= 1 && data.titleEn.size() <= 200 &&
         (!('subtitleAr' in data) || (data.subtitleAr is string && data.subtitleAr.size() <= 300)) &&
@@ -215,9 +215,9 @@ service cloud.firestore {
       allow delete: if isValidId(userId) && isAdmin() && userId != request.auth.uid;
     }
 
-    // 2. Site Configuration Singletons (theme, layout, seo, content)
+    // 2. Site Configuration Singletons (theme, layout, seo, content, catalog)
     match /site_config/{configId} {
-      allow get: if isValidId(configId) && configId in ['theme', 'layout', 'seo', 'content'];
+      allow get: if isValidId(configId) && configId in ['theme', 'layout', 'seo', 'content', 'catalog'];
       allow list: if isAdmin();
       allow create: if isValidId(configId) && isValidSiteConfig(incoming(), configId) && isAdmin();
       allow update: if isValidId(configId) && isValidSiteConfig(incoming(), configId) &&

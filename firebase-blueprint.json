@@ -33,16 +33,16 @@
     },
     "SiteConfigDocument": {
       "title": "SiteConfigDocument",
-      "description": "Singleton studio configuration document (theme, layout, seo, or content overrides).",
+      "description": "Singleton studio configuration document (theme, layout, seo, content overrides, or catalog pricing/categories).",
       "type": "object",
       "properties": {
         "configType": {
           "type": "string",
-          "enum": ["theme", "layout", "seo", "content"]
+          "enum": ["theme", "layout", "seo", "content", "catalog"]
         },
         "payload": {
           "type": "object",
-          "description": "Structured native map containing theme tokens, layout visibility/order, SEO metadata, or bilingual text overrides."
+          "description": "Structured native map containing theme tokens, layout visibility/order, SEO metadata, bilingual text overrides, or catalog options."
         },
         "updatedBy": {
           "type": "string",
@@ -80,7 +80,9 @@
         },
         "category": {
           "type": "string",
-          "enum": ["humanitarian", "community", "workshops", "documentary"]
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
         },
         "titleAr": {
           "type": "string",
@@ -432,7 +434,7 @@
     },
     "/site_config/{configId}": {
       "schema": { "$ref": "#/entities/SiteConfigDocument" },
-      "description": "Publicly readable, admin-writable singleton configuration documents (theme, layout, seo, content)."
+      "description": "Publicly readable, admin-writable singleton configuration documents (theme, layout, seo, content, catalog)."
     },
     "/portfolio_series/{seriesId}": {
       "schema": { "$ref": "#/entities/PortfolioSeriesDoc" },

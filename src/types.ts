@@ -1,6 +1,6 @@
 export type Language = 'ar' | 'en';
 
-export type FilterCategory = 'all' | 'humanitarian' | 'community' | 'documentary' | 'workshops';
+export type FilterCategory = string;
 
 export interface PhotoItem {
   file: string;
@@ -19,7 +19,7 @@ export interface PhotoItem {
 export interface PhotoSeries {
   id: string;
   number: string;
-  category: 'humanitarian' | 'community' | 'documentary' | 'workshops';
+  category: string;
   tags: string[];
   titleAr: string;
   titleEn: string;

@@ -3,6 +3,7 @@ import { Language } from '../../types';
 import { useSiteCMS } from '../../context/SiteCMSContext';
 import { DEFAULT_THEME_CONFIG } from '../../data/themePresets';
 import {
+  DEFAULT_CATALOG_CONFIG,
   DEFAULT_CONTENT_OVERRIDES,
   DEFAULT_LAYOUT_CONFIG,
   DEFAULT_SEO_CONFIG,
@@ -30,10 +31,12 @@ export const AdminBackupPanel: React.FC<AdminBackupPanelProps> = ({
     layout,
     seo,
     content,
+    catalog,
     saveTheme,
     saveLayout,
     saveSeo,
     saveContent,
+    saveCatalog,
     refreshCloudData,
   } = useSiteCMS();
 
@@ -136,6 +139,7 @@ export const AdminBackupPanel: React.FC<AdminBackupPanelProps> = ({
       layout,
       seo,
       content,
+      catalog,
     };
     const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -168,6 +172,7 @@ export const AdminBackupPanel: React.FC<AdminBackupPanelProps> = ({
         saveLayout({ ...DEFAULT_LAYOUT_CONFIG, ...parsed.layout }),
         saveSeo({ ...DEFAULT_SEO_CONFIG, ...(parsed.seo || {}) }),
         saveContent({ ...DEFAULT_CONTENT_OVERRIDES, ...(parsed.content || {}) }),
+        ...(parsed.catalog ? [saveCatalog({ ...DEFAULT_CATALOG_CONFIG, ...parsed.catalog })] : []),
       ]);
       onShowToast(
         isAr
@@ -215,6 +220,7 @@ export const AdminBackupPanel: React.FC<AdminBackupPanelProps> = ({
         saveLayout(DEFAULT_LAYOUT_CONFIG),
         saveSeo(DEFAULT_SEO_CONFIG),
         saveContent(DEFAULT_CONTENT_OVERRIDES),
+        saveCatalog(DEFAULT_CATALOG_CONFIG),
       ]);
       onShowToast(
         isAr

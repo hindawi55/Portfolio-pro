@@ -3,7 +3,8 @@ import react from '@vitejs/plugin-react';
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  base: './',
+  base: '/',
+  appType: 'spa',
   plugins: [react()],
   server: {
     host: '0.0.0.0',

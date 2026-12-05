@@ -1,16 +1,14 @@
 import React from 'react';
 import { Language } from '../types';
 import { useSiteCMS } from '../context/SiteCMSContext';
+import { SiteSectionId } from '../types/cms';
 
 interface FooterProps {
   currentLang: Language;
-  onOpenClientPortal?: () => void;
+  onOpenCVDossier?: () => void;
 }
 
-export const Footer: React.FC<FooterProps> = ({
-  currentLang,
-  onOpenClientPortal,
-}) => {
+export const Footer: React.FC<FooterProps> = ({ currentLang, onOpenCVDossier }) => {
   const { layout, seo, getTranslation } = useSiteCMS();
   const t = getTranslation(currentLang);
 
@@ -19,63 +17,131 @@ export const Footer: React.FC<FooterProps> = ({
   const firstWord = brandParts[0] || (currentLang === 'ar' ? 'إنعام' : 'ENAAM');
   const restWords = brandParts.slice(1).join(' ');
 
-  return (
-    <footer className="footer">
-      <div className="footer-logo">
-        {firstWord} {restWords && <span>{restWords}</span>}
-      </div>
-      <div className="footer-social">
-        {seo.instagramUrl?.trim() && (
-          <a
-            href={seo.instagramUrl.trim()}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Instagram"
-          >
-            <i className="fab fa-instagram"></i>
-          </a>
-        )}
-        {seo.facebookUrl?.trim() && (
-          <a
-            href={seo.facebookUrl.trim()}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Facebook"
-          >
-            <i className="fab fa-facebook-f"></i>
-          </a>
-        )}
-        {seo.linkedinUrl?.trim() && (
-          <a
-            href={seo.linkedinUrl.trim()}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="LinkedIn"
-          >
-            <i className="fab fa-linkedin-in"></i>
-          </a>
-        )}
-        {seo.contactEmail?.trim() && (
-          <a href={`mailto:${seo.contactEmail.trim()}`} aria-label="Email">
-            <i className="fas fa-envelope"></i>
-          </a>
-        )}
-      </div>
+  const isSectionVisible = (id: SiteSectionId) => !layout.hiddenSections.includes(id);
 
-      {layout.showClientPortalButton && (
-        <div className="footer-utility-link-row">
+  const handleQuickNav = (e: React.MouseEvent<HTMLAnchorElement>, selector: string) => {
+    e.preventDefault();
+    if (selector === '#cv' && onOpenCVDossier) {
+      onOpenCVDossier();
+      return;
+    }
+    const target = document.querySelector(selector);
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  const handleScrollTop = () => {
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({
+      top: 0,
+      behavior: prefersReduced ? 'auto' : 'smooth',
+    });
+  };
+
+  return (
+    <footer className="footer" id="footer">
+      <div className="footer-container">
+        {/* Band 1: Brand Identity + Desktop Editorial Navigation + Social Channels */}
+        <div className="footer-main">
+          <div className="footer-brand-col">
+            <a
+              href="#home"
+              onClick={(e) => handleQuickNav(e, '#home')}
+              className="footer-logo"
+            >
+              {firstWord} {restWords && <span>{restWords}</span>}
+            </a>
+            <p className="footer-tagline">{t.footer_tagline}</p>
+          </div>
+
+          <nav
+            className="footer-nav"
+            aria-label={currentLang === 'ar' ? 'روابط سريعة' : 'Quick navigation'}
+          >
+            {isSectionVisible('about') && (
+              <a href="#about" onClick={(e) => handleQuickNav(e, '#about')}>
+                {t.nav_about}
+              </a>
+            )}
+            {isSectionVisible('portfolio') && (
+              <a href="#portfolio" onClick={(e) => handleQuickNav(e, '#portfolio')}>
+                {t.nav_portfolio}
+              </a>
+            )}
+            {layout.showCvButton && isSectionVisible('cv') && (
+              <a href="#cv" onClick={(e) => handleQuickNav(e, '#cv')}>
+                {t.nav_cv}
+              </a>
+            )}
+            {isSectionVisible('services') && (
+              <a href="#services" onClick={(e) => handleQuickNav(e, '#services')}>
+                {t.nav_services}
+              </a>
+            )}
+            {isSectionVisible('contact') && (
+              <a href="#contact" onClick={(e) => handleQuickNav(e, '#contact')}>
+                {t.nav_contact}
+              </a>
+            )}
+          </nav>
+
+          <div className="footer-social">
+            {seo.instagramUrl?.trim() && (
+              <a
+                href={seo.instagramUrl.trim()}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Instagram"
+              >
+                <i className="fab fa-instagram" aria-hidden="true"></i>
+              </a>
+            )}
+            {seo.facebookUrl?.trim() && (
+              <a
+                href={seo.facebookUrl.trim()}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Facebook"
+              >
+                <i className="fab fa-facebook-f" aria-hidden="true"></i>
+              </a>
+            )}
+            {seo.linkedinUrl?.trim() && (
+              <a
+                href={seo.linkedinUrl.trim()}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="LinkedIn"
+              >
+                <i className="fab fa-linkedin-in" aria-hidden="true"></i>
+              </a>
+            )}
+            {seo.contactEmail?.trim() && (
+              <a href={`mailto:${seo.contactEmail.trim()}`} aria-label="Email">
+                <i className="fas fa-envelope" aria-hidden="true"></i>
+              </a>
+            )}
+          </div>
+        </div>
+
+        {/* Band 2: Compact Copyright Colophon + Integrated Back-to-Top Anchor */}
+        <div className="footer-bottom">
+          <p className="footer-copy">{t.footer_copy}</p>
+
           <button
             type="button"
-            onClick={onOpenClientPortal}
-            className="footer-client-link"
+            className="footer-back-top"
+            onClick={handleScrollTop}
+            aria-label={t.footer_back_top}
           >
-            <i className="fas fa-shield-alt"></i>
-            <span>{t.footer_client_access}</span>
+            <span>{t.footer_back_top}</span>
+            <i className="fas fa-arrow-up" aria-hidden="true"></i>
           </button>
         </div>
-      )}
-
-      <p className="footer-copy">{t.footer_copy}</p>
+      </div>
     </footer>
   );
 };

@@ -22,7 +22,7 @@ export const Contact: React.FC<ContactProps> = ({ currentLang, onShowToast }) =>
       </div>
 
       <div className="contact-grid">
-        <ContactInfoColumn currentLang={currentLang} />
+        <ContactInfoColumn currentLang={currentLang} onShowToast={onShowToast} />
         <BookingInquiryForm currentLang={currentLang} onShowToast={onShowToast} />
       </div>
     </section>

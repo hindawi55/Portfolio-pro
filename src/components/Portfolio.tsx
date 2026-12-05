@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { FilterCategory, Language, PhotoSeries } from '../types';
 import { getPhotoUrl } from '../data/portfolioData';
 import { useSiteCMS } from '../context/SiteCMSContext';
@@ -17,8 +17,19 @@ export const Portfolio: React.FC<PortfolioProps> = ({ currentLang, onOpenLightbo
   const [activeFilter, setActiveFilter] = useState<FilterCategory>('all');
   const [seriesActiveIndex, setSeriesActiveIndex] = useState<Record<string, number>>({});
   const [inlineExifSeriesId, setInlineExifSeriesId] = useState<string | null>(null);
-  const { portfolioSeries, getTranslation } = useSiteCMS();
+  const { portfolioSeries, catalog, getTranslation } = useSiteCMS();
   const t = getTranslation(currentLang);
+
+  const visibleCategories = useMemo(
+    () => (catalog.portfolioCategories || []).filter((cat) => cat.visible !== false),
+    [catalog.portfolioCategories]
+  );
+
+  useEffect(() => {
+    if (activeFilter !== 'all' && !visibleCategories.some((cat) => cat.id === activeFilter)) {
+      setActiveFilter('all');
+    }
+  }, [activeFilter, visibleCategories]);
 
   const getActiveIndex = (seriesId: string) => seriesActiveIndex[seriesId] || 0;
 
@@ -53,38 +64,17 @@ export const Portfolio: React.FC<PortfolioProps> = ({ currentLang, onOpenLightbo
         >
           {t.filter_all}
         </button>
-        <button
-          type="button"
-          className={`filter-btn ${activeFilter === 'humanitarian' ? 'active' : ''}`}
-          aria-pressed={activeFilter === 'humanitarian'}
-          onClick={() => setActiveFilter('humanitarian')}
-        >
-          {t.filter_humanitarian}
-        </button>
-        <button
-          type="button"
-          className={`filter-btn ${activeFilter === 'community' ? 'active' : ''}`}
-          aria-pressed={activeFilter === 'community'}
-          onClick={() => setActiveFilter('community')}
-        >
-          {t.filter_community}
-        </button>
-        <button
-          type="button"
-          className={`filter-btn ${activeFilter === 'documentary' ? 'active' : ''}`}
-          aria-pressed={activeFilter === 'documentary'}
-          onClick={() => setActiveFilter('documentary')}
-        >
-          {t.filter_documentary}
-        </button>
-        <button
-          type="button"
-          className={`filter-btn ${activeFilter === 'workshops' ? 'active' : ''}`}
-          aria-pressed={activeFilter === 'workshops'}
-          onClick={() => setActiveFilter('workshops')}
-        >
-          {t.filter_workshops}
-        </button>
+        {visibleCategories.map((cat) => (
+          <button
+            key={cat.id}
+            type="button"
+            className={`filter-btn ${activeFilter === cat.id ? 'active' : ''}`}
+            aria-pressed={activeFilter === cat.id}
+            onClick={() => setActiveFilter(cat.id)}
+          >
+            {currentLang === 'ar' ? cat.labelAr : cat.labelEn}
+          </button>
+        ))}
       </div>
 
       {/* Series Cards Container */}
@@ -92,11 +82,7 @@ export const Portfolio: React.FC<PortfolioProps> = ({ currentLang, onOpenLightbo
         {filteredSeries.length === 0 && (
           <div className="portfolio-empty-state" role="status">
             <i className="fas fa-images" aria-hidden="true"></i>
-            <p>
-              {currentLang === 'ar'
-                ? 'لا توجد سلاسل مصوّرة ضمن هذا التصنيف حالياً.'
-                : 'No photography series found in this category yet.'}
-            </p>
+            <p>{t.portfolio_empty_category}</p>
             <button
               type="button"
               className="btn btn-outline"
@@ -147,11 +133,7 @@ export const Portfolio: React.FC<PortfolioProps> = ({ currentLang, onOpenLightbo
 
               {!currentPhoto ? (
                 <div className="series-viewer-stage series-empty-stage">
-                  <span>
-                    {currentLang === 'ar'
-                      ? 'لا توجد صور منشورة في هذه السلسلة بعد.'
-                      : 'No photographs published in this series yet.'}
-                  </span>
+                  <span>{t.portfolio_empty_photos}</span>
                 </div>
               ) : (
                 <>
@@ -185,7 +167,7 @@ export const Portfolio: React.FC<PortfolioProps> = ({ currentLang, onOpenLightbo
                         }
                       >
                         <i className="fas fa-couch"></i>
-                        <span>{currentLang === 'ar' ? 'جدارية' : 'Wall Art'}</span>
+                        <span>{t.portfolio_wallart_btn}</span>
                       </button>
 
                       <div className="actionbar-divider"></div>
@@ -206,7 +188,7 @@ export const Portfolio: React.FC<PortfolioProps> = ({ currentLang, onOpenLightbo
                         aria-expanded={inlineExifSeriesId === series.id}
                       >
                         <i className="fas fa-camera"></i>
-                        <span>EXIF</span>
+                        <span>{t.portfolio_exif_btn}</span>
                       </button>
 
                       <div className="actionbar-divider"></div>
@@ -231,11 +213,7 @@ export const Portfolio: React.FC<PortfolioProps> = ({ currentLang, onOpenLightbo
                   <div className="inline-exif-header">
                     <div className="inline-exif-title">
                       <i className="fas fa-camera-retro text-gold"></i>
-                      <span>
-                        {currentLang === 'ar'
-                          ? 'البيانات التقنية للكادر (EXIF)'
-                          : 'Technical Capture Data (EXIF)'}
-                      </span>
+                      <span>{t.portfolio_exif_title}</span>
                     </div>
                     <button
                       type="button"
@@ -250,34 +228,34 @@ export const Portfolio: React.FC<PortfolioProps> = ({ currentLang, onOpenLightbo
                     <div className="inline-exif-item">
                       <span className="inline-exif-label">
                         <i className="fas fa-camera"></i>
-                        {currentLang === 'ar' ? 'الكاميرا' : 'Camera'}
+                        {t.portfolio_exif_camera}
                       </span>
                       <span className="inline-exif-val">
-                        {currentPhoto.camera || (currentLang === 'ar' ? 'غير مضمّن في الملف' : 'Not embedded')}
+                        {currentPhoto.camera || t.portfolio_exif_empty}
                       </span>
                     </div>
                     <div className="inline-exif-item">
                       <span className="inline-exif-label">
                         <i className="fas fa-circle-notch"></i>
-                        {currentLang === 'ar' ? 'العدسة' : 'Lens'}
+                        {t.portfolio_exif_lens}
                       </span>
                       <span className="inline-exif-val">
-                        {currentPhoto.lens || (currentLang === 'ar' ? 'غير مضمّن في الملف' : 'Not embedded')}
+                        {currentPhoto.lens || t.portfolio_exif_empty}
                       </span>
                     </div>
                     <div className="inline-exif-item">
                       <span className="inline-exif-label">
                         <i className="fas fa-sliders-h"></i>
-                        {currentLang === 'ar' ? 'التعريض' : 'Exposure'}
+                        {t.portfolio_exif_exposure}
                       </span>
                       <span className="inline-exif-val">
-                        {currentPhoto.settings || (currentLang === 'ar' ? 'غير مضمّن في الملف' : 'Not embedded')}
+                        {currentPhoto.settings || t.portfolio_exif_empty}
                       </span>
                     </div>
                     <div className="inline-exif-item">
                       <span className="inline-exif-label">
                         <i className="fas fa-map-marker-alt"></i>
-                        {currentLang === 'ar' ? 'الموقع' : 'Location'}
+                        {t.portfolio_exif_location}
                       </span>
                       <span className="inline-exif-val">
                         {currentLang === 'ar'

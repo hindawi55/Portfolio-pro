@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Language } from '../types';
 import { useSiteCMS } from '../context/SiteCMSContext';
 import { FALLBACK_IMAGE_URL, resolveAssetUrl } from '../utils/assets';
@@ -19,6 +19,8 @@ function cleanEditorialToken(value: string | undefined, fallback: string): strin
 export const About: React.FC<AboutProps> = ({ currentLang }) => {
   const { getTranslation, layout } = useSiteCMS();
   const t = getTranslation(currentLang);
+  const rawId = useId();
+  const telemetryArcId = `vf-lens-arc-${rawId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
 
   const stageRef = useRef<HTMLDivElement | null>(null);
   const frameRef = useRef<HTMLDivElement | null>(null);
@@ -87,7 +89,7 @@ export const About: React.FC<AboutProps> = ({ currentLang }) => {
       const centerProgress = (rect.top + rect.height / 2 - vh / 2) / (vh / 2);
       const clamped = Math.max(-1, Math.min(1, centerProgress));
 
-      const plateShift = clamped * 11;
+      const plateShift = clamped * -4;
       const printShift = clamped * -4;
       stage.style.setProperty('--vf-scroll-plate', `${plateShift.toFixed(2)}px`);
       stage.style.setProperty('--vf-scroll-print', `${printShift.toFixed(2)}px`);
@@ -248,7 +250,7 @@ export const About: React.FC<AboutProps> = ({ currentLang }) => {
       </div>
 
       <div className="about-grid">
-        {/* Museum Monograph & Interactive Leica Optical Viewfinder Portrait */}
+        {/* Precision Concentric Optical Lens & Interactive Monograph Portrait */}
         <div ref={stageRef} className="vf-stage reveal active">
           <figure
             className={`vf-monograph ${focusLocked ? 'is-locked' : ''} ${
@@ -256,12 +258,94 @@ export const About: React.FC<AboutProps> = ({ currentLang }) => {
             } ${filmMode === 'mono' ? 'is-mono' : 'is-color'}`}
           >
             <div className="vf-canvas-mount">
-              {/* Architectural Offset Brass Hairline Plate with Scroll-Linked Depth Parallax */}
-              <div className="vf-offset-plate" aria-hidden="true">
-                <div className="vf-plate-glint"></div>
+              {/* Outer Concentric Optical Barrel: Dual Counter-Rotating Orbital Arcs & Calibrated Aperture Dial */}
+              <div className="vf-lens-bezel" aria-hidden="true">
+                <svg
+                  className="vf-lens-orbit-outer-svg"
+                  viewBox="0 0 400 400"
+                  fill="none"
+                  focusable="false"
+                >
+                  {/* Outermost segmented orbital arcs */}
+                  <circle
+                    cx="200"
+                    cy="200"
+                    r="198"
+                    className="vf-arc-outer"
+                    strokeDasharray="165 72 95 62 210 98 118 65"
+                  />
+                </svg>
+
+                <svg
+                  className="vf-lens-orbit-mid-svg"
+                  viewBox="0 0 400 400"
+                  fill="none"
+                  focusable="false"
+                >
+                  {/* Counter-rotating middle optical barrel arc */}
+                  <circle
+                    cx="200"
+                    cy="200"
+                    r="193"
+                    className="vf-arc-mid"
+                    strokeDasharray="240 120 140 85 180 140"
+                  />
+                </svg>
+
+                {/* Machined Anodized Collar + Aperture Calibration Ring + Curved Engraved Telemetry */}
+                <svg
+                  className="vf-lens-dial-svg"
+                  viewBox="0 0 400 400"
+                  fill="none"
+                  focusable="false"
+                >
+                  {/* Anodized inner optical collar framing the 85.5% glass aperture (r=171..190) */}
+                  <circle cx="200" cy="200" r="180.5" className="vf-lens-collar" />
+                  <circle cx="200" cy="200" r="190" className="vf-lens-collar-outer-edge" />
+
+                  {/* Upper 240° calibration ticks (leaves bottom collar clean for engraved telemetry) */}
+                  <path
+                    d="M 41.95 291.25 A 182.5 182.5 0 1 1 358.05 291.25"
+                    className="vf-dial-ticks"
+                    strokeDasharray="1.5 22.389"
+                  />
+
+                  {/* Top, Left, and Right cardinal alignment indices */}
+                  <line x1="200" y1="6" x2="200" y2="14" className="vf-dial-cardinal" />
+                  <line x1="394" y1="200" x2="386" y2="200" className="vf-dial-cardinal" />
+                  <line x1="6" y1="200" x2="14" y2="200" className="vf-dial-cardinal" />
+                </svg>
+
+                {/* Fixed Curved Optical Telemetry Engraved Directly Inside Bottom Lens Collar */}
+                <svg
+                  className="vf-lens-engraving-svg"
+                  viewBox="0 0 400 400"
+                  fill="none"
+                  focusable="false"
+                >
+                  <defs>
+                    <path
+                      id={telemetryArcId}
+                      d="M 37.54 286.38 A 184 184 0 0 0 362.46 286.38"
+                    />
+                  </defs>
+                  <text className="vf-engraved-text">
+                    <textPath href={`#${telemetryArcId}`} startOffset="50%" textAnchor="middle">
+                      <tspan className="vf-engraved-focal">
+                        35MM · {focusLocked ? 'f/1.4 DOF' : 'f/2.8'}
+                      </tspan>
+                      <tspan className="vf-engraved-sep">  /  </tspan>
+                      <tspan className={`vf-engraved-mode ${focusLocked ? 'is-locked' : ''}`}>
+                        {focusLocked ? 'AF-LOCK' : 'AF-C'}
+                      </tspan>
+                    </textPath>
+                  </text>
+                </svg>
+
+                <span className="vf-lens-rim-ring"></span>
               </div>
 
-              {/* Interactive 4:5 Edge-to-Edge Editorial Print Canvas */}
+              {/* Interactive 1:1 Circular Optical Glass Aperture */}
               <div
                 ref={frameRef}
                 className={`vf-canvas ${shutterFlash ? 'is-shutter' : ''}`}
@@ -271,8 +355,8 @@ export const About: React.FC<AboutProps> = ({ currentLang }) => {
                 aria-pressed={focusLocked}
                 aria-label={
                   currentLang === 'ar'
-                    ? 'معاينة عدسة المصورة — اضغط لتفعيل عزل الخلفية وتثبيت التركيز البصري'
-                    : 'Photographer optical portrait — activate to toggle f/1.4 focus lock'
+                    ? 'معاينة عدسة المصورة — اضغط لتفعيل عزل الخلفية f/1.4 وتثبيت التركيز'
+                    : 'Photographer optical lens portrait — activate to toggle f/1.4 depth of field'
                 }
                 onPointerMove={handlePointerMove}
                 onPointerLeave={handlePointerLeave}
@@ -312,34 +396,32 @@ export const About: React.FC<AboutProps> = ({ currentLang }) => {
                   </>
                 )}
 
-                {/* True f/1.4 Shallow Depth-of-Field Bokeh Layer (Activates visibly on Focus Lock) */}
+                {/* True f/1.4 Shallow Depth-of-Field Bokeh Layer */}
                 <div className="vf-bokeh-dof" aria-hidden="true"></div>
 
                 {/* Subtle Authentic Analog Film Grain Texture */}
                 <div className="vf-film-grain" aria-hidden="true"></div>
 
-                {/* Soft Edge Vignette & Museum Tonal Harmonizer */}
+                {/* Clean Edge Tonal Falloff (Bright Unobstructed Portrait) */}
                 <div className="vf-vignette" aria-hidden="true"></div>
 
-                {/* Dynamic Optical Glass Sheen synced to Pointer */}
+                {/* Dynamic Pointer-Tracked Coated Lens Glass Reflection */}
                 <div className="vf-specular-sheen" aria-hidden="true"></div>
 
-                {/* Whisper-Quiet Rule-of-Thirds Optical Composition Grid */}
+                {/* AR Optical Coating Light Sweep on Focus Lock */}
+                <div className="vf-glass-glint" aria-hidden="true"></div>
+
+                {/* Delicate Concentric Rangefinder Reticle Inside Glass */}
                 <div className="vf-thirds-grid" aria-hidden="true">
-                  <span className="vf-line vf-line-v1"></span>
-                  <span className="vf-line vf-line-v2"></span>
-                  <span className="vf-line vf-line-h1"></span>
-                  <span className="vf-line vf-line-h2"></span>
+                  <span className="vf-reticle-circle"></span>
+                  <span className="vf-axis-tick vf-axis-n"></span>
+                  <span className="vf-axis-tick vf-axis-s"></span>
+                  <span className="vf-axis-tick vf-axis-w"></span>
+                  <span className="vf-axis-tick vf-axis-e"></span>
                 </div>
 
-                {/* Precision Rangefinder Corner Brackets + Transient Focus Acquisition Bracket */}
+                {/* Transient 0.9s Eye-AF Acquisition Lock on Face */}
                 <div className="vf-hud" aria-hidden="true">
-                  <span className="vf-corner vf-c-tl"></span>
-                  <span className="vf-corner vf-c-tr"></span>
-                  <span className="vf-corner vf-c-bl"></span>
-                  <span className="vf-corner vf-c-br"></span>
-
-                  {/* Transient 0.9s Focus Acquisition Bracket (Fades cleanly so face remains unobstructed) */}
                   <div className="vf-eye-af">
                     <span className="vf-eye-corner vf-ec-tl"></span>
                     <span className="vf-eye-corner vf-ec-tr"></span>
@@ -350,51 +432,58 @@ export const About: React.FC<AboutProps> = ({ currentLang }) => {
 
                 {/* Mechanical Shutter Exposure Flash Layer */}
                 <div className="vf-shutter-veil" aria-hidden="true"></div>
-
-                {/* Single-Line Unbreakable Optical Exposure Readout */}
-                <div className="vf-optical-strip" aria-hidden="true">
-                  <span className="vf-optical-spec">
-                    35MM · {focusLocked ? 'f/1.4 DOF' : 'f/2.8'}
-                  </span>
-                  <span className={`vf-optical-mode ${focusLocked ? 'is-locked' : ''}`}>
-                    {focusLocked ? 'AF-LOCK' : 'AF-C'}
-                  </span>
-                </div>
               </div>
             </div>
 
-            {/* Single-Row Aligned Darkroom Film Look Segmented Control */}
-            <div className="vf-darkroom-bar">
-              <span className="vf-darkroom-label">
-                <i className="fas fa-adjust" aria-hidden="true"></i>
-                <span>{currentLang === 'ar' ? 'نمط الفيلم' : 'Film Look'}</span>
-              </span>
-
-              <div
-                className="vf-seg-track"
-                role="group"
-                aria-label={
-                  currentLang === 'ar'
-                    ? 'تبديل نمط الصورة بين الألوان والأبيض والأسود'
-                    : 'Switch portrait between Color and B&W'
-                }
+            {/* Single Unified Compact Control Bar: Optical f/1.4 Focus Trigger + Film Look Switch */}
+            <div className="vf-controls-bar">
+              <button
+                type="button"
+                className={`vf-focus-cue ${focusLocked ? 'is-locked' : ''}`}
+                aria-pressed={focusLocked}
+                onClick={toggleFocusLock}
               >
-                <button
-                  type="button"
-                  className={`vf-seg-btn ${filmMode === 'color' ? 'is-active' : ''}`}
-                  aria-pressed={filmMode === 'color'}
-                  onClick={() => handleFilmModeChange('color')}
+                <i
+                  className={`fas ${focusLocked ? 'fa-crosshairs' : 'fa-bullseye'}`}
+                  aria-hidden="true"
+                ></i>
+                <span>
+                  {focusLocked ? t.about_focus_reset_btn : t.about_focus_btn}
+                </span>
+              </button>
+
+              <div className="vf-darkroom-group">
+                <span className="vf-darkroom-label">
+                  <i className="fas fa-adjust" aria-hidden="true"></i>
+                  <span className="vf-darkroom-label-text">{t.about_film_label}</span>
+                </span>
+
+                <div
+                  className="vf-seg-track"
+                  role="group"
+                  aria-label={
+                    currentLang === 'ar'
+                      ? 'تبديل نمط الصورة بين الألوان والأبيض والأسود'
+                      : 'Switch portrait between Color and B&W'
+                  }
                 >
-                  {currentLang === 'ar' ? 'ألوان' : 'Color'}
-                </button>
-                <button
-                  type="button"
-                  className={`vf-seg-btn ${filmMode === 'mono' ? 'is-active' : ''}`}
-                  aria-pressed={filmMode === 'mono'}
-                  onClick={() => handleFilmModeChange('mono')}
-                >
-                  {currentLang === 'ar' ? 'أبيض وأسود' : 'B&W'}
-                </button>
+                  <button
+                    type="button"
+                    className={`vf-seg-btn ${filmMode === 'color' ? 'is-active' : ''}`}
+                    aria-pressed={filmMode === 'color'}
+                    onClick={() => handleFilmModeChange('color')}
+                  >
+                    {t.about_film_color}
+                  </button>
+                  <button
+                    type="button"
+                    className={`vf-seg-btn ${filmMode === 'mono' ? 'is-active' : ''}`}
+                    aria-pressed={filmMode === 'mono'}
+                    onClick={() => handleFilmModeChange('mono')}
+                  >
+                    {t.about_film_mono}
+                  </button>
+                </div>
               </div>
             </div>
 

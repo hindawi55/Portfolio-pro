@@ -1,6 +1,7 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { Language, PhotoItem, PhotoSeries } from '../../types';
 import { getPhotoUrl } from '../../data/portfolioData';
+import { useSiteCMS } from '../../context/SiteCMSContext';
 import {
   estimatePayloadBytes,
   extractJpegExif,
@@ -29,10 +30,27 @@ export const AdminSeriesEditor: React.FC<AdminSeriesEditorProps> = ({
   onSave,
   onShowToast,
 }) => {
+  const { catalog } = useSiteCMS();
   const isAr = currentLang === 'ar';
   const [uploading, setUploading] = useState(false);
   const [newPhotoUrl, setNewPhotoUrl] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const categoryOptions = useMemo(() => {
+    const list = catalog.portfolioCategories || [];
+    if (selected.category && !list.some((c) => c.id === selected.category)) {
+      return [
+        ...list,
+        {
+          id: selected.category,
+          labelAr: selected.category,
+          labelEn: selected.category,
+          visible: true,
+        },
+      ];
+    }
+    return list;
+  }, [catalog.portfolioCategories, selected.category]);
 
   const usedBytes = useMemo(() => estimatePayloadBytes(selected), [selected]);
   const usedKb = Math.round(usedBytes / 1024);
@@ -215,14 +233,15 @@ export const AdminSeriesEditor: React.FC<AdminSeriesEditorProps> = ({
               onChange={(e) =>
                 onChange({
                   ...selected,
-                  category: e.target.value as PhotoSeries['category'],
+                  category: e.target.value,
                 })
               }
             >
-              <option value="humanitarian">{isAr ? 'إنساني' : 'Humanitarian'}</option>
-              <option value="community">{isAr ? 'مجتمعي' : 'Community'}</option>
-              <option value="documentary">{isAr ? 'وثائقي' : 'Documentary'}</option>
-              <option value="workshops">{isAr ? 'ورش عمل' : 'Workshops'}</option>
+              {categoryOptions.map((cat) => (
+                <option key={cat.id} value={cat.id}>
+                  {isAr ? cat.labelAr : cat.labelEn}
+                </option>
+              ))}
             </select>
           </div>
           <div className="admin-field">

@@ -85,7 +85,7 @@ body[dir="rtl"] .nav-links a {
 }
 
 .section-header {
-  margin-block-end: clamp(2.25rem, 5vw, 4rem);
+  margin-block-end: clamp(1.65rem, 3.4vw, 2.75rem);
 }
 
 .section-label {
@@ -458,8 +458,7 @@ body[dir="ltr"] .lightbox-caption {
 [data-theme-mode="light"] .recovery-success-icon,
 [data-theme-mode="light"] .session-status-badge,
 [data-theme-mode="light"] .text-green,
-[data-theme-mode="light"] .footer-support-btn.whatsapp-btn,
-[data-theme-mode="light"] .vf-optical-mode.is-locked {
+[data-theme-mode="light"] .footer-support-btn.whatsapp-btn {
   color: #047857 !important;
 }
 

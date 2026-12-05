@@ -3,6 +3,7 @@ import { Language } from '../../types';
 import { useSiteCMS } from '../../context/SiteCMSContext';
 import { COLOR_PALETTE_PRESETS } from '../../data/themePresets';
 import { FALLBACK_IMAGE_URL, resolveAssetUrl } from '../../utils/assets';
+import { LanguageDualLabel } from '../LanguageDualLabel';
 
 interface AdminAuthGateProps {
   currentLang: Language;
@@ -156,9 +157,9 @@ export const AdminAuthGate: React.FC<AdminAuthGateProps> = ({
               className="admin-btn-ghost admin-btn-sm"
               onClick={onToggleLang}
               aria-label={isAr ? 'Switch to English' : 'التبديل إلى العربية'}
+              title={isAr ? 'Switch to English' : 'التبديل إلى العربية'}
             >
-              <i className="fas fa-globe" aria-hidden="true"></i>
-              <span>{isAr ? 'EN' : 'عربي'}</span>
+              <LanguageDualLabel currentLang={currentLang} />
             </button>
 
             <button

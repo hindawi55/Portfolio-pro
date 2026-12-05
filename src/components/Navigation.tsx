@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Language } from '../types';
 import { useSiteCMS } from '../context/SiteCMSContext';
 import { SiteSectionId } from '../types/cms';
+import { LanguageDualLabel } from './LanguageDualLabel';
 
 interface NavigationProps {
   currentLang: Language;
@@ -261,9 +262,10 @@ export const Navigation: React.FC<NavigationProps> = ({
               onToggleLang();
               setIsMenuOpen(false);
             }}
+            aria-label={currentLang === 'ar' ? 'Switch to English' : 'التحويل إلى العربية'}
+            title={currentLang === 'ar' ? 'Switch to English' : 'التحويل إلى العربية'}
           >
-            <i className="fas fa-globe"></i>
-            <span>{currentLang === 'ar' ? 'English' : 'العربية'}</span>
+            <LanguageDualLabel currentLang={currentLang} />
           </button>
         </li>
       </ul>
@@ -325,10 +327,10 @@ export const Navigation: React.FC<NavigationProps> = ({
             className="capsule-btn capsule-lang-btn"
             id="langToggle"
             onClick={onToggleLang}
-            aria-label="Toggle language"
+            aria-label={currentLang === 'ar' ? 'Switch to English' : 'التحويل إلى العربية'}
+            title={currentLang === 'ar' ? 'Switch to English' : 'التحويل إلى العربية'}
           >
-            <i className="fas fa-globe"></i>
-            <span className="capsule-label">{currentLang === 'ar' ? 'EN' : 'عربي'}</span>
+            <LanguageDualLabel currentLang={currentLang} />
           </button>
 
           <div className="capsule-divider"></div>

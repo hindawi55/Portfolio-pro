@@ -219,13 +219,17 @@ ul.gear-items-list {
 }
 
 /* 6. Editorial Viewfinder Portrait Frame: Mobile Safe Rhythm */
-@media (max-width: 540px) {
+@media (max-width: 560px) {
   .vf-stage {
-    padding-block: 4px 12px;
+    padding-block: 0 8px;
   }
 
-  .vf-monograph {
-    max-width: 336px;
+  .about-grid .vf-monograph {
+    max-width: 400px;
+  }
+
+  .about-grid .vf-canvas-mount {
+    width: min(92vw, 380px);
   }
 }
 

@@ -8,9 +8,11 @@ import { photoSeriesData } from '../data/portfolioData';
 import { cvData, CVData } from '../data/cvData';
 import { translations, TranslationDictionary } from '../data/translations';
 import {
+  DEFAULT_CATALOG_CONFIG,
   DEFAULT_CONTENT_OVERRIDES,
   DEFAULT_LAYOUT_CONFIG,
   DEFAULT_SEO_CONFIG,
+  SiteCatalogConfig,
   SiteContentOverrides,
   SiteLayoutConfig,
   SiteSeoConfig,
@@ -34,6 +36,7 @@ interface SiteCMSContextValue {
   layout: SiteLayoutConfig;
   seo: SiteSeoConfig;
   content: SiteContentOverrides;
+  catalog: SiteCatalogConfig;
   portfolioSeries: PhotoSeries[];
   cvDossier: CVData;
   signInAdmin: () => Promise<boolean>;
@@ -44,6 +47,7 @@ interface SiteCMSContextValue {
   saveLayout: (nextLayout: SiteLayoutConfig) => Promise<void>;
   saveSeo: (nextSeo: SiteSeoConfig) => Promise<void>;
   saveContent: (nextContent: SiteContentOverrides) => Promise<void>;
+  saveCatalog: (nextCatalog: SiteCatalogConfig) => Promise<void>;
   saveCV: (nextCV: CVData) => Promise<void>;
   getTranslation: (lang: Language) => TranslationDictionary;
 }
@@ -60,6 +64,7 @@ export const SiteCMSProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [layout, setLayout] = useState<SiteLayoutConfig>(DEFAULT_LAYOUT_CONFIG);
   const [seo, setSeo] = useState<SiteSeoConfig>(DEFAULT_SEO_CONFIG);
   const [content, setContent] = useState<SiteContentOverrides>(DEFAULT_CONTENT_OVERRIDES);
+  const [catalog, setCatalog] = useState<SiteCatalogConfig>(DEFAULT_CATALOG_CONFIG);
   const [portfolioSeries, setPortfolioSeries] = useState<PhotoSeries[]>(photoSeriesData);
   const [cvDossier, setCVDossier] = useState<CVData>(cvData);
 
@@ -102,6 +107,7 @@ export const SiteCMSProvider: React.FC<{ children: React.ReactNode }> = ({ child
       setLayout(cfg.layout);
       setSeo(cfg.seo);
       setContent(cfg.content);
+      setCatalog(cfg.catalog);
       setPortfolioSeries(series);
       setCVDossier(cv);
     } finally {
@@ -169,6 +175,11 @@ export const SiteCMSProvider: React.FC<{ children: React.ReactNode }> = ({ child
     await saveSiteConfig('content', nextContent);
   }, []);
 
+  const saveCatalog = useCallback(async (nextCatalog: SiteCatalogConfig) => {
+    setCatalog(nextCatalog);
+    await saveSiteConfig('catalog', nextCatalog);
+  }, []);
+
   const saveCV = useCallback(async (nextCV: CVData) => {
     setCVDossier(nextCV);
     await saveCVDossier(nextCV);
@@ -193,6 +204,7 @@ export const SiteCMSProvider: React.FC<{ children: React.ReactNode }> = ({ child
         layout,
         seo,
         content,
+        catalog,
         portfolioSeries,
         cvDossier,
         signInAdmin,
@@ -203,6 +215,7 @@ export const SiteCMSProvider: React.FC<{ children: React.ReactNode }> = ({ child
         saveLayout,
         saveSeo,
         saveContent,
+        saveCatalog,
         saveCV,
         getTranslation,
       }}

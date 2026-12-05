@@ -1869,5 +1869,41 @@
   color: #f8fafc;
 }
 
+/* Developer Console Diagnostics Styles */
+.admin-dev-code-pill {
+  display: inline-block;
+  width: fit-content;
+  margin-block-start: 4px;
+  padding-block: 3px;
+  padding-inline: 9px;
+  border-radius: 6px;
+  border: 1px solid rgba(var(--accent-rgb), 0.28);
+  background: rgba(var(--accent-rgb), 0.08);
+  color: var(--accent);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.admin-dev-log-row {
+  align-items: flex-start;
+}
+
+.admin-dev-stack {
+  margin-block-start: 8px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-dark);
+  color: var(--text-secondary);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.74rem;
+  line-height: 1.55;
+  overflow-x: auto;
+  max-width: 100%;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
 
 

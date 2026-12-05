@@ -43,7 +43,7 @@ function resolveIrisSwingDeg(progress: number): number {
 const APERTURE_BLADES = [0, 45, 90, 135, 180, 225, 270, 315];
 
 export const Loader: React.FC<LoaderProps> = ({ currentLang }) => {
-  const { layout } = useSiteCMS();
+  const { layout, getTranslation } = useSiteCMS();
   const [progress, setProgress] = useState(0);
   const [locked, setLocked] = useState(false);
   const [parting, setParting] = useState(false);
@@ -52,14 +52,14 @@ export const Loader: React.FC<LoaderProps> = ({ currentLang }) => {
 
   const activeLang: Language =
     currentLang || (typeof document !== 'undefined' && document.documentElement.lang === 'ar' ? 'ar' : 'en');
+  const t = getTranslation(activeLang);
 
   const brandDisplay =
     activeLang === 'ar'
       ? layout.brandNameAr || 'إنعام علي عثمان'
       : (layout.brandNameEn || 'ENAAM ALI OSMAN').toUpperCase();
 
-  const subtitleDisplay =
-    activeLang === 'ar' ? 'أرشيف التوثيق البصري' : 'DOCUMENTARY ARCHIVE';
+  const subtitleDisplay = t.loader_subtitle;
 
   const triggerExit = useCallback(() => {
     if (skippedRef.current) return;
@@ -209,10 +209,10 @@ export const Loader: React.FC<LoaderProps> = ({ currentLang }) => {
       : Math.max(0, 3.4 * (1 - Math.min(1, (progress - 38) / 48)));
 
   const statusText = locked
-    ? 'SHUTTER READY'
+    ? t.loader_status_ready
     : progress < 38
-    ? 'STOPPING DOWN'
-    : 'PULLING FOCUS';
+    ? t.loader_status_stopping
+    : t.loader_status_focus;
 
   return (
     <div

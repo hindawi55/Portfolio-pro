@@ -13,24 +13,30 @@ import { AdminPortfolioPanel } from './AdminPortfolioPanel';
 import { AdminCVPanel } from './AdminCVPanel';
 import { AdminBookingsPanel } from './AdminBookingsPanel';
 import { AdminClientsPanel } from './AdminClientsPanel';
+import { AdminCatalogPanel } from './AdminCatalogPanel';
+import { AdminDeveloperPanel } from './AdminDeveloperPanel';
+import { LanguageDualLabel } from '../LanguageDualLabel';
 
-interface AdminStudioModalProps {
-  currentLang: Language;
-  onToggleLang: () => void;
-  onClose: () => void;
-  onShowToast: (message: string) => void;
-  onOpenClientSession?: (pin: string) => void;
-}
-
-type AdminTab =
+export type AdminTab =
   | 'content'
   | 'portfolio'
+  | 'catalog'
   | 'cv'
   | 'bookings'
   | 'clients'
   | 'theme'
   | 'layout'
-  | 'backups';
+  | 'backups'
+  | 'developer';
+
+interface AdminStudioModalProps {
+  currentLang: Language;
+  initialTab?: AdminTab;
+  onToggleLang: () => void;
+  onClose: () => void;
+  onShowToast: (message: string) => void;
+  onOpenClientSession?: (pin: string) => void;
+}
 
 interface NavGroup {
   id: string;
@@ -61,6 +67,12 @@ const ADMIN_NAV_GROUPS: NavGroup[] = [
         icon: 'fa-images',
         labelAr: 'المعارض والصور و EXIF',
         labelEn: 'Portfolio & EXIF',
+      },
+      {
+        id: 'catalog',
+        icon: 'fa-tags',
+        labelAr: 'الأسعار والتصنيفات',
+        labelEn: 'Pricing & Categories',
       },
       {
         id: 'cv',
@@ -112,23 +124,34 @@ const ADMIN_NAV_GROUPS: NavGroup[] = [
         labelAr: 'النسخ الاحتياطي والاستنساخ',
         labelEn: 'Backups & Clone',
       },
+      {
+        id: 'developer',
+        icon: 'fa-terminal',
+        labelAr: 'المطور والتشخيص',
+        labelEn: 'Developer Console',
+      },
     ],
   },
 ];
 
 export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
   currentLang,
+  initialTab = 'content',
   onToggleLang,
   onClose,
   onShowToast,
   onOpenClientSession,
 }) => {
   const { user, isAdmin, signOutAdmin } = useSiteCMS();
-  const [activeTab, setActiveTab] = useState<AdminTab>('content');
+  const [activeTab, setActiveTab] = useState<AdminTab>(initialTab);
   const [newBookingsCount, setNewBookingsCount] = useState<number>(0);
   const [bookingSessionDraft, setBookingSessionDraft] = useState<ClientSession | null>(null);
 
   const isAr = currentLang === 'ar';
+
+  useEffect(() => {
+    setActiveTab(initialTab);
+  }, [initialTab]);
 
   const handleCreateSessionFromBooking = async (inquiry: BookingInquiryRecord) => {
     const randomPin = String(Math.floor(100000 + Math.random() * 900000));
@@ -231,9 +254,9 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                   className="admin-btn-ghost admin-btn-sm"
                   onClick={onToggleLang}
                   aria-label={isAr ? 'Switch to English' : 'التبديل إلى العربية'}
+                  title={isAr ? 'Switch to English' : 'التبديل إلى العربية'}
                 >
-                  <i className="fas fa-globe" aria-hidden="true"></i>
-                  <span>{isAr ? 'EN' : 'عربي'}</span>
+                  <LanguageDualLabel currentLang={currentLang} />
                 </button>
 
                 <button
@@ -316,6 +339,9 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                 {activeTab === 'portfolio' && (
                   <AdminPortfolioPanel currentLang={currentLang} onShowToast={onShowToast} />
                 )}
+                {activeTab === 'catalog' && (
+                  <AdminCatalogPanel currentLang={currentLang} onShowToast={onShowToast} />
+                )}
                 {activeTab === 'cv' && (
                   <AdminCVPanel currentLang={currentLang} onShowToast={onShowToast} />
                 )}
@@ -343,6 +369,13 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                 )}
                 {activeTab === 'backups' && (
                   <AdminBackupPanel currentLang={currentLang} onShowToast={onShowToast} />
+                )}
+                {activeTab === 'developer' && (
+                  <AdminDeveloperPanel
+                    currentLang={currentLang}
+                    onShowToast={onShowToast}
+                    onOpenClientSession={onOpenClientSession}
+                  />
                 )}
               </main>
             </div>

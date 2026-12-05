@@ -4,6 +4,7 @@ import { ClientSession } from '../data/clientPortalData';
 import { useSiteCMS } from '../context/SiteCMSContext';
 import { DEFAULT_LAYOUT_CONFIG } from '../types/cms';
 import { computeSessionMetricsSummary } from '../utils/clientSessionMetrics';
+import { LanguageDualLabel } from './LanguageDualLabel';
 
 interface ClientPortalHeaderProps {
   currentLang: Language;
@@ -87,9 +88,9 @@ export const ClientPortalHeader: React.FC<ClientPortalHeaderProps> = ({
             className="client-action-btn lang-btn"
             onClick={onToggleLang}
             title={currentLang === 'ar' ? 'Switch to English' : 'التحويل إلى العربية'}
+            aria-label={currentLang === 'ar' ? 'Switch to English' : 'التحويل إلى العربية'}
           >
-            <i className="fas fa-globe"></i>
-            <span>{currentLang === 'ar' ? 'EN' : 'عربي'}</span>
+            <LanguageDualLabel currentLang={currentLang} />
           </button>
 
           {/* Toggle Public View / Isolated */}

@@ -15,12 +15,13 @@ import { Mission } from './components/Mission';
 import { Services } from './components/Services';
 import { Contact } from './components/Contact';
 import { Footer } from './components/Footer';
+import { BackToTopLens } from './components/BackToTopLens';
 import { CinemaLightbox } from './components/CinemaLightbox';
 import { CVDossierModal } from './components/CVDossierModal';
 import { PrintableCVSheet } from './components/cv/PrintableCVSheet';
 import { ClientSessionRibbon } from './components/ClientSessionRibbon';
 import { ClientPortalHeader } from './components/ClientPortalHeader';
-import { AdminStudioModal } from './components/admin/AdminStudioModal';
+import { AdminStudioModal, AdminTab } from './components/admin/AdminStudioModal';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { useSiteCMS } from './context/SiteCMSContext';
 import { SiteSectionId } from './types/cms';
@@ -89,6 +90,7 @@ export const App: React.FC = () => {
   const [isClientPortalOpen, setIsClientPortalOpen] = useState<boolean>(false);
   const [isCVDossierOpen, setIsCVDossierOpen] = useState<boolean>(false);
   const [isAdminStudioOpen, setIsAdminStudioOpen] = useState<boolean>(false);
+  const [adminInitialTab, setAdminInitialTab] = useState<AdminTab>('content');
   const [portalLaunchKey, setPortalLaunchKey] = useState<number>(0);
   const preloadedUrlsRef = useRef<Set<string>>(new Set());
 
@@ -157,32 +159,70 @@ export const App: React.FC = () => {
         'App.Router',
         'handleNavigationRoutes',
         () => {
-          const hash = window.location.hash || '';
-          const path = window.location.pathname || '';
+          const hash = (window.location.hash || '').toLowerCase();
+          const path = (window.location.pathname || '/').replace(/\/+$/, '') || '/';
+
+          const isDeveloperRoute =
+            path === '/developer' ||
+            path.startsWith('/developer/') ||
+            path === '/admin/developer' ||
+            hash.startsWith('#developer');
 
           const isLegacyStudioRoute =
             path === '/studio' || path.startsWith('/studio/') || hash.startsWith('#studio');
+
           const isAdminRoute =
+            isDeveloperRoute ||
             isLegacyStudioRoute ||
             path === '/admin' ||
             path.startsWith('/admin/') ||
             hash.startsWith('#admin');
 
           if (isLegacyStudioRoute) {
-            history.replaceState(null, '', '/admin' + window.location.search);
+            const subPath = path.startsWith('/studio/') ? path.slice('/studio'.length) : '';
+            history.replaceState(null, '', `/admin${subPath}${window.location.search}`);
+          }
+
+          if (isAdminRoute) {
+            const validTabs: AdminTab[] = [
+              'content',
+              'portfolio',
+              'catalog',
+              'cv',
+              'bookings',
+              'clients',
+              'theme',
+              'layout',
+              'backups',
+              'developer',
+            ];
+            let nextTab: AdminTab = 'content';
+            if (isDeveloperRoute) {
+              nextTab = 'developer';
+            } else if (path.startsWith('/admin/')) {
+              const seg = path.slice('/admin/'.length).split('/')[0] as AdminTab;
+              if (validTabs.includes(seg)) nextTab = seg;
+            }
+            setAdminInitialTab(nextTab);
           }
 
           setIsAdminStudioOpen(isAdminRoute);
 
           if (!isAdminRoute) {
+            const isCleanPortalPath =
+              path === '/portal' ||
+              path.startsWith('/portal/') ||
+              path === '/client' ||
+              path.startsWith('/client/');
+
             if (hash.startsWith('#cv-dossier')) {
               setIsCVDossierOpen(true);
-            } else if (hash.startsWith('#client-portal') || hash.startsWith('#portal')) {
-              if (hash.includes('pin=')) {
-                setIsClientPortalOpen(true);
-              } else {
-                history.replaceState(null, '', window.location.pathname + window.location.search);
-              }
+            } else if (
+              isCleanPortalPath ||
+              hash.startsWith('#client-portal') ||
+              hash.startsWith('#portal')
+            ) {
+              setIsClientPortalOpen(true);
             }
           }
         },
@@ -304,14 +344,15 @@ export const App: React.FC = () => {
       'App.Router',
       'openClientSessionFromAdmin',
       () => {
-        const path = window.location.pathname || '';
-        const basePath =
+        const path = (window.location.pathname || '/').toLowerCase();
+        const isWorkspacePath =
           path === '/admin' ||
           path.startsWith('/admin/') ||
           path === '/studio' ||
-          path.startsWith('/studio/')
-            ? '/'
-            : path;
+          path.startsWith('/studio/') ||
+          path === '/developer' ||
+          path.startsWith('/developer/');
+        const basePath = isWorkspacePath ? '/' : window.location.pathname;
         const targetUrl = `${basePath}${window.location.search}#portal?pin=${encodeURIComponent(trimmedPin)}`;
         history.replaceState(null, '', targetUrl);
       },
@@ -544,17 +585,22 @@ export const App: React.FC = () => {
                   setIsClientPortalOpen(false);
                   safeRun(
                     'App.Router',
-                    'clearPortalHash',
+                    'clearPortalRoute',
                     () => {
-                      if (
-                        window.location.hash.startsWith('#client-portal') ||
-                        window.location.hash.startsWith('#portal')
-                      ) {
-                        history.replaceState(
-                          null,
-                          '',
-                          window.location.pathname + window.location.search
-                        );
+                      const path = (window.location.pathname || '/').toLowerCase();
+                      const hash = (window.location.hash || '').toLowerCase();
+                      const isPortalPath =
+                        path === '/portal' ||
+                        path.startsWith('/portal/') ||
+                        path === '/client' ||
+                        path.startsWith('/client/');
+                      const isPortalHash =
+                        hash.startsWith('#client-portal') || hash.startsWith('#portal');
+                      if (isPortalPath || isPortalHash) {
+                        const params = new URLSearchParams(window.location.search);
+                        params.delete('pin');
+                        const nextSearch = params.toString() ? `?${params.toString()}` : '';
+                        history.replaceState(null, '', `/${nextSearch}`);
                       }
                     },
                     undefined,
@@ -600,7 +646,7 @@ export const App: React.FC = () => {
         </ErrorBoundary>
       )}
 
-      {/* Luxe Studio OS Cloud Admin Panel (/admin, /studio, or #admin) */}
+      {/* Luxe Studio OS Cloud Admin & Developer Panel (/admin, /developer, /studio, or #admin/#developer) */}
       {isAdminStudioOpen && (
         <ErrorBoundary
           scope="modal"
@@ -610,6 +656,7 @@ export const App: React.FC = () => {
         >
           <AdminStudioModal
             currentLang={currentLang}
+            initialTab={adminInitialTab}
             onToggleLang={toggleLanguage}
             onShowToast={showToast}
             onOpenClientSession={handleOpenClientSessionFromAdmin}
@@ -619,12 +666,18 @@ export const App: React.FC = () => {
                 'App.Router',
                 'resetAdminRouteToRoot',
                 () => {
-                  const path = window.location.pathname || '';
-                  const hash = window.location.hash || '';
+                  const path = (window.location.pathname || '/').toLowerCase();
+                  const hash = (window.location.hash || '').toLowerCase();
                   if (
                     path === '/admin' ||
                     path.startsWith('/admin/') ||
-                    hash.startsWith('#admin')
+                    path === '/studio' ||
+                    path.startsWith('/studio/') ||
+                    path === '/developer' ||
+                    path.startsWith('/developer/') ||
+                    hash.startsWith('#admin') ||
+                    hash.startsWith('#studio') ||
+                    hash.startsWith('#developer')
                   ) {
                     history.replaceState(null, '', '/' + window.location.search);
                   }
@@ -640,9 +693,19 @@ export const App: React.FC = () => {
       {!isAdminStudioOpen && !isClientIsolated && (
         <Footer
           currentLang={currentLang}
-          onOpenClientPortal={() => setIsClientPortalOpen(true)}
+          onOpenCVDossier={() => setIsCVDossierOpen(true)}
         />
       )}
+
+      <BackToTopLens
+        currentLang={currentLang}
+        hidden={
+          isAdminStudioOpen ||
+          isClientPortalOpen ||
+          isCVDossierOpen ||
+          Boolean(lightboxSeries)
+        }
+      />
 
       {!isAdminStudioOpen && lightboxSeries && (
         <ErrorBoundary

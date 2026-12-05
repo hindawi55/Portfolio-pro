@@ -1,9 +1,14 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Language } from '../../types';
 import { useSiteCMS } from '../../context/SiteCMSContext';
 import { submitBookingInquiry } from '../../services/cmsService';
 import { safeRun } from '../../utils/errorDiagnostics';
-import { DEFAULT_LAYOUT_CONFIG, DEFAULT_SEO_CONFIG } from '../../types/cms';
+import {
+  DEFAULT_CATALOG_CONFIG,
+  DEFAULT_LAYOUT_CONFIG,
+  DEFAULT_SEO_CONFIG,
+} from '../../types/cms';
+import { LuxeSelectDropdown, LuxeSelectOption } from './LuxeSelectDropdown';
 
 interface BookingInquiryFormProps {
   currentLang: Language;
@@ -14,70 +19,83 @@ export const BookingInquiryForm: React.FC<BookingInquiryFormProps> = ({
   currentLang,
   onShowToast,
 }) => {
-  const { getTranslation, seo, layout } = useSiteCMS();
+  const { getTranslation, seo, layout, catalog } = useSiteCMS();
   const t = getTranslation(currentLang);
+  const isAr = currentLang === 'ar';
   const contactEmail = seo.contactEmail || DEFAULT_SEO_CONFIG.contactEmail;
   const waDigits = (seo.whatsappNumber || DEFAULT_SEO_CONFIG.whatsappNumber).replace(/[^\d]/g, '');
-  const brandName =
-    currentLang === 'ar'
-      ? layout.brandNameAr || DEFAULT_LAYOUT_CONFIG.brandNameAr
-      : layout.brandNameEn || DEFAULT_LAYOUT_CONFIG.brandNameEn;
+  const brandName = isAr
+    ? layout.brandNameAr || DEFAULT_LAYOUT_CONFIG.brandNameAr
+    : layout.brandNameEn || DEFAULT_LAYOUT_CONFIG.brandNameEn;
+
+  const activeGenres = useMemo(() => {
+    const visible = (catalog.coverageGenres || []).filter((item) => item.visible !== false);
+    return visible.length > 0 ? visible : DEFAULT_CATALOG_CONFIG.coverageGenres;
+  }, [catalog.coverageGenres]);
+
+  const activeBudgets = useMemo(() => {
+    const visible = (catalog.budgetTiers || []).filter((item) => item.visible !== false);
+    return visible.length > 0 ? visible : DEFAULT_CATALOG_CONFIG.budgetTiers;
+  }, [catalog.budgetTiers]);
 
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     phone: '',
-    genre: 'humanitarian',
-    budget: '800-2000',
+    genre: activeGenres[0]?.id || 'humanitarian',
+    budget: activeBudgets[1]?.id || activeBudgets[0]?.id || '800-2000',
     timeline: '',
     message: '',
   });
   const [submittingCloud, setSubmittingCloud] = useState(false);
   const [lastSubmittedSignature, setLastSubmittedSignature] = useState<string | null>(null);
 
-  const getGenreLabel = (key: string) => {
-    switch (key) {
-      case 'humanitarian':
-        return currentLang === 'ar'
-          ? 'توثيق إنساني وتنموي للمنظمات'
-          : 'Humanitarian & Development Documentation';
-      case 'workshops':
-        return currentLang === 'ar'
-          ? 'ورش تدريب وبناء قدرات الشباب'
-          : 'Storytelling & Youth Capacity Building';
-      case 'event':
-        return currentLang === 'ar'
-          ? 'تغطية مؤتمرات ومبادرات مجتمعية'
-          : 'Conferences & Community Initiatives';
-      case 'editorial':
-      default:
-        return currentLang === 'ar'
-          ? 'سرد بصري وبورتريه ميداني مخصص'
-          : 'Custom Editorial Portraiture & Field Stories';
+  // Sync selected genre/budget if Admin removes or hides a previously chosen tier
+  useEffect(() => {
+    if (!activeGenres.some((g) => g.id === formData.genre) && activeGenres[0]) {
+      setFormData((prev) => ({ ...prev, genre: activeGenres[0].id }));
     }
+  }, [activeGenres, formData.genre]);
+
+  useEffect(() => {
+    if (!activeBudgets.some((b) => b.id === formData.budget) && activeBudgets[0]) {
+      setFormData((prev) => ({ ...prev, budget: activeBudgets[0].id }));
+    }
+  }, [activeBudgets, formData.budget]);
+
+  const genreDropdownOptions: LuxeSelectOption[] = useMemo(
+    () =>
+      activeGenres.map((item) => ({
+        id: item.id,
+        label: isAr ? item.labelAr : item.labelEn,
+        description: isAr ? item.descriptionAr : item.descriptionEn,
+      })),
+    [activeGenres, isAr]
+  );
+
+  const budgetDropdownOptions: LuxeSelectOption[] = useMemo(
+    () =>
+      activeBudgets.map((item) => ({
+        id: item.id,
+        label: isAr ? item.labelAr : item.labelEn,
+        badge: isAr ? item.priceTagAr : item.priceTagEn,
+        description: isAr ? item.descriptionAr : item.descriptionEn,
+      })),
+    [activeBudgets, isAr]
+  );
+
+  const getGenreLabel = (key: string): string => {
+    const found = activeGenres.find((item) => item.id === key) || activeGenres[0];
+    if (!found) return key;
+    return isAr ? found.labelAr : found.labelEn;
   };
 
-  const getBudgetLabel = (key: string) => {
-    switch (key) {
-      case '300-800':
-        return currentLang === 'ar'
-          ? '$300 - $800 (مشاريع ومبادرات محلية)'
-          : '$300 - $800 (Local Initiative)';
-      case '800-2000':
-        return currentLang === 'ar'
-          ? '$800 - $2,000 (تغطية قياسية متكاملة)'
-          : '$800 - $2,000 (Standard Field Coverage)';
-      case '2000-5000':
-        return currentLang === 'ar'
-          ? '$2,000 - $5,000 (حملة ميدانية متعددة الأيام)'
-          : '$2,000 - $5,000 (Multi-Day Campaign)';
-      case '5000+':
-        return currentLang === 'ar'
-          ? '$5,000+ (مشروع توثيقي استراتيجي)'
-          : '$5,000+ (Strategic Longitudinal Mission)';
-      default:
-        return currentLang === 'ar' ? 'مرنة / وفق نطاق المهمة' : 'Flexible / Project-Based';
-    }
+  const getBudgetLabel = (key: string): string => {
+    const found = activeBudgets.find((item) => item.id === key) || activeBudgets[0];
+    if (!found) return isAr ? 'مرنة / وفق نطاق المهمة' : 'Flexible / Project-Based';
+    const label = isAr ? found.labelAr : found.labelEn;
+    const price = isAr ? found.priceTagAr : found.priceTagEn;
+    return price ? `${price} (${label})` : label;
   };
 
   const dispatchExternalLink = (actionName: string, href: string): boolean => {
@@ -106,7 +124,7 @@ export const BookingInquiryForm: React.FC<BookingInquiryFormProps> = ({
 
     if (name.length < 2 || email.length < 5 || !email.includes('@') || message.length < 5) {
       onShowToast(
-        currentLang === 'ar'
+        isAr
           ? 'يرجى إدخال الاسم (حرفين على الأقل)، البريد الإلكتروني الصحيح، وموجز المهمة (5 أحرف على الأقل).'
           : 'Please enter your name (2+ chars), a valid email, and mission details (5+ chars).'
       );
@@ -116,7 +134,7 @@ export const BookingInquiryForm: React.FC<BookingInquiryFormProps> = ({
   };
 
   const persistLeadToCloud = async (): Promise<boolean> => {
-    const signature = `${formData.name.trim()}|${formData.email.trim()}|${formData.message.trim()}`;
+    const signature = `${formData.name.trim()}|${formData.email.trim()}|${formData.message.trim()}|${formData.genre}|${formData.budget}`;
     if (lastSubmittedSignature === signature) return true;
 
     try {
@@ -145,7 +163,7 @@ export const BookingInquiryForm: React.FC<BookingInquiryFormProps> = ({
       const saved = await persistLeadToCloud();
       if (saved) {
         onShowToast(
-          currentLang === 'ar'
+          isAr
             ? 'تم تسجيل طلب الحجز في نظام الاستوديو بنجاح! سنتواصل معك في أقرب وقت.'
             : 'Booking inquiry saved securely to our studio CRM! We will respond shortly.'
         );
@@ -153,14 +171,14 @@ export const BookingInquiryForm: React.FC<BookingInquiryFormProps> = ({
           name: '',
           email: '',
           phone: '',
-          genre: 'humanitarian',
-          budget: '800-2000',
+          genre: activeGenres[0]?.id || 'humanitarian',
+          budget: activeBudgets[1]?.id || activeBudgets[0]?.id || '800-2000',
           timeline: '',
           message: '',
         });
       } else {
         onShowToast(
-          currentLang === 'ar'
+          isAr
             ? 'تعذّر الحفظ السحابي حالياً، يمكنك الإرسال الفوري عبر واتساب أو البريد.'
             : 'Could not reach cloud inbox right now; please use WhatsApp or Email below.'
         );
@@ -177,30 +195,29 @@ export const BookingInquiryForm: React.FC<BookingInquiryFormProps> = ({
 
     void persistLeadToCloud();
 
-    const text =
-      currentLang === 'ar'
-        ? `*طلب حجز مهمة وتغطية بصرية — ${brandName}*\n` +
-          `━━━━━━━━━━━━━━━━━━━━\n` +
-          `👤 *الاسم / الجهة:* ${name}\n` +
-          `📧 *البريد:* ${email}\n` +
-          `📱 *الهاتف:* ${phone || 'غير محدد'}\n` +
-          `🎯 *نوع المهمة:* ${getGenreLabel(genre)}\n` +
-          `💰 *الميزانية:* ${getBudgetLabel(budget)}\n` +
-          `🗓️ *التاريخ والمدة والموقع:* ${timeline || 'مرن'}\n` +
-          `📝 *أهداف وتفاصيل المهمة:*\n${message}\n` +
-          `━━━━━━━━━━━━━━━━━━━━\n` +
-          `_مرسل عبر المنصة الرسمية: ${brandName}_`
-        : `*Mission Booking & Inquiry Brief — ${brandName}*\n` +
-          `━━━━━━━━━━━━━━━━━━━━\n` +
-          `👤 *Name / Organization:* ${name}\n` +
-          `📧 *Email:* ${email}\n` +
-          `📱 *Phone / WhatsApp:* ${phone || 'Not specified'}\n` +
-          `🎯 *Coverage Genre:* ${getGenreLabel(genre)}\n` +
-          `💰 *Estimated Budget:* ${getBudgetLabel(budget)}\n` +
-          `🗓️ *Timeline & Location:* ${timeline || 'Flexible'}\n` +
-          `📝 *Mission Brief:*\n${message}\n` +
-          `━━━━━━━━━━━━━━━━━━━━\n` +
-          `_Sent from ${brandName} Official Portfolio_`;
+    const text = isAr
+      ? `*طلب حجز مهمة وتغطية بصرية — ${brandName}*\n` +
+        `━━━━━━━━━━━━━━━━━━━━\n` +
+        `👤 *الاسم / الجهة:* ${name}\n` +
+        `📧 *البريد:* ${email}\n` +
+        `📱 *الهاتف:* ${phone || 'غير محدد'}\n` +
+        `🎯 *نوع المهمة:* ${getGenreLabel(genre)}\n` +
+        `💰 *الميزانية:* ${getBudgetLabel(budget)}\n` +
+        `🗓️ *التاريخ والمدة والموقع:* ${timeline || 'مرن'}\n` +
+        `📝 *أهداف وتفاصيل المهمة:*\n${message}\n` +
+        `━━━━━━━━━━━━━━━━━━━━\n` +
+        `_مرسل عبر المنصة الرسمية: ${brandName}_`
+      : `*Mission Booking & Inquiry Brief — ${brandName}*\n` +
+        `━━━━━━━━━━━━━━━━━━━━\n` +
+        `👤 *Name / Organization:* ${name}\n` +
+        `📧 *Email:* ${email}\n` +
+        `📱 *Phone / WhatsApp:* ${phone || 'Not specified'}\n` +
+        `🎯 *Coverage Genre:* ${getGenreLabel(genre)}\n` +
+        `💰 *Estimated Budget:* ${getBudgetLabel(budget)}\n` +
+        `🗓️ *Timeline & Location:* ${timeline || 'Flexible'}\n` +
+        `📝 *Mission Brief:*\n${message}\n` +
+        `━━━━━━━━━━━━━━━━━━━━\n` +
+        `_Sent from ${brandName} Official Portfolio_`;
 
     const opened = dispatchExternalLink(
       'openWhatsAppBooking',
@@ -209,10 +226,10 @@ export const BookingInquiryForm: React.FC<BookingInquiryFormProps> = ({
 
     onShowToast(
       opened
-        ? currentLang === 'ar'
+        ? isAr
           ? 'تم تسجيل الطلب وفتح واتساب مع موجز الحجز المنظم بنجاح!'
           : 'Inquiry archived & WhatsApp opened with your prefilled mission brief!'
-        : currentLang === 'ar'
+        : isAr
         ? 'تم تسجيل الطلب في النظام؛ تعذّر فتح واتساب تلقائياً.'
         : 'Inquiry archived in system; could not launch WhatsApp automatically.'
     );
@@ -226,7 +243,7 @@ export const BookingInquiryForm: React.FC<BookingInquiryFormProps> = ({
     void persistLeadToCloud();
 
     const subject = encodeURIComponent(
-      currentLang === 'ar'
+      isAr
         ? `طلب تغطية ومهمة بصرية من: ${name}`
         : `Visual Mission Inquiry from: ${name}`
     );
@@ -249,10 +266,10 @@ export const BookingInquiryForm: React.FC<BookingInquiryFormProps> = ({
 
     onShowToast(
       opened
-        ? currentLang === 'ar'
+        ? isAr
           ? 'تم تسجيل الطلب وتجهيز مسودة البريد الرسمي بنجاح!'
           : 'Inquiry archived & official email draft prepared!'
-        : currentLang === 'ar'
+        : isAr
         ? `تم تسجيل الطلب؛ يمكنك أيضاً المراسلة على ${contactEmail}`
         : `Inquiry archived; you can also email ${contactEmail}`
     );
@@ -262,13 +279,16 @@ export const BookingInquiryForm: React.FC<BookingInquiryFormProps> = ({
     <div className="contact-form-container reveal active">
       <div className="form-unified-header">
         <div className="form-header-title">
-          <i className="fas fa-calendar-check"></i>
+          <i className="fas fa-calendar-check" aria-hidden="true"></i>
           <h4>{t.booking_form_title}</h4>
         </div>
         <span className="form-header-badge">{t.booking_form_badge}</span>
       </div>
 
-      <form className="contact-form-inner unified-booking-form" onSubmit={(e) => void handleDirectCloudSubmit(e)}>
+      <form
+        className="contact-form-inner unified-booking-form"
+        onSubmit={(e) => void handleDirectCloudSubmit(e)}
+      >
         <div className="form-row">
           <div className="form-group">
             <label htmlFor="bookingName">
@@ -279,11 +299,7 @@ export const BookingInquiryForm: React.FC<BookingInquiryFormProps> = ({
               id="bookingName"
               name="name"
               required
-              placeholder={
-                currentLang === 'ar'
-                  ? 'الاسم الكامل أو اسم المنظمة / الجهة'
-                  : 'Full Name or Organization Name'
-              }
+              placeholder={t.booking_name_placeholder}
               value={formData.name}
               onChange={(e) => setFormData({ ...formData, name: e.target.value })}
             />
@@ -298,11 +314,7 @@ export const BookingInquiryForm: React.FC<BookingInquiryFormProps> = ({
               id="bookingEmail"
               name="email"
               required
-              placeholder={
-                currentLang === 'ar'
-                  ? 'البريد الإلكتروني الرسمي للتواصل'
-                  : 'official.email@organization.org'
-              }
+              placeholder={t.booking_email_placeholder}
               value={formData.email}
               onChange={(e) => setFormData({ ...formData, email: e.target.value })}
             />
@@ -324,88 +336,46 @@ export const BookingInquiryForm: React.FC<BookingInquiryFormProps> = ({
           </div>
 
           <div className="form-group">
-            <label htmlFor="bookingGenre">
-              {t.booking_genre} <span className="text-accent">*</span>
-            </label>
-            <select
-              id="bookingGenre"
-              name="genre"
-              value={formData.genre}
-              onChange={(e) => setFormData({ ...formData, genre: e.target.value })}
-              className="form-select"
-            >
-              <option value="humanitarian">
-                {currentLang === 'ar'
-                  ? 'توثيق إنساني وتنموي للمنظمات'
-                  : 'Humanitarian & Development Documentation'}
-              </option>
-              <option value="workshops">
-                {currentLang === 'ar'
-                  ? 'ورش تدريب وبناء قدرات الشباب'
-                  : 'Storytelling & Youth Capacity Building'}
-              </option>
-              <option value="event">
-                {currentLang === 'ar'
-                  ? 'تغطية مؤتمرات ومبادرات مجتمعية'
-                  : 'Conferences & Community Initiatives'}
-              </option>
-              <option value="editorial">
-                {currentLang === 'ar'
-                  ? 'سرد بصري وبورتريه ميداني مخصص'
-                  : 'Custom Editorial Portraiture & Field Stories'}
-              </option>
-            </select>
-          </div>
-        </div>
-
-        <div className="form-row">
-          <div className="form-group">
-            <label htmlFor="bookingBudget">{t.booking_budget}</label>
-            <select
-              id="bookingBudget"
-              name="budget"
-              value={formData.budget}
-              onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
-              className="form-select"
-            >
-              <option value="300-800">
-                {currentLang === 'ar'
-                  ? '300$ - 800$ (مشاريع ومبادرات محلية)'
-                  : '$300 - $800 (Local Initiative)'}
-              </option>
-              <option value="800-2000">
-                {currentLang === 'ar'
-                  ? '800$ - 2,000$ (تغطية قياسية متكاملة)'
-                  : '$800 - $2,000 (Standard Coverage)'}
-              </option>
-              <option value="2000-5000">
-                {currentLang === 'ar'
-                  ? '2,000$ - 5,000$ (حملة ميدانية متعددة الأيام)'
-                  : '$2,000 - $5,000 (Multi-Day Campaign)'}
-              </option>
-              <option value="5000+">
-                {currentLang === 'ar'
-                  ? '5,000$+ (مشروع توثيقي استراتيجي)'
-                  : '$5,000+ (Strategic Longitudinal Mission)'}
-              </option>
-            </select>
-          </div>
-
-          <div className="form-group">
             <label htmlFor="bookingTimeline">{t.booking_timeline}</label>
             <input
               type="text"
               id="bookingTimeline"
               name="timeline"
-              placeholder={
-                currentLang === 'ar'
-                  ? 'مثال: نوفمبر 2026، ولاية البحر الأحمر، 5 أيام'
-                  : 'e.g. November 2026, Red Sea State, 5 days'
-              }
+              placeholder={t.booking_timeline_placeholder}
               value={formData.timeline}
               onChange={(e) => setFormData({ ...formData, timeline: e.target.value })}
             />
           </div>
+        </div>
+
+        <div className="form-group">
+          <label id="bookingGenreLabel" htmlFor="bookingGenre">
+            {t.booking_genre} <span className="text-accent">*</span>
+          </label>
+          <LuxeSelectDropdown
+            id="bookingGenre"
+            labelId="bookingGenreLabel"
+            currentLang={currentLang}
+            value={formData.genre}
+            options={genreDropdownOptions}
+            onChange={(nextGenre) => setFormData((prev) => ({ ...prev, genre: nextGenre }))}
+            iconClass="fa-camera"
+          />
+        </div>
+
+        <div className="form-group">
+          <label id="bookingBudgetLabel" htmlFor="bookingBudget">
+            {t.booking_budget}
+          </label>
+          <LuxeSelectDropdown
+            id="bookingBudget"
+            labelId="bookingBudgetLabel"
+            currentLang={currentLang}
+            value={formData.budget}
+            options={budgetDropdownOptions}
+            onChange={(nextBudget) => setFormData((prev) => ({ ...prev, budget: nextBudget }))}
+            iconClass="fa-coins"
+          />
         </div>
 
         <div className="form-group">
@@ -424,19 +394,12 @@ export const BookingInquiryForm: React.FC<BookingInquiryFormProps> = ({
         </div>
 
         <div className="unified-form-actions">
-          <button
-            type="submit"
-            className="btn btn-primary"
-            disabled={submittingCloud}
-          >
-            <i className={`fas ${submittingCloud ? 'fa-spinner fa-spin' : 'fa-paper-plane'}`}></i>
-            <span>
-              {submittingCloud
-                ? currentLang === 'ar'
-                  ? 'جاري تسجيل الطلب...'
-                  : 'Submitting Request...'
-                : t.form_submit}
-            </span>
+          <button type="submit" className="btn btn-primary" disabled={submittingCloud}>
+            <i
+              className={`fas ${submittingCloud ? 'fa-spinner fa-spin' : 'fa-paper-plane'}`}
+              aria-hidden="true"
+            ></i>
+            <span>{submittingCloud ? t.booking_submitting_btn : t.form_submit}</span>
           </button>
 
           <button
@@ -445,7 +408,7 @@ export const BookingInquiryForm: React.FC<BookingInquiryFormProps> = ({
             className="btn btn-secondary-luxe btn-whatsapp-direct"
             title={t.btn_send_whatsapp}
           >
-            <i className="fab fa-whatsapp"></i>
+            <i className="fab fa-whatsapp" aria-hidden="true"></i>
             <span>{t.btn_send_whatsapp}</span>
           </button>
 
@@ -455,7 +418,7 @@ export const BookingInquiryForm: React.FC<BookingInquiryFormProps> = ({
             className="btn btn-secondary-luxe"
             title={t.booking_email_btn}
           >
-            <i className="fas fa-envelope"></i>
+            <i className="fas fa-envelope" aria-hidden="true"></i>
             <span>{t.booking_email_btn}</span>
           </button>
         </div>

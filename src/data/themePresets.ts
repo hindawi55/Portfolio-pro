@@ -272,7 +272,7 @@ export const RHYTHM_PRESETS: RhythmPreset[] = [
       headingToBody: 'clamp(0.75rem, 1.4vw, 1rem)',
       paragraphGap: 'clamp(0.85rem, 1.6vw, 1.15rem)',
       cardPadding: 'clamp(1rem, 2.2vw, 1.5rem)',
-      sectionBlock: 'clamp(3.25rem, 6vw, 5.25rem)',
+      sectionBlock: 'clamp(2.25rem, 3.8vw, 3.5rem)',
     },
   },
   {
@@ -285,7 +285,7 @@ export const RHYTHM_PRESETS: RhythmPreset[] = [
       headingToBody: 'clamp(0.9rem, 1.8vw, 1.25rem)',
       paragraphGap: 'clamp(1.05rem, 2vw, 1.4rem)',
       cardPadding: 'clamp(1.25rem, 2.8vw, 1.85rem)',
-      sectionBlock: 'clamp(4rem, 7.5vw, 6.5rem)',
+      sectionBlock: 'clamp(2.75rem, 4.8vw, 4.25rem)',
     },
   },
   {
@@ -298,7 +298,7 @@ export const RHYTHM_PRESETS: RhythmPreset[] = [
       headingToBody: 'clamp(1.1rem, 2.2vw, 1.5rem)',
       paragraphGap: 'clamp(1.25rem, 2.4vw, 1.7rem)',
       cardPadding: 'clamp(1.5rem, 3.2vw, 2.25rem)',
-      sectionBlock: 'clamp(4.75rem, 8.5vw, 7.5rem)',
+      sectionBlock: 'clamp(3.25rem, 5.8vw, 5.25rem)',
     },
   },
 ];

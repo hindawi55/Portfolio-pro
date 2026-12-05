@@ -213,9 +213,18 @@
   scroll-margin-top: calc(88px + var(--client-ribbon-h, 0px));
 }
 
+/* Prevent consecutive sections from double-stacking dead vertical space */
+.section + .section {
+  padding-block-start: calc(var(--space-section-block) * 0.72);
+}
+
+.services + .contact {
+  padding-block-start: clamp(1.65rem, 3vw, 2.5rem);
+}
+
 .section-header {
   text-align: center;
-  margin-block-end: clamp(2.25rem, 5vw, 4rem);
+  margin-block-end: clamp(1.65rem, 3.4vw, 2.75rem);
 }
 
 .section-label {
@@ -274,8 +283,8 @@
 
 .about-grid {
   display: grid;
-  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
-  gap: clamp(2.5rem, 5.5vw, 5.25rem);
+  grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
+  gap: clamp(2rem, 4.5vw, 4.5rem);
   align-items: center;
   max-width: 1240px;
   margin-inline: auto;
@@ -288,81 +297,75 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding-block: clamp(0.5rem, 1.5vw, 1.25rem);
+  padding-block: clamp(0.4rem, 1.2vw, 1rem);
   padding-inline: clamp(0.25rem, 1vw, 0.75rem);
   isolation: isolate;
 }
 
-/* Frameless Architectural Monograph Container (Zero Card-within-a-Card, Zero Banding Glow) */
+/* Frameless Concentric Optical Lens Monograph Container */
 .vf-monograph {
   position: relative;
   z-index: 2;
   margin: 0;
   width: 100%;
-  max-width: 416px;
+  max-width: 472px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 14px;
 }
 
-/* Balanced Geometric Mount: Perfectly centered on Mobile & Desktop */
+/* Balanced Square Mount Hosting Concentric Lens Barrel + 1:1 Circular Glass */
 .vf-canvas-mount {
   position: relative;
-  width: calc(100% - 14px);
+  display: block;
+  width: clamp(382px, 34vw, 456px);
+  max-width: 100%;
+  aspect-ratio: 1 / 1;
   margin-inline: auto;
-  margin-block-end: 12px;
-}
-
-/* Offset Architectural Brass Hairline Frame with Scroll-Linked Depth Parallax */
-.vf-offset-plate {
-  position: absolute;
-  inset-block-start: 11px;
-  inset-block-end: -11px;
-  inset-inline-start: 11px;
-  inset-inline-end: -11px;
-  border-radius: 4px;
-  padding: 1px;
-  background: linear-gradient(
-    135deg,
-    rgba(var(--accent-rgb), 0.44) 0%,
-    rgba(var(--accent-rgb), 0.1) 52%,
-    rgba(var(--accent-rgb), 0.36) 100%
-  );
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 0;
-  transform: translate3d(0, var(--vf-scroll-plate), 0);
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+  transform: translate3d(0, var(--vf-scroll-print), 0);
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
   will-change: transform;
 }
 
-.vf-offset-plate::after {
-  content: '';
+/* Concentric Optical Lens Barrel (Dual Counter-Rotating Arcs + Calibrated Aperture Dial) */
+.vf-lens-bezel {
   position: absolute;
-  inset: 1px;
-  border-radius: 3px;
-  background: var(--bg-card);
+  inset: 0;
   z-index: 1;
+  pointer-events: none;
 }
 
-/* Whisper-quiet metallic light sweep confined strictly to the 1px architectural hairline */
-.vf-plate-glint {
+.vf-lens-orbit-outer-svg,
+.vf-lens-orbit-mid-svg,
+.vf-lens-dial-svg,
+.vf-lens-engraving-svg {
   position: absolute;
-  inset: -45%;
-  z-index: 0;
-  background: conic-gradient(
-    from 0deg,
-    transparent 0deg,
-    transparent 305deg,
-    rgba(var(--accent-rgb), 0.92) 338deg,
-    rgba(255, 255, 255, 0.65) 350deg,
-    transparent 360deg
-  );
-  animation: vfHairlineSweep 11s linear infinite;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.vf-lens-engraving-svg {
+  z-index: 3;
+  pointer-events: none;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.vf-lens-orbit-outer-svg {
+  animation: vfLensOrbitSlow 38s linear infinite;
+  transform-origin: center;
   will-change: transform;
 }
 
-@keyframes vfHairlineSweep {
+.vf-lens-orbit-mid-svg {
+  animation: vfLensOrbitReverse 56s linear infinite;
+  transform-origin: center;
+  will-change: transform;
+}
+
+@keyframes vfLensOrbitSlow {
   from {
     transform: rotate(0deg);
   }
@@ -371,17 +374,162 @@
   }
 }
 
-.vf-monograph:hover .vf-offset-plate,
-.vf-monograph.is-locked .vf-offset-plate {
-  transform: translate3d(-4px, calc(var(--vf-scroll-plate) - 4px), 0);
+@keyframes vfLensOrbitReverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
 }
 
-body[dir='rtl'] .vf-monograph:hover .vf-offset-plate,
-body[dir='rtl'] .vf-monograph.is-locked .vf-offset-plate {
-  transform: translate3d(4px, calc(var(--vf-scroll-plate) - 4px), 0);
+.vf-arc-outer {
+  stroke: rgba(var(--accent-rgb), 0.58);
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  transition: stroke 0.3s ease, stroke-width 0.3s ease;
 }
 
-/* Edge-to-Edge 4:5 Interactive Photographic Canvas */
+.vf-arc-mid {
+  stroke: rgba(var(--accent-rgb), 0.26);
+  stroke-width: 1;
+  stroke-linecap: round;
+  transition: stroke 0.3s ease;
+}
+
+.vf-monograph:hover .vf-arc-outer,
+.vf-monograph.is-locked .vf-arc-outer {
+  stroke: rgba(var(--accent-rgb), 0.88);
+}
+
+.vf-monograph.is-locked .vf-arc-mid {
+  stroke: rgba(52, 211, 153, 0.56);
+}
+
+/* Mechanical Aperture Calibration Ring: tactile cinema lens detent curve on f/1.4 Focus Lock */
+.vf-lens-dial-svg {
+  transform: rotate(0deg);
+  transform-origin: center;
+  transition: transform 0.62s cubic-bezier(0.22, 1.28, 0.36, 1);
+  will-change: transform;
+}
+
+.vf-monograph:hover .vf-lens-dial-svg {
+  transform: rotate(6deg);
+}
+
+.vf-monograph.is-locked .vf-lens-dial-svg {
+  transform: rotate(16deg);
+}
+
+body[dir='rtl'] .vf-monograph:hover .vf-lens-dial-svg {
+  transform: rotate(-6deg);
+}
+
+body[dir='rtl'] .vf-monograph.is-locked .vf-lens-dial-svg {
+  transform: rotate(-16deg);
+}
+
+.vf-lens-collar {
+  stroke: rgba(11, 14, 21, 0.92);
+  stroke-width: 19;
+}
+
+.vf-lens-collar-outer-edge {
+  stroke: rgba(var(--accent-rgb), 0.24);
+  stroke-width: 1;
+  transition: stroke 0.3s ease;
+}
+
+.vf-monograph.is-locked .vf-lens-collar-outer-edge {
+  stroke: rgba(52, 211, 153, 0.5);
+}
+
+.vf-engraved-text {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+}
+
+.vf-engraved-focal {
+  fill: rgba(248, 250, 252, 0.88);
+}
+
+.vf-engraved-sep {
+  fill: rgba(var(--accent-rgb), 0.55);
+}
+
+.vf-engraved-mode {
+  fill: var(--accent-light);
+  transition: fill 0.25s ease;
+}
+
+.vf-engraved-mode.is-locked {
+  fill: #34d399;
+}
+
+.vf-dial-ticks {
+  stroke: rgba(var(--accent-rgb), 0.42);
+  stroke-width: 4.5;
+  transition: stroke 0.3s ease;
+}
+
+.vf-dial-cardinal {
+  stroke: var(--accent-light);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  opacity: 0.82;
+  transition: stroke 0.28s ease, opacity 0.28s ease;
+}
+
+.vf-monograph.is-locked .vf-dial-ticks {
+  stroke: rgba(52, 211, 153, 0.6);
+}
+
+.vf-monograph.is-locked .vf-dial-cardinal {
+  stroke: #34d399;
+  opacity: 1;
+}
+
+/* Machined Inner Optical Rim directly hugging the 85.5% Circular Lens Glass (r=171 in 400px viewBox) */
+.vf-lens-rim-ring {
+  position: absolute;
+  inset: 6.9%;
+  border-radius: 50%;
+  border: 1px solid rgba(var(--accent-rgb), 0.38);
+  box-shadow: inset 0 0 18px rgba(var(--accent-rgb), 0.08);
+  transition:
+    border-color 0.3s ease,
+    box-shadow 0.35s ease,
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.vf-monograph.is-locked .vf-lens-rim-ring {
+  border-color: rgba(52, 211, 153, 0.66);
+  box-shadow:
+    0 0 24px rgba(52, 211, 153, 0.18),
+    inset 0 0 18px rgba(var(--accent-rgb), 0.12);
+}
+
+.vf-monograph.is-focus-pulsing .vf-lens-rim-ring {
+  animation: vfLensRimDetent 0.48s cubic-bezier(0.22, 1.28, 0.36, 1);
+}
+
+@keyframes vfLensRimDetent {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(0.985);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Interactive 1:1 Circular Optical Lens Aperture (85.5% glass ratio inside machined lens collar) */
 .vf-canvas {
   --vf-rx: 0deg;
   --vf-ry: 0deg;
@@ -391,20 +539,25 @@ body[dir='rtl'] .vf-monograph.is-locked .vf-offset-plate {
   --vf-zoom: 1.06;
   --vf-zoom-hover: 1.095;
   --vf-zoom-locked: 1.155;
-  position: relative;
+  position: absolute;
+  inset: 7.25%;
+  width: 85.5%;
+  height: 85.5%;
+  aspect-ratio: 1 / 1;
+  min-width: 0;
+  min-height: 0;
   z-index: 2;
-  width: 100%;
-  aspect-ratio: 4 / 5;
-  border-radius: 4px;
+  border-radius: 50%;
   overflow: hidden;
+  isolation: isolate;
   background: #101218;
   cursor: pointer;
   outline: none;
   box-shadow:
-    0 24px 56px rgba(0, 0, 0, 0.56),
-    0 0 0 1px rgba(var(--accent-rgb), 0.24);
-  transform: translate3d(0, var(--vf-scroll-print), 0) perspective(1000px)
-    rotateX(var(--vf-rx)) rotateY(var(--vf-ry));
+    0 24px 56px rgba(0, 0, 0, 0.52),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 0 0 1px rgba(var(--accent-rgb), 0.36);
+  transform: perspective(1000px) rotateX(var(--vf-rx)) rotateY(var(--vf-ry));
   transition:
     transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
     box-shadow 0.28s ease;
@@ -413,28 +566,37 @@ body[dir='rtl'] .vf-monograph.is-locked .vf-offset-plate {
 }
 
 .vf-canvas:hover,
-.vf-canvas:focus-visible,
+.vf-canvas:focus-visible {
+  box-shadow:
+    0 30px 68px rgba(0, 0, 0, 0.68),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
+    0 0 0 1.5px rgba(var(--accent-rgb), 0.68);
+}
+
 .vf-monograph.is-locked .vf-canvas {
   box-shadow:
     0 32px 72px rgba(0, 0, 0, 0.72),
-    0 0 0 1px rgba(var(--accent-rgb), 0.58);
+    inset 0 0 0 1px rgba(52, 211, 153, 0.26),
+    0 0 0 1.5px rgba(52, 211, 153, 0.68);
 }
 
 .vf-canvas:focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 4px;
+  outline-offset: 6px;
 }
 
-/* Calibrated Golden-Ratio Editorial Framing (Eyes at Upper Third, Zero Forehead Clip) */
+/* Calibrated Circular Portrait Framing (Absolute Fit Prevents Flex/Intrinsic Aspect Distortion) */
 .vf-photo-img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: 50% var(--vf-focus-y);
-  transform-origin: 50% 30%;
+  transform-origin: 50% 28%;
   display: block;
   transform: scale(var(--vf-zoom));
-  filter: contrast(106%) saturate(93%) brightness(98%);
+  filter: contrast(105%) saturate(97%) brightness(101%);
   transition:
     transform 0.55s cubic-bezier(0.16, 1, 0.3, 1),
     filter 0.45s cubic-bezier(0.16, 1, 0.3, 1);
@@ -444,28 +606,28 @@ body[dir='rtl'] .vf-monograph.is-locked .vf-offset-plate {
 .vf-canvas:hover .vf-photo-img,
 .vf-canvas:focus-visible .vf-photo-img {
   transform: scale(var(--vf-zoom-hover));
-  filter: contrast(109%) saturate(96%) brightness(100%);
+  filter: contrast(108%) saturate(100%) brightness(103%);
 }
 
 /* True Optical Push-in & Subject Clarity Boost when Focus Lock is Active */
 .vf-monograph.is-locked .vf-photo-img {
   transform: scale(var(--vf-zoom-locked));
-  filter: contrast(114%) saturate(102%) brightness(102%);
+  filter: contrast(112%) saturate(104%) brightness(104%);
 }
 
 /* Leica Monochrom Silver-Gelatin Documentary B&W Film Mode */
 .vf-monograph.is-mono .vf-photo-img {
-  filter: grayscale(100%) contrast(120%) brightness(100%);
+  filter: grayscale(100%) contrast(120%) brightness(102%);
 }
 
 .vf-monograph.is-mono .vf-canvas:hover .vf-photo-img,
 .vf-monograph.is-mono .vf-canvas:focus-visible .vf-photo-img {
-  filter: grayscale(100%) contrast(124%) brightness(102%);
+  filter: grayscale(100%) contrast(124%) brightness(103%);
 }
 
 .vf-monograph.is-mono.is-locked .vf-photo-img {
   transform: scale(var(--vf-zoom-locked));
-  filter: grayscale(100%) contrast(130%) brightness(104%);
+  filter: grayscale(100%) contrast(128%) brightness(105%);
 }
 
 /* One-Shot Living Darkroom Reveal Curtain (B&W Develops into Color once on first sight) */
@@ -473,6 +635,7 @@ body[dir='rtl'] .vf-monograph.is-locked .vf-offset-plate {
   position: absolute;
   inset: 0;
   z-index: 2;
+  border-radius: 50%;
   pointer-events: none;
   overflow: hidden;
   animation: vfCurtainWipe 1.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
@@ -483,10 +646,10 @@ body[dir='rtl'] .vf-darkroom-curtain {
 }
 
 .vf-curtain-mono-img {
-  filter: grayscale(100%) contrast(122%) brightness(100%) !important;
+  filter: grayscale(100%) contrast(122%) brightness(102%) !important;
 }
 
-/* Full-width GPU-composited carrier so 100% translate matches the exact wipe edge on any screen size */
+/* Full-width GPU-composited carrier so 100% translate matches the exact wipe edge */
 .vf-curtain-beam {
   position: absolute;
   inset: 0;
@@ -573,25 +736,25 @@ body[dir='rtl'] .vf-curtain-beam {
   }
 }
 
-/* True f/1.4 Shallow Depth-of-Field Bokeh Layer: Keeps Face Razor-Sharp & Melts Outer Backdrop */
+/* True f/1.4 Shallow Depth-of-Field Bokeh Layer: Keeps Face Razor-Sharp & Melts Outer Rim */
 .vf-bokeh-dof {
   position: absolute;
   inset: 0;
   z-index: 1;
   pointer-events: none;
   opacity: 0;
-  backdrop-filter: blur(4px) brightness(0.84) saturate(0.85);
-  -webkit-backdrop-filter: blur(4px) brightness(0.84) saturate(0.85);
+  backdrop-filter: blur(4.5px) brightness(0.88) saturate(0.88);
+  -webkit-backdrop-filter: blur(4.5px) brightness(0.88) saturate(0.88);
   mask-image: radial-gradient(
-    ellipse 44% 38% at 50% 34%,
-    transparent 45%,
-    rgba(0, 0, 0, 0.55) 72%,
+    circle at 50% 42%,
+    transparent 44%,
+    rgba(0, 0, 0, 0.58) 74%,
     #000000 100%
   );
   -webkit-mask-image: radial-gradient(
-    ellipse 44% 38% at 50% 34%,
-    transparent 45%,
-    rgba(0, 0, 0, 0.55) 72%,
+    circle at 50% 42%,
+    transparent 44%,
+    rgba(0, 0, 0, 0.58) 74%,
     #000000 100%
   );
   transition: opacity 0.42s cubic-bezier(0.16, 1, 0.3, 1);
@@ -607,40 +770,32 @@ body[dir='rtl'] .vf-curtain-beam {
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  opacity: 0.05;
+  opacity: 0.04;
   mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
   background-size: 160px 160px;
 }
 
 .vf-monograph.is-mono .vf-film-grain {
-  opacity: 0.075;
+  opacity: 0.065;
 }
 
-/* Tonal Edge Vignette: Melts warm portrait edges organically into the gallery canvas */
+/* Refined Circular Optical Edge Falloff (Crystal Clear Bright Portrait Subject) */
 .vf-vignette {
   position: absolute;
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  background:
-    radial-gradient(
-      ellipse at 50% 36%,
-      transparent 44%,
-      rgba(9, 10, 14, 0.4) 82%,
-      rgba(7, 8, 12, 0.78) 100%
-    ),
-    linear-gradient(
-      to bottom,
-      rgba(9, 10, 14, 0.22) 0%,
-      transparent 16%,
-      transparent 72%,
-      rgba(7, 8, 12, 0.86) 100%
-    );
+  background: radial-gradient(
+    circle at 50% 44%,
+    transparent 58%,
+    rgba(8, 10, 14, 0.24) 84%,
+    rgba(6, 8, 12, 0.54) 100%
+  );
   transition: opacity 0.35s ease;
 }
 
-/* Subtle Pointer-Tracked Optical Glass Specular Sheen */
+/* Subtle Pointer-Tracked Coated Lens Glass Sheen */
 .vf-specular-sheen {
   position: absolute;
   inset: 0;
@@ -661,7 +816,7 @@ body[dir='rtl'] .vf-curtain-beam {
   opacity: 1;
 }
 
-/* Rule-of-Thirds Optical Composition Grid */
+/* Delicate Concentric Rangefinder Reticle Inside Circular Glass */
 .vf-thirds-grid {
   position: absolute;
   inset: 0;
@@ -674,148 +829,78 @@ body[dir='rtl'] .vf-curtain-beam {
 .vf-canvas:hover .vf-thirds-grid,
 .vf-canvas:focus-visible .vf-thirds-grid,
 .vf-monograph.is-locked .vf-thirds-grid {
-  opacity: 0.68;
+  opacity: 0.56;
 }
 
-.vf-line {
+.vf-reticle-circle {
   position: absolute;
-  background: rgba(255, 255, 255, 0.14);
+  inset: 5%;
+  border-radius: 50%;
+  border: 1px dashed rgba(255, 255, 255, 0.18);
+  transition: border-color 0.28s ease;
 }
 
-.vf-line-v1 {
-  inset-block: 0;
-  inset-inline-start: 33.333%;
+.vf-monograph.is-locked .vf-reticle-circle {
+  border-color: rgba(52, 211, 153, 0.4);
+}
+
+.vf-axis-tick {
+  position: absolute;
+  background: rgba(var(--accent-rgb), 0.72);
+}
+
+.vf-axis-n,
+.vf-axis-s {
+  inset-inline-start: 50%;
   width: 1px;
+  height: 9px;
+  transform: translateX(-50%);
 }
 
-.vf-line-v2 {
-  inset-block: 0;
-  inset-inline-start: 66.666%;
-  width: 1px;
+body[dir='rtl'] .vf-axis-n,
+body[dir='rtl'] .vf-axis-s {
+  transform: translateX(50%);
 }
 
-.vf-line-h1 {
-  inset-inline: 0;
-  inset-block-start: 33.333%;
+.vf-axis-n {
+  inset-block-start: 8px;
+}
+
+.vf-axis-s {
+  inset-block-end: 8px;
+}
+
+.vf-axis-w,
+.vf-axis-e {
+  inset-block-start: 50%;
+  width: 9px;
   height: 1px;
+  transform: translateY(-50%);
 }
 
-.vf-line-h2 {
-  inset-inline: 0;
-  inset-block-start: 66.666%;
-  height: 1px;
+.vf-axis-w {
+  inset-inline-start: 8px;
 }
 
-/* Precision Rangefinder Corner Brackets & Eye-AF Box */
+.vf-axis-e {
+  inset-inline-end: 8px;
+}
+
+/* Optical HUD Layer Hosting Transient Eye-AF Acquisition Bracket */
 .vf-hud {
   position: absolute;
-  inset: 8px;
+  inset: 0;
   z-index: 3;
   pointer-events: none;
-  animation: vfOpticalBreathe 5.2s ease-in-out infinite;
-  will-change: opacity, transform;
-}
-
-.vf-corner {
-  position: absolute;
-  width: 20px;
-  height: 20px;
-  border-color: rgba(var(--accent-rgb), 0.86);
-  border-style: solid;
-  border-width: 0;
-  transition:
-    transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 0.22s ease;
-}
-
-.vf-c-tl {
-  inset-block-start: 0;
-  inset-inline-start: 0;
-  border-block-start-width: 1.5px;
-  border-inline-start-width: 1.5px;
-}
-
-.vf-c-tr {
-  inset-block-start: 0;
-  inset-inline-end: 0;
-  border-block-start-width: 1.5px;
-  border-inline-end-width: 1.5px;
-}
-
-.vf-c-bl {
-  inset-block-end: 0;
-  inset-inline-start: 0;
-  border-block-end-width: 1.5px;
-  border-inline-start-width: 1.5px;
-}
-
-.vf-c-br {
-  inset-block-end: 0;
-  inset-inline-end: 0;
-  border-block-end-width: 1.5px;
-  border-inline-end-width: 1.5px;
-}
-
-/* AF-Lock Inward Precision Snap */
-.vf-canvas:hover .vf-c-tl,
-.vf-canvas:focus-visible .vf-c-tl,
-.vf-monograph.is-locked .vf-c-tl {
-  transform: translate3d(5px, 5px, 0);
-  border-color: var(--accent-light);
-}
-
-.vf-canvas:hover .vf-c-tr,
-.vf-canvas:focus-visible .vf-c-tr,
-.vf-monograph.is-locked .vf-c-tr {
-  transform: translate3d(-5px, 5px, 0);
-  border-color: var(--accent-light);
-}
-
-.vf-canvas:hover .vf-c-bl,
-.vf-canvas:focus-visible .vf-c-bl,
-.vf-monograph.is-locked .vf-c-bl {
-  transform: translate3d(5px, -5px, 0);
-  border-color: var(--accent-light);
-}
-
-.vf-canvas:hover .vf-c-br,
-.vf-canvas:focus-visible .vf-c-br,
-.vf-monograph.is-locked .vf-c-br {
-  transform: translate3d(-5px, -5px, 0);
-  border-color: var(--accent-light);
-}
-
-body[dir='rtl'] .vf-canvas:hover .vf-c-tl,
-body[dir='rtl'] .vf-canvas:focus-visible .vf-c-tl,
-body[dir='rtl'] .vf-monograph.is-locked .vf-c-tl {
-  transform: translate3d(-5px, 5px, 0);
-}
-
-body[dir='rtl'] .vf-canvas:hover .vf-c-bl,
-body[dir='rtl'] .vf-canvas:focus-visible .vf-c-bl,
-body[dir='rtl'] .vf-monograph.is-locked .vf-c-bl {
-  transform: translate3d(-5px, -5px, 0);
-}
-
-body[dir='rtl'] .vf-canvas:hover .vf-c-tr,
-body[dir='rtl'] .vf-canvas:focus-visible .vf-c-tr,
-body[dir='rtl'] .vf-monograph.is-locked .vf-c-tr {
-  transform: translate3d(5px, 5px, 0);
-}
-
-body[dir='rtl'] .vf-canvas:hover .vf-c-br,
-body[dir='rtl'] .vf-canvas:focus-visible .vf-c-br,
-body[dir='rtl'] .vf-monograph.is-locked .vf-c-br {
-  transform: translate3d(5px, -5px, 0);
 }
 
 /* Transient Precision Focus Acquisition Bracket aligned on Face/Eyes (0.9s pulse then clears face) */
 .vf-eye-af {
   position: absolute;
-  inset-block-start: 28%;
+  inset-block-start: 34%;
   inset-inline-start: 50%;
-  width: 72px;
-  height: 72px;
+  width: 68px;
+  height: 68px;
   transform: translate(-50%, -50%) scale(1.16);
   opacity: 0;
   transition:
@@ -829,7 +914,7 @@ body[dir='rtl'] .vf-eye-af {
 
 .vf-canvas:hover .vf-eye-af,
 .vf-canvas:focus-visible .vf-eye-af {
-  opacity: 0.38;
+  opacity: 0.36;
   transform: translate(-50%, -50%) scale(1.04);
 }
 
@@ -889,25 +974,14 @@ body[dir='rtl'] .vf-monograph.is-focus-pulsing .vf-eye-af {
   border-inline-end-width: 1.5px;
 }
 
-@keyframes vfOpticalBreathe {
-  0%,
-  100% {
-    opacity: 0.78;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(0.994);
-  }
-}
-
 /* Mechanical Shutter Exposure Blink on Tap/Click */
 .vf-shutter-veil {
   position: absolute;
   inset: 0;
   z-index: 4;
+  border-radius: 50%;
   pointer-events: none;
-  background: radial-gradient(circle at 50% 34%, rgba(255, 250, 240, 0.45), rgba(8, 9, 12, 0.75));
+  background: radial-gradient(circle at 50% 40%, rgba(255, 250, 240, 0.45), rgba(8, 9, 12, 0.75));
   opacity: 0;
 }
 
@@ -927,53 +1001,119 @@ body[dir='rtl'] .vf-monograph.is-focus-pulsing .vf-eye-af {
   }
 }
 
-/* Single-Line Unbreakable Bottom Optical Exposure Readout */
-.vf-optical-strip {
+/* AR Coated Glass Diagonal Glint on Focus Lock */
+.vf-glass-glint {
   position: absolute;
-  inset-inline: 0;
-  inset-block-end: 0;
+  inset: -25%;
   z-index: 3;
-  padding-block: 10px 12px;
-  padding-inline: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.68rem;
-  letter-spacing: 1.1px;
-  color: rgba(248, 250, 252, 0.9);
-  font-variant-numeric: tabular-nums;
   pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 35%,
+    rgba(255, 255, 255, 0.18) 48%,
+    rgba(var(--accent-rgb), 0.18) 52%,
+    transparent 65%
+  );
+  transform: translate3d(-110%, 0, 0);
+  will-change: transform, opacity;
 }
 
-.vf-optical-spec,
-.vf-optical-mode {
-  white-space: nowrap;
-  flex-shrink: 0;
+.vf-monograph.is-focus-pulsing .vf-glass-glint {
+  animation: vfGlassCoatingSweep 0.68s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-.vf-optical-mode {
-  color: var(--accent-light);
-  font-weight: 700;
-  transition: color 0.2s ease;
+@keyframes vfGlassCoatingSweep {
+  0% {
+    transform: translate3d(-110%, 0, 0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(110%, 0, 0);
+    opacity: 0;
+  }
 }
 
-.vf-optical-mode.is-locked {
-  color: #34d399;
-}
-
-/* Single-Row Aligned Interactive Darkroom Segmented Control */
-.vf-darkroom-bar {
+/* Single Unified Compact Control Bar Below Optical Lens */
+.vf-controls-bar {
   position: relative;
   z-index: 2;
-  width: calc(100% - 14px);
+  width: 100%;
   margin-inline: auto;
+  padding-block: 8px;
+  border-block: 1px solid rgba(var(--accent-rgb), 0.16);
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px 10px;
+}
+
+.vf-darkroom-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex-shrink: 0;
+}
+
+.vf-focus-cue {
+  position: relative;
+  appearance: none;
+  border: 1px solid rgba(var(--accent-rgb), 0.28);
+  background: rgba(var(--accent-rgb), 0.08);
+  color: var(--text-primary);
+  min-height: 28px;
+  padding-block: 4px;
+  padding-inline: 10px;
+  border-radius: 6px;
+  font-size: clamp(0.68rem, 1.9vw, 0.74rem);
+  font-weight: 600;
+  line-height: 1.2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition:
+    background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+/* Preserve 44px accessible touch target height cleanly */
+.vf-focus-cue::after {
+  content: '';
+  position: absolute;
+  inset-block: -8px;
+  inset-inline: -4px;
+}
+
+.vf-focus-cue i {
+  font-size: 0.72rem;
+  color: var(--accent);
+  transition: color 0.2s ease;
+}
+
+.vf-focus-cue:hover,
+.vf-focus-cue:focus-visible {
+  background: rgba(var(--accent-rgb), 0.18);
+  border-color: rgba(var(--accent-rgb), 0.56);
+  outline: none;
+}
+
+.vf-focus-cue.is-locked {
+  background: rgba(52, 211, 153, 0.14);
+  border-color: rgba(52, 211, 153, 0.52);
+  color: #6ee7b7;
+}
+
+.vf-focus-cue.is-locked i {
+  color: #34d399;
 }
 
 .vf-darkroom-label {
@@ -1052,7 +1192,7 @@ body[dir='rtl'] .vf-monograph.is-focus-pulsing .vf-eye-af {
 .vf-colophon {
   position: relative;
   z-index: 2;
-  width: calc(100% - 14px);
+  width: 100%;
   margin-inline: auto;
   padding-block-start: 12px;
   border-block-start: 1px solid rgba(var(--accent-rgb), 0.2);
@@ -1104,15 +1244,106 @@ body[dir='rtl'] .vf-monograph.is-focus-pulsing .vf-eye-af {
   white-space: nowrap;
 }
 
-/* Light Mode Gallery Paper Harmonization */
-[data-theme-mode='light'] .vf-offset-plate::after {
-  background: var(--bg-dark);
+/* Light Mode Gallery Paper & Anodized Leica Silver/Brass Harmonization */
+[data-theme-mode='light'] .vf-arc-outer {
+  stroke: rgba(var(--accent-rgb), 0.76);
+}
+
+[data-theme-mode='light'] .vf-arc-mid {
+  stroke: rgba(15, 23, 42, 0.22);
+}
+
+[data-theme-mode='light'] .vf-dial-ticks {
+  stroke: rgba(15, 23, 42, 0.28);
+}
+
+[data-theme-mode='light'] .vf-dial-cardinal {
+  stroke: var(--accent);
+}
+
+[data-theme-mode='light'] .vf-lens-rim-ring {
+  border-color: rgba(15, 23, 42, 0.16);
+  box-shadow: inset 0 0 14px rgba(15, 23, 42, 0.05);
+}
+
+[data-theme-mode='light'] .vf-monograph.is-locked .vf-dial-ticks,
+[data-theme-mode='light'] .vf-monograph.is-locked .vf-arc-mid {
+  stroke: rgba(4, 120, 87, 0.58);
+}
+
+[data-theme-mode='light'] .vf-monograph.is-locked .vf-dial-cardinal {
+  stroke: #047857;
+}
+
+[data-theme-mode='light'] .vf-monograph.is-locked .vf-lens-rim-ring {
+  border-color: rgba(4, 120, 87, 0.55);
+  box-shadow: 0 0 18px rgba(4, 120, 87, 0.12);
 }
 
 [data-theme-mode='light'] .vf-canvas {
   box-shadow:
     0 20px 50px rgba(15, 23, 42, 0.14),
-    0 0 0 1px rgba(15, 23, 42, 0.08);
+    0 0 0 1px rgba(15, 23, 42, 0.12);
+}
+
+[data-theme-mode='light'] .vf-monograph.is-locked .vf-canvas {
+  box-shadow:
+    0 24px 56px rgba(15, 23, 42, 0.18),
+    0 0 0 1.5px rgba(4, 120, 87, 0.65);
+}
+
+[data-theme-mode='light'] .vf-lens-collar {
+  stroke: rgba(241, 245, 249, 0.96);
+}
+
+[data-theme-mode='light'] .vf-lens-collar-outer-edge {
+  stroke: rgba(15, 23, 42, 0.16);
+}
+
+[data-theme-mode='light'] .vf-monograph.is-locked .vf-lens-collar-outer-edge {
+  stroke: rgba(4, 120, 87, 0.45);
+}
+
+[data-theme-mode='light'] .vf-engraved-focal {
+  fill: rgba(15, 23, 42, 0.88);
+}
+
+[data-theme-mode='light'] .vf-engraved-sep {
+  fill: rgba(15, 23, 42, 0.32);
+}
+
+[data-theme-mode='light'] .vf-engraved-mode {
+  fill: var(--accent);
+}
+
+[data-theme-mode='light'] .vf-engraved-mode.is-locked {
+  fill: #047857;
+}
+
+[data-theme-mode='light'] .vf-controls-bar {
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
+[data-theme-mode='light'] .vf-focus-cue {
+  background: rgba(15, 23, 42, 0.04);
+  border-color: rgba(15, 23, 42, 0.16);
+  color: var(--text-primary);
+}
+
+[data-theme-mode='light'] .vf-focus-cue:hover,
+[data-theme-mode='light'] .vf-focus-cue:focus-visible {
+  background: rgba(var(--accent-rgb), 0.14);
+  border-color: rgba(var(--accent-rgb), 0.5);
+}
+
+[data-theme-mode='light'] .vf-focus-cue.is-locked {
+  background: rgba(4, 120, 87, 0.1);
+  border-color: rgba(4, 120, 87, 0.4);
+  color: #047857;
+}
+
+[data-theme-mode='light'] .vf-focus-cue.is-locked i {
+  color: #047857;
 }
 
 [data-theme-mode='light'] .vf-seg-track {
@@ -1126,18 +1357,12 @@ body[dir='rtl'] .vf-monograph.is-focus-pulsing .vf-eye-af {
 }
 
 [data-theme-mode='light'] .vf-vignette {
-  background:
-    radial-gradient(
-      ellipse at 50% 36%,
-      transparent 52%,
-      rgba(15, 23, 42, 0.16) 86%,
-      rgba(15, 23, 42, 0.36) 100%
-    ),
-    linear-gradient(
-      to bottom,
-      transparent 68%,
-      rgba(15, 23, 42, 0.7) 100%
-    );
+  background: radial-gradient(
+    circle at 50% 44%,
+    transparent 62%,
+    rgba(15, 23, 42, 0.12) 86%,
+    rgba(15, 23, 42, 0.26) 100%
+  );
 }
 
 /* Respect accessibility reduced-motion preference */
@@ -1147,8 +1372,10 @@ body[dir='rtl'] .vf-monograph.is-focus-pulsing .vf-eye-af {
   .hero-subtitle,
   .hero-cta,
   .hero-scroll,
-  .vf-plate-glint,
-  .vf-hud,
+  .vf-lens-orbit-outer-svg,
+  .vf-lens-orbit-mid-svg,
+  .vf-lens-rim-ring,
+  .vf-glass-glint,
   .scroll-line,
   .vf-darkroom-curtain,
   .vf-curtain-beam,
@@ -1156,8 +1383,13 @@ body[dir='rtl'] .vf-monograph.is-focus-pulsing .vf-eye-af {
     animation: none !important;
     opacity: 1 !important;
   }
+  .vf-glass-glint {
+    opacity: 0 !important;
+  }
   .vf-canvas,
-  .vf-offset-plate,
+  .vf-canvas-mount,
+  .vf-lens-bezel,
+  .vf-lens-dial-svg,
   .mission-card:hover,
   .service-card:hover,
   .series-card:hover,
