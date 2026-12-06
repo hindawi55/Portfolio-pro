@@ -22,6 +22,9 @@ export interface SiteLayoutConfig {
   portraitFocusY: number;
   portraitZoom: number;
   portraitDefaultMode: 'color' | 'mono';
+  availabilityEnabled?: boolean;
+  availabilityTextEn?: string;
+  availabilityTextAr?: string;
 }
 
 export interface SiteSeoConfig {
@@ -118,7 +121,7 @@ export interface ProofFeedbackRecord {
 }
 
 export const DEFAULT_LAYOUT_CONFIG: SiteLayoutConfig = {
-  sectionOrder: ['hero', 'about', 'cv', 'portfolio', 'mission', 'services', 'contact'],
+  sectionOrder: ['hero', 'about', 'cv', 'portfolio', 'services', 'mission', 'contact'],
   hiddenSections: [],
   defaultLang: 'en',
   showCvButton: true,
@@ -129,6 +132,9 @@ export const DEFAULT_LAYOUT_CONFIG: SiteLayoutConfig = {
   portraitFocusY: 38,
   portraitZoom: 1.06,
   portraitDefaultMode: 'color',
+  availabilityEnabled: true,
+  availabilityTextEn: 'Available for Field Missions · Sudan & Regional · Response < 24h',
+  availabilityTextAr: 'متاحة للمهمات الميدانية · السودان والإقليم · الرد خلال 24 ساعة',
 };
 
 export const DEFAULT_SEO_CONFIG: SiteSeoConfig = {

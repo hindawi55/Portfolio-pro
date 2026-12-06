@@ -769,28 +769,6 @@
 }
 
 @media (max-width: 768px) {
-  .cv-open-banner {
-    flex-direction: column;
-    align-items: stretch;
-    padding: 20px;
-  }
-  .cv-open-banner .banner-left {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 14px;
-    width: 100%;
-    min-width: 0;
-    flex: none;
-  }
-  .cv-open-banner .banner-actions {
-    flex-direction: column;
-    width: 100%;
-  }
-  .cv-btn-open-dossier,
-  .cv-btn-pdf {
-    width: 100%;
-    justify-content: center;
-  }
   .dossier-modal-dialog {
     margin: 0;
     max-height: 92vh;

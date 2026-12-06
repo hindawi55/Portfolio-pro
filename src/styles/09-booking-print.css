@@ -82,6 +82,111 @@
   letter-spacing: 0.5px;
 }
 
+.booking-availability-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-block: 10px;
+  padding-inline: 14px;
+  margin-bottom: 20px;
+  border-radius: 10px;
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px solid rgba(16, 185, 129, 0.28);
+  color: #a7f3d0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.availability-live-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+  flex-shrink: 0;
+  animation: bookingDotPulse 2.2s infinite;
+}
+
+@keyframes bookingDotPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(16, 185, 129, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+  }
+}
+
+[data-theme-mode='light'] .booking-availability-pill {
+  background: rgba(16, 185, 129, 0.1);
+  border-color: rgba(5, 150, 105, 0.3);
+  color: #065f46;
+}
+
+.booking-selected-service-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-block: 8px;
+  padding-inline: 14px 10px;
+  margin-bottom: 18px;
+  border-radius: 10px;
+  background: rgba(var(--accent-rgb), 0.11);
+  border: 1px solid rgba(var(--accent-rgb), 0.38);
+  color: var(--text-primary);
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+.selected-service-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.selected-service-info i {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.selected-service-info strong {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.selected-service-clear {
+  appearance: none;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.selected-service-clear:hover,
+.selected-service-clear:focus-visible {
+  background: rgba(var(--accent-rgb), 0.16);
+  color: var(--text-primary);
+  outline: none;
+}
+
+.form-group.is-genre-highlighted .luxe-select-trigger {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.28), 0 10px 26px rgba(var(--accent-rgb), 0.18);
+}
+
 .form-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

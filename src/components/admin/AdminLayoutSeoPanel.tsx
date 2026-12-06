@@ -240,6 +240,54 @@ export const AdminLayoutSeoPanel: React.FC<AdminLayoutSeoPanelProps> = ({
             />
             <span>{isAr ? 'إظهار رابط بوابة العملاء في التذييل' : 'Show Client Delivery Portal link in Footer'}</span>
           </label>
+          <label className="admin-switch-item">
+            <input
+              type="checkbox"
+              checked={layoutDraft.availabilityEnabled !== false}
+              onChange={(e) =>
+                setLayoutDraft({ ...layoutDraft, availabilityEnabled: e.target.checked })
+              }
+            />
+            <span>
+              {isAr
+                ? 'إظهار شريط التفرغ الميداني وزمن الرد في نموذج الحجز'
+                : 'Show Live Availability & SLA strip in Booking Form'}
+            </span>
+          </label>
+        </div>
+
+        <div className="admin-form-grid" style={{ marginTop: '14px' }}>
+          <div className="admin-field">
+            <label htmlFor="availabilityTextEn">
+              {isAr ? 'نص التفرغ الميداني (EN)' : 'Live Availability Text (English)'}
+            </label>
+            <input
+              id="availabilityTextEn"
+              type="text"
+              dir="ltr"
+              maxLength={140}
+              placeholder="Available for Q2/Q3 field assignments · 24h SLA"
+              value={layoutDraft.availabilityTextEn || ''}
+              onChange={(e) =>
+                setLayoutDraft({ ...layoutDraft, availabilityTextEn: e.target.value })
+              }
+            />
+          </div>
+          <div className="admin-field">
+            <label htmlFor="availabilityTextAr">
+              {isAr ? 'نص التفرغ الميداني (AR)' : 'Live Availability Text (Arabic)'}
+            </label>
+            <input
+              id="availabilityTextAr"
+              type="text"
+              maxLength={140}
+              placeholder="متاحة للمهام الميدانية والدولية · رد خلال 24 ساعة"
+              value={layoutDraft.availabilityTextAr || ''}
+              onChange={(e) =>
+                setLayoutDraft({ ...layoutDraft, availabilityTextAr: e.target.value })
+              }
+            />
+          </div>
         </div>
       </section>
 

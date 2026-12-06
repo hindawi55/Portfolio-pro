@@ -45,7 +45,7 @@ export const enTranslations: TranslationDictionary = {
   filter_workshops: 'Workshops',
   cv_label: 'Curriculum Vitae',
   cv_title: 'Curriculum Vitae & Credentials',
-  cv_desc: 'Executive summary of accredited field background, visual journalism honors, and verified credentials.',
+  cv_desc: 'Verified field credentials, honors, and UN partnerships.',
   cv_card1_tag: 'Education',
   cv_card1_title: 'Visual Journalism & Human Studies',
   cv_card1_desc: 'Advanced Diploma in Visual Journalism & Storytelling, alongside Community Development studies.',
@@ -62,8 +62,8 @@ export const enTranslations: TranslationDictionary = {
   cv_card4_title: 'UN Bodies & International Civil Society',
   cv_card4_desc: 'Accredited documentation for UNICEF missions, UNHCR community hubs, and frontline humanitarian campaigns.',
   cv_card4_badge: 'Verified Field Missions',
-  cv_banner_title: 'Official Comprehensive Curriculum Vitae',
-  cv_banner_desc: 'Includes full artist statement, complete exhibition timeline, exhaustive gear kit specs, and press archive.',
+  cv_banner_title: 'Full Curated CV Dossier',
+  cv_banner_desc: 'Artist manifesto, exhibitions, gear specs & press archive.',
   cv_banner_btn_open: 'Curated CV File ↗',
   cv_banner_btn_pdf: 'Download CV (PDF) ↓',
   cv_banner_btn_pdf_loading: 'Generating PDF...',
@@ -109,38 +109,28 @@ export const enTranslations: TranslationDictionary = {
   mission_title: 'Mission & Vision',
   mission_desc: 'Every image is a powerful tool for global advocacy',
   mission_1_title: 'Capture the Essence',
-  mission_1_desc:
-    'Capturing the true essence and progress of sustainable development programs and humanitarian initiatives on the ground.',
+  mission_1_desc: 'Documenting real progress in humanitarian and development initiatives.',
   mission_2_title: 'Human Dignity',
-  mission_2_desc:
-    "Focusing on human dignity and authentic emotions, ensuring that each individual's story is told with respect and compassion.",
+  mission_2_desc: 'Telling every story with respect, ethics, and compassion.',
   mission_3_title: 'Amplify Voices',
-  mission_3_desc:
-    'Using visual media to amplify the voices of underrepresented groups, women, and youth in local communities.',
+  mission_3_desc: 'Elevating voices of women, youth, and local communities.',
   mission_4_title: 'Professional Content',
-  mission_4_desc:
-    'Delivering high-impact images and multimedia materials specifically designed for organizational reports and advocacy.',
+  mission_4_desc: 'High-impact photography crafted for reports and advocacy.',
   services_label: 'What We Offer',
   services_title: 'Services',
   services_desc: 'Comprehensive visual solutions for your organization',
   service_1_title: 'Documentary Photography',
-  service_1_desc:
-    'Covering humanitarian and development projects with an authentic documentary style that reflects real impact on communities.',
+  service_1_desc: 'Authentic field coverage showing real community impact.',
   service_2_title: 'Visual Production',
-  service_2_desc:
-    'Producing professional-quality multimedia content for reports and awareness campaigns.',
+  service_2_desc: 'Publication-ready multimedia stories for reports and campaigns.',
   service_3_title: 'Training & Capacity Building',
-  service_3_desc:
-    'Training workshops in documentary photography and visual storytelling skills for teams and organizations.',
+  service_3_desc: 'Hands-on visual storytelling workshops for teams and NGOs.',
   service_4_title: 'Visual Storytelling',
-  service_4_desc:
-    'Designing visual storytelling strategies that ensure your message reaches the target audience effectively.',
+  service_4_desc: 'Strategic visual narratives crafted to move your audience.',
   service_5_title: 'Event Coverage',
-  service_5_desc:
-    'Comprehensive coverage of conferences, workshops, and community events in a professional manner.',
+  service_5_desc: 'Editorial coverage of conferences, workshops, and forums.',
   service_6_title: 'Consultations',
-  service_6_desc:
-    'Specialized consulting in visual communication and photography for non-governmental organizations.',
+  service_6_desc: 'Visual communication advisory tailored for civil society.',
   contact_label: 'Start a Commission',
   contact_title: 'Contact & Booking',
   contact_desc: "Let's start an impactful visual project together or request an instant quotation",
@@ -217,6 +207,9 @@ export const enTranslations: TranslationDictionary = {
   booking_email_placeholder: 'official.email@organization.org',
   booking_timeline_placeholder: 'e.g. November 2026, Red Sea State, 5 days',
   booking_submitting_btn: 'Submitting Request...',
+  booking_availability_default: 'Available for Field Missions · Sudan & Regional · Response < 24h',
+  service_request_cta: 'Request This Service',
+  portfolio_share_btn: 'Share Series',
   footer_tagline: 'Documentary Photographer · Sudan - Available for International Travel',
   footer_back_top: 'Back to Top',
 };

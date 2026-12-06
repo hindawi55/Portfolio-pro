@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Language } from '../types';
 import { useSiteCMS } from '../context/SiteCMSContext';
 import { safeRunAsync } from '../utils/errorDiagnostics';
@@ -10,6 +10,14 @@ interface CVSectionProps {
   onShowToast?: (message: string) => void;
 }
 
+const CV_CARDS_COUNT = 4;
+const AUTO_STEP_MS = 6500;
+const INTERACTION_RESUME_DELAY_MS = 14000;
+const GLIDE_DURATION_MS = 680;
+
+const easeInOutCubic = (t: number): number =>
+  t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
 export const CVSection: React.FC<CVSectionProps> = ({
   currentLang,
   onOpenFullDossier,
@@ -17,7 +25,140 @@ export const CVSection: React.FC<CVSectionProps> = ({
 }) => {
   const { cvDossier, layout, seo, getTranslation } = useSiteCMS();
   const [isExporting, setIsExporting] = useState(false);
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const resumeTimerRef = useRef<ReturnType<typeof globalThis.setTimeout> | null>(null);
+  const glideRafRef = useRef<number | null>(null);
   const t = getTranslation(currentLang);
+  const isAr = currentLang === 'ar';
+
+  const cancelGlide = useCallback(() => {
+    if (glideRafRef.current !== null) {
+      cancelAnimationFrame(glideRafRef.current);
+      glideRafRef.current = null;
+    }
+    trackRef.current?.classList.remove('is-gliding');
+  }, []);
+
+  const scrollToSlide = useCallback(
+    (index: number) => {
+      const track = trackRef.current;
+      if (!track) return;
+      const cards = Array.from(track.children) as HTMLElement[];
+      const clampedIndex = ((index % CV_CARDS_COUNT) + CV_CARDS_COUNT) % CV_CARDS_COUNT;
+      const card = cards[clampedIndex];
+      if (!card) return;
+
+      cancelGlide();
+
+      const trackRect = track.getBoundingClientRect();
+      const cardRect = card.getBoundingClientRect();
+      // Align trailing edge in RTL or leading edge in LTR smoothly
+      const delta = isAr ? cardRect.right - trackRect.right : cardRect.left - trackRect.left;
+      const startLeft = track.scrollLeft;
+      const targetLeft = startLeft + delta;
+
+      if (Math.abs(delta) < 1) {
+        setActiveSlide(clampedIndex);
+        return;
+      }
+
+      track.classList.add('is-gliding');
+      const startTime = performance.now();
+
+      const step = (now: number) => {
+        const elapsed = now - startTime;
+        const progress = Math.min(1, elapsed / GLIDE_DURATION_MS);
+        const eased = easeInOutCubic(progress);
+        track.scrollLeft = startLeft + (targetLeft - startLeft) * eased;
+
+        if (progress < 1) {
+          glideRafRef.current = requestAnimationFrame(step);
+        } else {
+          glideRafRef.current = null;
+          track.classList.remove('is-gliding');
+        }
+      };
+
+      glideRafRef.current = requestAnimationFrame(step);
+      setActiveSlide(clampedIndex);
+    },
+    [cancelGlide, isAr]
+  );
+
+  const pauseAutoSlide = useCallback(
+    (withResumeTimeout = true) => {
+      cancelGlide();
+      setIsPaused(true);
+      if (resumeTimerRef.current) {
+        globalThis.clearTimeout(resumeTimerRef.current);
+        resumeTimerRef.current = null;
+      }
+      if (withResumeTimeout) {
+        resumeTimerRef.current = globalThis.setTimeout(() => {
+          setIsPaused(false);
+        }, INTERACTION_RESUME_DELAY_MS);
+      }
+    },
+    [cancelGlide]
+  );
+
+  useEffect(() => {
+    return () => {
+      cancelGlide();
+      if (resumeTimerRef.current) {
+        globalThis.clearTimeout(resumeTimerRef.current);
+      }
+    };
+  }, [cancelGlide]);
+
+  // Gentle auto-advance only on Tablet/Phone viewports and never while interacting
+  useEffect(() => {
+    if (isPaused) return;
+    if (typeof window === 'undefined') return;
+
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reducedMotion) return;
+
+    const timer = globalThis.setInterval(() => {
+      if (window.innerWidth > 1023) return;
+      setActiveSlide((prev) => {
+        const next = (prev + 1) % CV_CARDS_COUNT;
+        scrollToSlide(next);
+        return next;
+      });
+    }, AUTO_STEP_MS);
+
+    return () => globalThis.clearInterval(timer);
+  }, [isPaused, scrollToSlide]);
+
+  // Sync dot indicator accurately when user swipes manually
+  const handleTrackScroll = useCallback(() => {
+    const track = trackRef.current;
+    if (!track || window.innerWidth > 1023) return;
+    // Ignore intermediate frames emitted during programmatic glide
+    if (glideRafRef.current !== null) return;
+    const cards = Array.from(track.children) as HTMLElement[];
+    if (cards.length === 0) return;
+
+    const trackRect = track.getBoundingClientRect();
+    const anchorX = isAr ? trackRect.right : trackRect.left;
+    let closestIdx = 0;
+    let closestDist = Infinity;
+
+    cards.forEach((card, idx) => {
+      const rect = card.getBoundingClientRect();
+      const cardAnchor = isAr ? rect.right : rect.left;
+      const dist = Math.abs(cardAnchor - anchorX);
+      if (dist < closestDist) {
+        closestDist = dist;
+        closestIdx = idx;
+      }
+    });
+
+    setActiveSlide(closestIdx);
+  }, [isAr]);
 
   const handleDownloadPdf = async (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -36,7 +177,7 @@ export const CVSection: React.FC<CVSectionProps> = ({
       );
       if (ok) {
         onShowToast?.(
-          currentLang === 'ar'
+          isAr
             ? 'تم تجهيز وتحميل ملف السيرة الذاتية (PDF) بنجاح.'
             : 'CV Dossier (PDF) downloaded successfully.'
         );
@@ -57,65 +198,100 @@ export const CVSection: React.FC<CVSectionProps> = ({
       </div>
 
       <div className="cv-executive-container">
-        {/* 4 Core Pillars of Executive Credentials */}
-        <div className="cv-summary-grid">
-          {/* Pillar 1: Education */}
-          <div className="cv-summary-card">
-            <div className="summary-card-header">
-              <div className="summary-icon-box">
-                <i className="fas fa-graduation-cap"></i>
+        {/* 4 Core Pillars of Executive Credentials (4-Col Grid on Desktop, Smart Tactile Carousel on Tablet/Phone) */}
+        <div
+          className="cv-carousel-wrapper"
+          onMouseEnter={() => pauseAutoSlide(false)}
+          onMouseLeave={() => setIsPaused(false)}
+          onTouchStart={() => pauseAutoSlide(true)}
+          onPointerDown={() => pauseAutoSlide(true)}
+          onFocusCapture={() => pauseAutoSlide(true)}
+        >
+          <div
+            ref={trackRef}
+            className="cv-summary-grid"
+            onScroll={handleTrackScroll}
+            role="region"
+            aria-label={t.cv_title}
+          >
+            {/* Pillar 1: Education */}
+            <div className="cv-summary-card">
+              <div className="summary-card-header">
+                <div className="summary-icon-box">
+                  <i className="fas fa-graduation-cap" aria-hidden="true"></i>
+                </div>
+                <span className="summary-tag">{t.cv_card1_tag}</span>
               </div>
-              <span className="summary-tag">{t.cv_card1_tag}</span>
+              <h3 className="summary-card-title">{t.cv_card1_title}</h3>
+              <p className="summary-card-body">{t.cv_card1_desc}</p>
+              <div className="summary-badge-footer">
+                <span>{t.cv_card1_badge}</span>
+              </div>
             </div>
-            <h3 className="summary-card-title">{t.cv_card1_title}</h3>
-            <p className="summary-card-body">{t.cv_card1_desc}</p>
-            <div className="summary-badge-footer">
-              <span>{t.cv_card1_badge}</span>
+
+            {/* Pillar 2: Grants & Awards */}
+            <div className="cv-summary-card">
+              <div className="summary-card-header">
+                <div className="summary-icon-box">
+                  <i className="fas fa-award" aria-hidden="true"></i>
+                </div>
+                <span className="summary-tag">{t.cv_card2_tag}</span>
+              </div>
+              <h3 className="summary-card-title">{t.cv_card2_title}</h3>
+              <p className="summary-card-body">{t.cv_card2_desc}</p>
+              <div className="summary-badge-footer">
+                <span>{t.cv_card2_badge}</span>
+              </div>
+            </div>
+
+            {/* Pillar 3: Gear Standards */}
+            <div className="cv-summary-card">
+              <div className="summary-card-header">
+                <div className="summary-icon-box">
+                  <i className="fas fa-camera" aria-hidden="true"></i>
+                </div>
+                <span className="summary-tag">{t.cv_card3_tag}</span>
+              </div>
+              <h3 className="summary-card-title">{t.cv_card3_title}</h3>
+              <p className="summary-card-body">{t.cv_card3_desc}</p>
+              <div className="summary-badge-footer">
+                <span>{t.cv_card3_badge}</span>
+              </div>
+            </div>
+
+            {/* Pillar 4: Institutional Partners */}
+            <div className="cv-summary-card">
+              <div className="summary-card-header">
+                <div className="summary-icon-box">
+                  <i className="fas fa-handshake" aria-hidden="true"></i>
+                </div>
+                <span className="summary-tag">{t.cv_card4_tag}</span>
+              </div>
+              <h3 className="summary-card-title">{t.cv_card4_title}</h3>
+              <p className="summary-card-body">{t.cv_card4_desc}</p>
+              <div className="summary-badge-footer">
+                <span>{t.cv_card4_badge}</span>
+              </div>
             </div>
           </div>
 
-          {/* Pillar 2: Grants & Awards */}
-          <div className="cv-summary-card">
-            <div className="summary-card-header">
-              <div className="summary-icon-box">
-                <i className="fas fa-award"></i>
-              </div>
-              <span className="summary-tag">{t.cv_card2_tag}</span>
-            </div>
-            <h3 className="summary-card-title">{t.cv_card2_title}</h3>
-            <p className="summary-card-body">{t.cv_card2_desc}</p>
-            <div className="summary-badge-footer">
-              <span>{t.cv_card2_badge}</span>
-            </div>
-          </div>
-
-          {/* Pillar 3: Gear Standards */}
-          <div className="cv-summary-card">
-            <div className="summary-card-header">
-              <div className="summary-icon-box">
-                <i className="fas fa-camera"></i>
-              </div>
-              <span className="summary-tag">{t.cv_card3_tag}</span>
-            </div>
-            <h3 className="summary-card-title">{t.cv_card3_title}</h3>
-            <p className="summary-card-body">{t.cv_card3_desc}</p>
-            <div className="summary-badge-footer">
-              <span>{t.cv_card3_badge}</span>
-            </div>
-          </div>
-
-          {/* Pillar 4: Institutional Partners */}
-          <div className="cv-summary-card">
-            <div className="summary-card-header">
-              <div className="summary-icon-box">
-                <i className="fas fa-handshake"></i>
-              </div>
-              <span className="summary-tag">{t.cv_card4_tag}</span>
-            </div>
-            <h3 className="summary-card-title">{t.cv_card4_title}</h3>
-            <p className="summary-card-body">{t.cv_card4_desc}</p>
-            <div className="summary-badge-footer">
-              <span>{t.cv_card4_badge}</span>
+          {/* Mobile & Tablet Tactile Carousel Pagination Dots */}
+          <div className="cv-carousel-controls" aria-label={isAr ? 'التنقل بين الاعتمادات' : 'Navigate credentials'}>
+            <div className="cv-carousel-dots" role="tablist">
+              {[0, 1, 2, 3].map((idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeSlide === idx}
+                  aria-label={`${isAr ? 'بطاقة' : 'Card'} ${idx + 1}`}
+                  className={`cv-carousel-dot ${activeSlide === idx ? 'is-active' : ''}`}
+                  onClick={() => {
+                    pauseAutoSlide(true);
+                    scrollToSlide(idx);
+                  }}
+                />
+              ))}
             </div>
           </div>
         </div>
@@ -124,7 +300,7 @@ export const CVSection: React.FC<CVSectionProps> = ({
         <div className="cv-open-banner">
           <div className="banner-left">
             <div className="banner-icon">
-              <i className="fas fa-file-contract"></i>
+              <i className="fas fa-file-contract" aria-hidden="true"></i>
             </div>
             <div className="banner-text">
               <h4>{t.cv_banner_title}</h4>
@@ -138,7 +314,7 @@ export const CVSection: React.FC<CVSectionProps> = ({
               className="btn btn-primary cv-btn-open-dossier"
               onClick={onOpenFullDossier}
             >
-              <i className="fas fa-file-contract"></i>
+              <i className="fas fa-file-contract" aria-hidden="true"></i>
               <span>{t.cv_banner_btn_open}</span>
             </button>
             <button
@@ -148,7 +324,7 @@ export const CVSection: React.FC<CVSectionProps> = ({
               disabled={isExporting}
               title={t.cv_banner_btn_pdf}
             >
-              <i className={`fas ${isExporting ? 'fa-spinner fa-spin' : 'fa-download'}`}></i>
+              <i className={`fas ${isExporting ? 'fa-spinner fa-spin' : 'fa-download'}`} aria-hidden="true"></i>
               <span>
                 {isExporting ? t.cv_banner_btn_pdf_loading : t.cv_banner_btn_pdf}
               </span>

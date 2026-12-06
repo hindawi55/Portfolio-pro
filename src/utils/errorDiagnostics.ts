@@ -82,18 +82,22 @@ export function recordDiagnosticError(params: {
     // Ignore storage quota / private-mode restrictions
   }
 
-  // Structured developer console report pinpointing exact module, action, cause, and stack
+  // Structured developer console report without fragmenting warnings into false console.error entries
   try {
-    console.groupCollapsed(
-      `[EAO Diagnostic][${report.severity.toUpperCase()}] ${report.id} — ${report.module} :: ${report.action}`
-    );
-    console.error('Cause:', report.message);
-    if (report.stack) console.error('Location / Stack:\n', report.stack);
-    if (report.componentStack) console.error('Component Tree:\n', report.componentStack);
-    console.info('Timestamp:', report.timestamp);
-    console.groupEnd();
+    const label = `[EAO Diagnostic][${report.severity.toUpperCase()}] ${report.id} — ${report.module} :: ${report.action}`;
+    const details = {
+      cause: report.message,
+      location: report.stack || null,
+      componentTree: report.componentStack || null,
+      timestamp: report.timestamp,
+    };
+    if (report.severity === 'warning') {
+      console.warn(label, details);
+    } else {
+      console.error(label, details);
+    }
   } catch {
-    // Fallback if console grouping is unavailable
+    // Fallback if structured console logging is unavailable
   }
 
   return report;
@@ -203,9 +207,19 @@ export function installGlobalErrorGuards(): void {
     },
   };
 
+  const isBenignPreviewNoise = (msg: string): boolean => {
+    const lower = msg.toLowerCase();
+    return (
+      lower.includes('resizeobserver loop') ||
+      lower.includes('websocket') ||
+      lower.includes('/@vite/client') ||
+      lower.includes('script error.')
+    );
+  };
+
   window.addEventListener('error', (event: ErrorEvent) => {
-    // Ignore benign cross-origin script or WebSocket HMR noise
-    if (!event.error && event.message === 'Script error.') return;
+    const rawMsg = event.message || (event.error instanceof Error ? event.error.message : '');
+    if ((!event.error && rawMsg === 'Script error.') || isBenignPreviewNoise(rawMsg)) return;
     recordDiagnosticError({
       module: event.filename ? event.filename.split('/').pop() || 'WindowRuntime' : 'WindowRuntime',
       action: `line:${event.lineno || 0}:col:${event.colno || 0}`,
@@ -215,6 +229,8 @@ export function installGlobalErrorGuards(): void {
   });
 
   window.addEventListener('unhandledrejection', (event: PromiseRejectionEvent) => {
+    const { message } = normalizeError(event.reason);
+    if (isBenignPreviewNoise(message)) return;
     recordDiagnosticError({
       module: 'AsyncPromiseRuntime',
       action: 'unhandledrejection',

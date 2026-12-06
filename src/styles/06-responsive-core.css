@@ -392,16 +392,19 @@
     padding-inline: clamp(1rem, 4.5vw, 1.5rem);
   }
   .hero-cta {
-    flex-direction: column;
-    align-items: center;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
     width: 100%;
-    max-width: 320px;
+    max-width: 540px;
     margin-inline: auto;
     margin-block-end: 0;
   }
   .hero-cta .btn {
     width: 100%;
+    padding-inline: 16px;
     justify-content: center;
+    white-space: nowrap;
   }
   .services-grid,
   .mission-grid {
@@ -580,6 +583,13 @@
   .services-grid,
   .mission-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 500px) {
+  .hero-cta {
+    grid-template-columns: 1fr;
+    max-width: 320px;
   }
 }
 

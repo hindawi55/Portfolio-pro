@@ -5,16 +5,16 @@
 
 /* Hero */
 .hero {
-  min-height: clamp(500px, 78svh, 760px);
+  min-height: clamp(420px, 64svh, 600px);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: clamp(1.75rem, 4vh, 3rem);
+  gap: clamp(1.2rem, 2.6vh, 1.9rem);
   position: relative;
   overflow: hidden;
-  padding-block-start: clamp(5.75rem, 10vh, 7.5rem);
-  padding-block-end: clamp(2.25rem, 4.5vh, 3.5rem);
+  padding-block-start: clamp(4.75rem, 8vh, 6rem);
+  padding-block-end: clamp(1.4rem, 2.8vh, 2.15rem);
   padding-inline: clamp(1.25rem, 5vw, 3.75rem);
   background: var(--bg-dark);
 }
@@ -99,23 +99,41 @@
   color: var(--text-secondary);
   max-width: 60ch;
   margin-inline: auto;
-  margin-block: 0 clamp(1.75rem, 3.2vw, 2.4rem);
+  margin-block: 0 clamp(1.35rem, 2.5vw, 1.85rem);
   animation: fadeInUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.24s forwards;
 }
 
 .hero-cta {
   display: flex;
-  flex-wrap: wrap;
-  gap: clamp(0.75rem, 1.8vw, 1.25rem);
+  flex-wrap: nowrap;
+  gap: clamp(0.65rem, 1.5vw, 1rem);
   justify-content: center;
-  width: 100%;
+  align-items: center;
+  width: auto;
+  max-width: 100%;
+  margin-inline: auto;
   animation: fadeInUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.36s forwards;
 }
 
+.hero-cta .btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+@media (max-width: 440px) {
+  .hero-cta {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+  .hero-cta .btn {
+    flex: 1 1 auto;
+  }
+}
+
 .btn {
-  padding-block: 13px;
-  padding-inline: clamp(22px, 3.5vw, 36px);
-  min-height: 46px;
+  padding-block: 11px;
+  padding-inline: clamp(18px, 2.6vw, 28px);
+  min-height: 44px;
   font-family: var(--font-body-ar);
   font-size: var(--text-caption);
   font-weight: 600;
@@ -215,16 +233,16 @@
 
 /* Prevent consecutive sections from double-stacking dead vertical space */
 .section + .section {
-  padding-block-start: calc(var(--space-section-block) * 0.72);
+  padding-block-start: calc(var(--space-section-block) * 0.65);
 }
 
 .services + .contact {
-  padding-block-start: clamp(1.65rem, 3vw, 2.5rem);
+  padding-block-start: clamp(1.45rem, 2.6vw, 2.15rem);
 }
 
 .section-header {
   text-align: center;
-  margin-block-end: clamp(1.65rem, 3.4vw, 2.75rem);
+  margin-block-end: clamp(1.25rem, 2.6vw, 2rem);
 }
 
 .section-label {
@@ -894,14 +912,18 @@ body[dir='rtl'] .vf-axis-s {
   pointer-events: none;
 }
 
-/* Transient Precision Focus Acquisition Bracket aligned on Face/Eyes (0.9s pulse then clears face) */
+/* Transient Precision Focus Acquisition Bracket aligned cleanly around face & eye-line across lens diameters */
 .vf-eye-af {
   position: absolute;
-  inset-block-start: 34%;
-  inset-inline-start: 50%;
-  width: 68px;
-  height: 68px;
-  transform: translate(-50%, -50%) scale(1.16);
+  inset-block-start: 29%;
+  inset-inline-start: 48.5%;
+  width: 26%;
+  height: 27%;
+  min-width: 68px;
+  min-height: 70px;
+  max-width: 104px;
+  max-height: 108px;
+  transform: translate(-50%, -50%) scale(1.1);
   opacity: 0;
   transition:
     opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1),
@@ -909,18 +931,19 @@ body[dir='rtl'] .vf-axis-s {
 }
 
 body[dir='rtl'] .vf-eye-af {
-  transform: translate(50%, -50%) scale(1.16);
+  inset-inline-start: 51.5%;
+  transform: translate(50%, -50%) scale(1.1);
 }
 
 .vf-canvas:hover .vf-eye-af,
 .vf-canvas:focus-visible .vf-eye-af {
   opacity: 0.36;
-  transform: translate(-50%, -50%) scale(1.04);
+  transform: translate(-50%, -50%) scale(1.03);
 }
 
 body[dir='rtl'] .vf-canvas:hover .vf-eye-af,
 body[dir='rtl'] .vf-canvas:focus-visible .vf-eye-af {
-  transform: translate(50%, -50%) scale(1.04);
+  transform: translate(50%, -50%) scale(1.03);
 }
 
 .vf-monograph.is-focus-pulsing .vf-eye-af {
@@ -934,10 +957,11 @@ body[dir='rtl'] .vf-monograph.is-focus-pulsing .vf-eye-af {
 
 .vf-eye-corner {
   position: absolute;
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
   border-style: solid;
   border-width: 0;
+  border-radius: 2px;
   border-color: rgba(var(--accent-rgb), 0.9);
   transition: border-color 0.22s ease;
 }
@@ -949,29 +973,29 @@ body[dir='rtl'] .vf-monograph.is-focus-pulsing .vf-eye-af {
 .vf-ec-tl {
   inset-block-start: 0;
   inset-inline-start: 0;
-  border-block-start-width: 1.5px;
-  border-inline-start-width: 1.5px;
+  border-block-start-width: 1.75px;
+  border-inline-start-width: 1.75px;
 }
 
 .vf-ec-tr {
   inset-block-start: 0;
   inset-inline-end: 0;
-  border-block-start-width: 1.5px;
-  border-inline-end-width: 1.5px;
+  border-block-start-width: 1.75px;
+  border-inline-end-width: 1.75px;
 }
 
 .vf-ec-bl {
   inset-block-end: 0;
   inset-inline-start: 0;
-  border-block-end-width: 1.5px;
-  border-inline-start-width: 1.5px;
+  border-block-end-width: 1.75px;
+  border-inline-start-width: 1.75px;
 }
 
 .vf-ec-br {
   inset-block-end: 0;
   inset-inline-end: 0;
-  border-block-end-width: 1.5px;
-  border-inline-end-width: 1.5px;
+  border-block-end-width: 1.75px;
+  border-inline-end-width: 1.75px;
 }
 
 /* Mechanical Shutter Exposure Blink on Tap/Click */

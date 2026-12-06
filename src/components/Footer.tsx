@@ -66,14 +66,14 @@ export const Footer: React.FC<FooterProps> = ({ currentLang, onOpenCVDossier }) 
                 {t.nav_about}
               </a>
             )}
-            {isSectionVisible('portfolio') && (
-              <a href="#portfolio" onClick={(e) => handleQuickNav(e, '#portfolio')}>
-                {t.nav_portfolio}
-              </a>
-            )}
             {layout.showCvButton && isSectionVisible('cv') && (
               <a href="#cv" onClick={(e) => handleQuickNav(e, '#cv')}>
                 {t.nav_cv}
+              </a>
+            )}
+            {isSectionVisible('portfolio') && (
+              <a href="#portfolio" onClick={(e) => handleQuickNav(e, '#portfolio')}>
+                {t.nav_portfolio}
               </a>
             )}
             {isSectionVisible('services') && (

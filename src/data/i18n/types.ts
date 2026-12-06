@@ -198,6 +198,9 @@ export interface TranslationDictionary {
   booking_email_placeholder: string;
   booking_timeline_placeholder: string;
   booking_submitting_btn: string;
+  booking_availability_default: string;
+  service_request_cta: string;
+  portfolio_share_btn: string;
   footer_tagline: string;
   footer_back_top: string;
 }

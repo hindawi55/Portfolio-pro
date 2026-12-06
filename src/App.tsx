@@ -14,6 +14,7 @@ import { ClientPortal } from './components/ClientPortal';
 import { Mission } from './components/Mission';
 import { Services } from './components/Services';
 import { Contact } from './components/Contact';
+import { PreselectedGenrePayload } from './components/contact/BookingInquiryForm';
 import { Footer } from './components/Footer';
 import { BackToTopLens } from './components/BackToTopLens';
 import { CinemaLightbox } from './components/CinemaLightbox';
@@ -92,6 +93,7 @@ export const App: React.FC = () => {
   const [isAdminStudioOpen, setIsAdminStudioOpen] = useState<boolean>(false);
   const [adminInitialTab, setAdminInitialTab] = useState<AdminTab>('content');
   const [portalLaunchKey, setPortalLaunchKey] = useState<number>(0);
+  const [preselectedBooking, setPreselectedBooking] = useState<PreselectedGenrePayload | null>(null);
   const preloadedUrlsRef = useRef<Set<string>>(new Set());
 
   const { cloudLoaded, layout, seo, portfolioSeries, getTranslation } = useSiteCMS();
@@ -210,6 +212,8 @@ export const App: React.FC = () => {
 
           if (!isAdminRoute) {
             const isCleanPortalPath =
+              path === '/panel' ||
+              path.startsWith('/panel/') ||
               path === '/portal' ||
               path.startsWith('/portal/') ||
               path === '/client' ||
@@ -219,6 +223,7 @@ export const App: React.FC = () => {
               setIsCVDossierOpen(true);
             } else if (
               isCleanPortalPath ||
+              hash.startsWith('#panel') ||
               hash.startsWith('#client-portal') ||
               hash.startsWith('#portal')
             ) {
@@ -326,6 +331,23 @@ export const App: React.FC = () => {
     setTimeout(() => {
       setToastMessage((curr) => (curr === msg ? null : curr));
     }, 4000);
+  };
+
+  const handleSelectServiceForBooking = (genreId: string, serviceTitle: string) => {
+    setPreselectedBooking((prev) => ({
+      genreId,
+      serviceTitle,
+      tick: prev ? prev.tick + 1 : 1,
+    }));
+    const contactEl = document.getElementById('contact');
+    if (contactEl) {
+      contactEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    showToast(
+      currentLang === 'ar'
+        ? `تم تحديد الخدمة في نموذج الحجز أسفله: ${serviceTitle}`
+        : `Service pre-selected in Booking Form: ${serviceTitle}`
+    );
   };
 
   // Allows the photographer/admin to launch any client's live proofing portal in 1 click
@@ -511,7 +533,11 @@ export const App: React.FC = () => {
                         moduleName="Portfolio Gallery"
                         currentLang={currentLang}
                       >
-                        <Portfolio currentLang={currentLang} onOpenLightbox={handleOpenLightbox} />
+                        <Portfolio
+                          currentLang={currentLang}
+                          onOpenLightbox={handleOpenLightbox}
+                          onShowToast={showToast}
+                        />
                       </ErrorBoundary>
                     );
                   case 'mission':
@@ -523,7 +549,10 @@ export const App: React.FC = () => {
                   case 'services':
                     return (
                       <ErrorBoundary key="services" scope="section" moduleName="Services" currentLang={currentLang}>
-                        <Services currentLang={currentLang} />
+                        <Services
+                          currentLang={currentLang}
+                          onSelectService={handleSelectServiceForBooking}
+                        />
                       </ErrorBoundary>
                     );
                   case 'contact':
@@ -534,7 +563,11 @@ export const App: React.FC = () => {
                         moduleName="Contact & Booking"
                         currentLang={currentLang}
                       >
-                        <Contact currentLang={currentLang} onShowToast={showToast} />
+                        <Contact
+                          currentLang={currentLang}
+                          onShowToast={showToast}
+                          preselectedGenre={preselectedBooking}
+                        />
                       </ErrorBoundary>
                     );
                   default:
@@ -590,12 +623,16 @@ export const App: React.FC = () => {
                       const path = (window.location.pathname || '/').toLowerCase();
                       const hash = (window.location.hash || '').toLowerCase();
                       const isPortalPath =
+                        path === '/panel' ||
+                        path.startsWith('/panel/') ||
                         path === '/portal' ||
                         path.startsWith('/portal/') ||
                         path === '/client' ||
                         path.startsWith('/client/');
                       const isPortalHash =
-                        hash.startsWith('#client-portal') || hash.startsWith('#portal');
+                        hash.startsWith('#panel') ||
+                        hash.startsWith('#client-portal') ||
+                        hash.startsWith('#portal');
                       if (isPortalPath || isPortalHash) {
                         const params = new URLSearchParams(window.location.search);
                         params.delete('pin');

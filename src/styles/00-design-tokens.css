@@ -47,5 +47,5 @@
   --space-heading-body: clamp(0.9rem, 1.8vw, 1.25rem);
   --space-paragraph-gap: clamp(1.05rem, 2vw, 1.4rem);
   --space-card-padding: clamp(1.25rem, 2.8vw, 1.85rem);
-  --space-section-block: clamp(2.75rem, 4.8vw, 4.25rem);
+  --space-section-block: clamp(2.15rem, 3.6vw, 3.25rem);
 }

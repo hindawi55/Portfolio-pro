@@ -1,42 +1,51 @@
 /* ========================================================
-   CV EXECUTIVE CREDENTIALS SUMMARY (HOMEPAGE COMPACT VIEW)
+   CV EXECUTIVE CREDENTIALS SUMMARY & SMART TACTILE CAROUSEL
    ======================================================== */
 .cv-executive-container {
   max-width: 1200px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: 24px;
+}
+
+.cv-carousel-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
 .cv-summary-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
 }
 
 .cv-summary-card {
   background: linear-gradient(180deg, rgba(16, 21, 29, 0.85) 0%, rgba(10, 13, 18, 0.95) 100%);
   border: 1px solid rgba(226, 177, 112, 0.22);
   border-radius: 20px;
-  padding: 24px 20px;
+  padding: 22px 18px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 11px;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
-  transition: all 0.3s ease;
+  transition: border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
 }
 
-.cv-summary-card:hover {
-  border-color: rgba(226, 177, 112, 0.5);
-  transform: translateY(-3px);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.75), 0 0 20px rgba(226, 177, 112, 0.1);
+@media (hover: hover) and (pointer: fine) {
+  .cv-summary-card:hover {
+    border-color: rgba(226, 177, 112, 0.5);
+    transform: translateY(-3px);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.75), 0 0 20px rgba(226, 177, 112, 0.1);
+  }
 }
 
 .summary-card-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
 }
 
 .summary-icon-box {
@@ -50,6 +59,7 @@
   align-items: center;
   justify-content: center;
   font-size: 1.1rem;
+  flex-shrink: 0;
 }
 
 .summary-tag {
@@ -63,15 +73,15 @@
 
 .summary-card-title {
   font-family: 'Cairo', sans-serif;
-  font-size: 1.05rem;
+  font-size: 1.02rem;
   font-weight: 700;
   color: #ffffff;
-  line-height: 1.5;
+  line-height: 1.45;
   margin: 0;
 }
 
 .summary-card-body {
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   color: #94a3b8;
   line-height: 1.6;
   margin: 0;
@@ -81,63 +91,147 @@
 .summary-badge-footer {
   padding-top: 10px;
   border-top: 1px solid rgba(255, 255, 255, 0.06);
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--accent);
   letter-spacing: 0.5px;
 }
 
-/* Master Open Banner */
+/* Carousel Dots Indicator (Displayed only on Tablet & Phone <= 1023px) */
+.cv-carousel-controls {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.cv-carousel-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.cv-carousel-dot {
+  position: relative;
+  appearance: none;
+  border: none;
+  padding: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(var(--accent-rgb), 0.28);
+  cursor: pointer;
+  transition: width 0.32s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.28s ease;
+}
+
+.cv-carousel-dot::after {
+  content: '';
+  position: absolute;
+  inset: -16px -8px;
+}
+
+.cv-carousel-dot.is-active {
+  width: 24px;
+  background: var(--accent);
+}
+
+/* Smart Tactile Horizontal Snap Track on Tablet & Mobile */
+@media (max-width: 1023px) {
+  .cv-summary-grid {
+    display: grid;
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: calc(50% - 10px);
+    gap: 16px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-block: 4px 8px;
+    padding-inline: 2px;
+  }
+
+  .cv-summary-grid.is-gliding {
+    scroll-snap-type: none;
+    scroll-behavior: auto;
+  }
+
+  .cv-summary-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .cv-summary-card {
+    scroll-snap-align: start;
+  }
+
+  .cv-carousel-controls {
+    display: flex;
+  }
+}
+
+@media (max-width: 639px) {
+  .cv-summary-grid {
+    grid-auto-columns: 85%;
+    gap: 14px;
+  }
+}
+
+/* Master Open Banner (Aligned Icon + Title + Short Desc + Compact Side-by-Side Buttons) */
 .cv-open-banner {
   background: linear-gradient(135deg, rgba(226, 177, 112, 0.12) 0%, rgba(13, 17, 24, 0.95) 100%);
   border: 1px solid rgba(226, 177, 112, 0.4);
-  border-radius: 20px;
-  padding: 24px 28px;
+  border-radius: 18px;
+  padding: clamp(16px, 2.5vw, 22px) clamp(16px, 3vw, 26px);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7);
+  gap: 16px 24px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
   flex-wrap: wrap;
 }
 
 .cv-open-banner .banner-left {
   display: flex;
   align-items: center;
-  gap: 18px;
-  flex: 1 1 280px;
+  flex-wrap: nowrap;
+  gap: 14px;
+  flex: 1 1 260px;
   min-width: 0;
 }
 
 .cv-open-banner .banner-text {
   min-width: 0;
   flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
 }
 
 .cv-open-banner .banner-icon {
-  width: 54px;
-  height: 54px;
-  border-radius: 16px;
+  width: clamp(44px, 5vw, 50px);
+  height: clamp(44px, 5vw, 50px);
+  border-radius: 12px;
   background: var(--gradient-1);
   color: #0c0f14;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.35rem;
+  font-size: 1.15rem;
   flex-shrink: 0;
   box-shadow: 0 6px 20px rgba(226, 177, 112, 0.35);
 }
 
 .cv-open-banner .banner-text h4 {
-  font-size: 1.15rem;
+  font-size: clamp(0.98rem, 2.2vw, 1.12rem);
   font-weight: 700;
   color: #ffffff;
-  margin: 0 0 4px;
+  margin: 0;
+  line-height: 1.35;
   overflow-wrap: break-word;
 }
 
 .cv-open-banner .banner-text p {
-  font-size: 0.88rem;
+  font-size: clamp(0.79rem, 1.9vw, 0.86rem);
   color: #cbd5e1;
   margin: 0;
   line-height: 1.5;
@@ -145,22 +239,61 @@
 }
 
 .cv-open-banner .banner-actions {
-  display: flex;
+  display: inline-flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.cv-btn-open-dossier {
-  min-height: 46px;
-  padding: 0 22px;
-  font-size: 0.92rem;
-  font-weight: 700;
   gap: 10px;
+  flex: 0 0 auto;
+  width: fit-content;
+  max-width: 100%;
 }
 
+.cv-btn-open-dossier,
 .cv-btn-pdf {
-  min-height: 46px;
-  padding: 0 18px;
+  min-height: 44px;
+  padding-block: 0;
+  padding-inline: clamp(14px, 1.8vw, 20px);
+  font-size: clamp(0.82rem, 1.5vw, 0.88rem);
+  font-weight: 700;
+  gap: 8px;
+  white-space: nowrap;
+  width: auto;
+  flex: 0 0 auto;
+  justify-content: center;
 }
 
+@media (max-width: 920px) {
+  .cv-open-banner {
+    gap: 14px;
+  }
+
+  .cv-open-banner .banner-left {
+    flex: 1 1 100%;
+  }
+
+  .cv-open-banner .banner-actions {
+    width: fit-content;
+    flex-direction: row;
+    flex-wrap: nowrap;
+  }
+}
+
+@media (max-width: 440px) {
+  .cv-open-banner .banner-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .cv-btn-open-dossier,
+  .cv-btn-pdf {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+[data-theme-mode='light'] .cv-carousel-dot:not(.is-active) {
+  background: rgba(15, 23, 42, 0.22);
+}

@@ -97,7 +97,7 @@ async function testConnection(): Promise<void> {
   }
 
   try {
-    await getDocFromServer(doc(db, 'test', 'connection'));
+    await getDocFromServer(doc(db, 'site_config', 'theme'));
   } catch (error) {
     if (error instanceof Error && error.message.includes('the client is offline')) {
       console.warn(

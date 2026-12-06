@@ -2,14 +2,19 @@ import React from 'react';
 import { Language } from '../types';
 import { useSiteCMS } from '../context/SiteCMSContext';
 import { ContactInfoColumn } from './contact/ContactInfoColumn';
-import { BookingInquiryForm } from './contact/BookingInquiryForm';
+import { BookingInquiryForm, PreselectedGenrePayload } from './contact/BookingInquiryForm';
 
 interface ContactProps {
   currentLang: Language;
   onShowToast: (message: string) => void;
+  preselectedGenre?: PreselectedGenrePayload | null;
 }
 
-export const Contact: React.FC<ContactProps> = ({ currentLang, onShowToast }) => {
+export const Contact: React.FC<ContactProps> = ({
+  currentLang,
+  onShowToast,
+  preselectedGenre,
+}) => {
   const { getTranslation } = useSiteCMS();
   const t = getTranslation(currentLang);
 
@@ -23,7 +28,11 @@ export const Contact: React.FC<ContactProps> = ({ currentLang, onShowToast }) =>
 
       <div className="contact-grid">
         <ContactInfoColumn currentLang={currentLang} onShowToast={onShowToast} />
-        <BookingInquiryForm currentLang={currentLang} onShowToast={onShowToast} />
+        <BookingInquiryForm
+          currentLang={currentLang}
+          onShowToast={onShowToast}
+          preselectedGenre={preselectedGenre}
+        />
       </div>
     </section>
   );

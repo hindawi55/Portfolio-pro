@@ -160,20 +160,20 @@ export const Navigation: React.FC<NavigationProps> = ({
           </li>
         )}
 
-        {isSectionVisible('mission') && (
-          <li className="nav-item">
-            <a href="#mission" onClick={(e) => handleNavClick(e, '#mission')}>
-              <i className="fas fa-compass nav-item-icon"></i>
-              <span>{t.nav_mission}</span>
-            </a>
-          </li>
-        )}
-
         {isSectionVisible('services') && (
           <li className="nav-item">
             <a href="#services" onClick={(e) => handleNavClick(e, '#services')}>
               <i className="fas fa-briefcase nav-item-icon"></i>
               <span>{t.nav_services}</span>
+            </a>
+          </li>
+        )}
+
+        {isSectionVisible('mission') && (
+          <li className="nav-item">
+            <a href="#mission" onClick={(e) => handleNavClick(e, '#mission')}>
+              <i className="fas fa-compass nav-item-icon"></i>
+              <span>{t.nav_mission}</span>
             </a>
           </li>
         )}

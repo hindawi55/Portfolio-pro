@@ -10,14 +10,22 @@ import {
 } from '../../types/cms';
 import { LuxeSelectDropdown, LuxeSelectOption } from './LuxeSelectDropdown';
 
+export interface PreselectedGenrePayload {
+  genreId: string;
+  serviceTitle?: string;
+  tick: number;
+}
+
 interface BookingInquiryFormProps {
   currentLang: Language;
   onShowToast: (message: string) => void;
+  preselectedGenre?: PreselectedGenrePayload | null;
 }
 
 export const BookingInquiryForm: React.FC<BookingInquiryFormProps> = ({
   currentLang,
   onShowToast,
+  preselectedGenre,
 }) => {
   const { getTranslation, seo, layout, catalog } = useSiteCMS();
   const t = getTranslation(currentLang);
@@ -49,6 +57,8 @@ export const BookingInquiryForm: React.FC<BookingInquiryFormProps> = ({
   });
   const [submittingCloud, setSubmittingCloud] = useState(false);
   const [lastSubmittedSignature, setLastSubmittedSignature] = useState<string | null>(null);
+  const [isGenreHighlighted, setIsGenreHighlighted] = useState(false);
+  const [selectedServiceTitle, setSelectedServiceTitle] = useState<string | null>(null);
 
   // Sync selected genre/budget if Admin removes or hides a previously chosen tier
   useEffect(() => {
@@ -62,6 +72,43 @@ export const BookingInquiryForm: React.FC<BookingInquiryFormProps> = ({
       setFormData((prev) => ({ ...prev, budget: activeBudgets[0].id }));
     }
   }, [activeBudgets, formData.budget]);
+
+  // Smart Service-to-Booking pre-fill with visible service context & tactile highlight
+  useEffect(() => {
+    if (!preselectedGenre?.tick) return;
+    const matchedGenre =
+      activeGenres.find((g) => g.id === preselectedGenre.genreId) || activeGenres[0];
+    const nextTitle = preselectedGenre.serviceTitle?.trim() || null;
+
+    setSelectedServiceTitle(nextTitle);
+    setFormData((prev) => {
+      const nextGenreId = matchedGenre ? matchedGenre.id : prev.genre;
+      const isBlankOrAutoPrefill =
+        !prev.message.trim() ||
+        prev.message.startsWith('طلب خدمة:') ||
+        prev.message.startsWith('Service inquiry:');
+      const starterBrief =
+        nextTitle && isBlankOrAutoPrefill
+          ? isAr
+            ? `طلب خدمة: ${nextTitle} — `
+            : `Service inquiry: ${nextTitle} — `
+          : prev.message;
+      return {
+        ...prev,
+        genre: nextGenreId,
+        message: starterBrief,
+      };
+    });
+
+    setIsGenreHighlighted(true);
+    const timer = window.setTimeout(() => setIsGenreHighlighted(false), 1800);
+    return () => window.clearTimeout(timer);
+  }, [preselectedGenre, activeGenres, isAr]);
+
+  const showAvailabilityStrip = layout.availabilityEnabled !== false;
+  const availabilityCopy =
+    (isAr ? layout.availabilityTextAr : layout.availabilityTextEn)?.trim() ||
+    t.booking_availability_default;
 
   const genreDropdownOptions: LuxeSelectOption[] = useMemo(
     () =>
@@ -133,8 +180,16 @@ export const BookingInquiryForm: React.FC<BookingInquiryFormProps> = ({
     return true;
   };
 
+  const getEffectiveServiceLabel = (genreId: string): string => {
+    const genreLabel = getGenreLabel(genreId);
+    if (selectedServiceTitle && selectedServiceTitle.toLowerCase() !== genreLabel.toLowerCase()) {
+      return `${selectedServiceTitle} · ${genreLabel}`;
+    }
+    return genreLabel;
+  };
+
   const persistLeadToCloud = async (): Promise<boolean> => {
-    const signature = `${formData.name.trim()}|${formData.email.trim()}|${formData.message.trim()}|${formData.genre}|${formData.budget}`;
+    const signature = `${formData.name.trim()}|${formData.email.trim()}|${formData.message.trim()}|${formData.genre}|${formData.budget}|${selectedServiceTitle || ''}`;
     if (lastSubmittedSignature === signature) return true;
 
     try {
@@ -142,7 +197,7 @@ export const BookingInquiryForm: React.FC<BookingInquiryFormProps> = ({
         name: formData.name.trim(),
         email: formData.email.trim(),
         phone: formData.phone.trim() || undefined,
-        serviceType: getGenreLabel(formData.genre),
+        serviceType: getEffectiveServiceLabel(formData.genre),
         budget: getBudgetLabel(formData.budget),
         eventDate: formData.timeline.trim() || undefined,
         message: formData.message.trim(),
@@ -167,6 +222,7 @@ export const BookingInquiryForm: React.FC<BookingInquiryFormProps> = ({
             ? 'تم تسجيل طلب الحجز في نظام الاستوديو بنجاح! سنتواصل معك في أقرب وقت.'
             : 'Booking inquiry saved securely to our studio CRM! We will respond shortly.'
         );
+        setSelectedServiceTitle(null);
         setFormData({
           name: '',
           email: '',
@@ -201,7 +257,7 @@ export const BookingInquiryForm: React.FC<BookingInquiryFormProps> = ({
         `👤 *الاسم / الجهة:* ${name}\n` +
         `📧 *البريد:* ${email}\n` +
         `📱 *الهاتف:* ${phone || 'غير محدد'}\n` +
-        `🎯 *نوع المهمة:* ${getGenreLabel(genre)}\n` +
+        `🎯 *الخدمة / النوع:* ${getEffectiveServiceLabel(genre)}\n` +
         `💰 *الميزانية:* ${getBudgetLabel(budget)}\n` +
         `🗓️ *التاريخ والمدة والموقع:* ${timeline || 'مرن'}\n` +
         `📝 *أهداف وتفاصيل المهمة:*\n${message}\n` +
@@ -212,7 +268,7 @@ export const BookingInquiryForm: React.FC<BookingInquiryFormProps> = ({
         `👤 *Name / Organization:* ${name}\n` +
         `📧 *Email:* ${email}\n` +
         `📱 *Phone / WhatsApp:* ${phone || 'Not specified'}\n` +
-        `🎯 *Coverage Genre:* ${getGenreLabel(genre)}\n` +
+        `🎯 *Service / Genre:* ${getEffectiveServiceLabel(genre)}\n` +
         `💰 *Estimated Budget:* ${getBudgetLabel(budget)}\n` +
         `🗓️ *Timeline & Location:* ${timeline || 'Flexible'}\n` +
         `📝 *Mission Brief:*\n${message}\n` +
@@ -252,7 +308,7 @@ export const BookingInquiryForm: React.FC<BookingInquiryFormProps> = ({
       `Name / Organization: ${name}\n` +
         `Email: ${email}\n` +
         `Phone: ${phone || 'N/A'}\n` +
-        `Genre: ${getGenreLabel(genre)}\n` +
+        `Service / Genre: ${getEffectiveServiceLabel(genre)}\n` +
         `Budget: ${getBudgetLabel(budget)}\n` +
         `Timeline & Location: ${timeline || 'Flexible'}\n\n` +
         `Mission Details & Objectives:\n${message}\n\n` +
@@ -284,6 +340,33 @@ export const BookingInquiryForm: React.FC<BookingInquiryFormProps> = ({
         </div>
         <span className="form-header-badge">{t.booking_form_badge}</span>
       </div>
+
+      {showAvailabilityStrip && (
+        <div className="booking-availability-pill" role="status">
+          <span className="availability-live-dot" aria-hidden="true"></span>
+          <span>{availabilityCopy}</span>
+        </div>
+      )}
+
+      {selectedServiceTitle && (
+        <div className="booking-selected-service-chip" role="status">
+          <div className="selected-service-info">
+            <i className="fas fa-sparkles" aria-hidden="true"></i>
+            <span>
+              <strong>{isAr ? 'الخدمة المختارة:' : 'Selected Service:'}</strong>{' '}
+              {selectedServiceTitle}
+            </span>
+          </div>
+          <button
+            type="button"
+            className="selected-service-clear"
+            onClick={() => setSelectedServiceTitle(null)}
+            aria-label={isAr ? 'إلغاء تحديد الخدمة' : 'Clear selected service'}
+          >
+            <i className="fas fa-times" aria-hidden="true"></i>
+          </button>
+        </div>
+      )}
 
       <form
         className="contact-form-inner unified-booking-form"
@@ -348,7 +431,7 @@ export const BookingInquiryForm: React.FC<BookingInquiryFormProps> = ({
           </div>
         </div>
 
-        <div className="form-group">
+        <div className={`form-group ${isGenreHighlighted ? 'is-genre-highlighted' : ''}`}>
           <label id="bookingGenreLabel" htmlFor="bookingGenre">
             {t.booking_genre} <span className="text-accent">*</span>
           </label>

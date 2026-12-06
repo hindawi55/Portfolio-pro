@@ -44,7 +44,7 @@
 .actionbar-btn {
   background: transparent;
   border: none;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 12px;
   color: #f1f5f9;
   font-family: 'Cairo', sans-serif;
@@ -65,18 +65,20 @@
   transition: transform 0.2s ease;
 }
 
-.actionbar-btn:hover {
-  background: rgba(226, 177, 112, 0.16);
-  color: var(--accent);
-}
+@media (hover: hover) and (pointer: fine) {
+  .actionbar-btn:hover {
+    background: rgba(226, 177, 112, 0.16);
+    color: var(--accent);
+  }
 
-.actionbar-btn:hover i {
-  transform: scale(1.15);
+  .actionbar-btn:hover i {
+    transform: scale(1.15);
+  }
 }
 
 .actionbar-btn.actionbar-btn-icon {
   padding: 0 10px;
-  min-width: 40px;
+  min-width: 44px;
   justify-content: center;
 }
 
@@ -89,6 +91,24 @@
   height: 18px;
   background: rgba(226, 177, 112, 0.25);
   flex-shrink: 0;
+}
+
+@media (max-width: 500px) {
+  .photo-action-capsule {
+    gap: 2px;
+    padding: 3px 6px;
+  }
+
+  .actionbar-btn {
+    padding: 0 8px;
+    font-size: 0.76rem;
+    gap: 5px;
+  }
+
+  .actionbar-btn.actionbar-btn-icon {
+    padding: 0 6px;
+    min-width: 40px;
+  }
 }
 
 /* ========================================================

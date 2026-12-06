@@ -1,8 +1,9 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FilterCategory, Language, PhotoSeries } from '../types';
 import { getPhotoUrl } from '../data/portfolioData';
 import { useSiteCMS } from '../context/SiteCMSContext';
 import { FALLBACK_IMAGE_URL } from '../utils/assets';
+import { safeRun } from '../utils/errorDiagnostics';
 
 interface PortfolioProps {
   currentLang: Language;
@@ -11,12 +12,20 @@ interface PortfolioProps {
     photoIndex: number,
     mode?: 'default' | 'exif' | 'wallart'
   ) => void;
+  onShowToast?: (message: string) => void;
 }
 
-export const Portfolio: React.FC<PortfolioProps> = ({ currentLang, onOpenLightbox }) => {
+export const Portfolio: React.FC<PortfolioProps> = ({
+  currentLang,
+  onOpenLightbox,
+  onShowToast,
+}) => {
   const [activeFilter, setActiveFilter] = useState<FilterCategory>('all');
   const [seriesActiveIndex, setSeriesActiveIndex] = useState<Record<string, number>>({});
   const [inlineExifSeriesId, setInlineExifSeriesId] = useState<string | null>(null);
+  const [canScrollFiltersMore, setCanScrollFiltersMore] = useState(false);
+  const filterRef = useRef<HTMLDivElement>(null);
+  const handledDeepLinkRef = useRef<string | null>(null);
   const { portfolioSeries, catalog, getTranslation } = useSiteCMS();
   const t = getTranslation(currentLang);
 
@@ -30,6 +39,132 @@ export const Portfolio: React.FC<PortfolioProps> = ({ currentLang, onOpenLightbo
       setActiveFilter('all');
     }
   }, [activeFilter, visibleCategories]);
+
+  const updateFilterScrollCue = useCallback(() => {
+    const el = filterRef.current;
+    if (!el) return;
+    const hasOverflow = el.scrollWidth - el.clientWidth > 12;
+    if (!hasOverflow) {
+      setCanScrollFiltersMore(false);
+      return;
+    }
+    const maxScroll = el.scrollWidth - el.clientWidth;
+    const scrolled = Math.abs(el.scrollLeft);
+    setCanScrollFiltersMore(scrolled < maxScroll - 10);
+  }, []);
+
+  useEffect(() => {
+    updateFilterScrollCue();
+    window.addEventListener('resize', updateFilterScrollCue, { passive: true });
+    return () => window.removeEventListener('resize', updateFilterScrollCue);
+  }, [updateFilterScrollCue, visibleCategories, currentLang]);
+
+  // Shareable Deep-Link resolution: ?series=<id>&photo=<1-based-index>
+  useEffect(() => {
+    safeRun(
+      'Portfolio.DeepLink',
+      'resolveSeriesDeepLink',
+      () => {
+        const params = new URLSearchParams(window.location.search);
+        const seriesParam = params.get('series');
+        if (!seriesParam) return;
+        const deepLinkKey = `${seriesParam}|${params.get('photo') || ''}`;
+        if (handledDeepLinkRef.current === deepLinkKey) return;
+
+        const targetSeries = portfolioSeries.find(
+          (item) => item.visible !== false && item.id === seriesParam
+        );
+        if (!targetSeries) return;
+
+        handledDeepLinkRef.current = deepLinkKey;
+        setActiveFilter('all');
+
+        const photoRaw = Number(params.get('photo'));
+        if (
+          Number.isFinite(photoRaw) &&
+          photoRaw >= 1 &&
+          targetSeries.photos.length > 0
+        ) {
+          const clampedIdx = Math.min(Math.floor(photoRaw) - 1, targetSeries.photos.length - 1);
+          setSeriesActiveIndex((prev) => ({ ...prev, [targetSeries.id]: clampedIdx }));
+        }
+
+        window.setTimeout(() => {
+          const cardEl = document.getElementById(targetSeries.id);
+          if (cardEl) {
+            cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        }, 120);
+      },
+      undefined,
+      'warning'
+    );
+  }, [portfolioSeries]);
+
+  const handleScrollFiltersHint = () => {
+    const el = filterRef.current;
+    if (!el) return;
+    const delta = currentLang === 'ar' ? -140 : 140;
+    el.scrollBy({ left: delta, behavior: 'smooth' });
+  };
+
+  const handleShareSeries = async (series: PhotoSeries, currentIndex: number) => {
+    const isAr = currentLang === 'ar';
+    const url = `${window.location.origin}${window.location.pathname}?series=${encodeURIComponent(
+      series.id
+    )}&photo=${currentIndex + 1}`;
+    const seriesTitle = isAr ? series.titleAr : series.titleEn;
+
+    try {
+      const canNativeShare =
+        typeof navigator !== 'undefined' &&
+        typeof navigator.share === 'function' &&
+        typeof window !== 'undefined' &&
+        window.matchMedia('(pointer: coarse)').matches;
+
+      if (canNativeShare) {
+        await navigator.share({
+          title: seriesTitle,
+          url,
+        });
+        return;
+      }
+
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        await navigator.clipboard.writeText(url);
+        onShowToast?.(
+          isAr
+            ? `تم نسخ رابط السلسلة (${seriesTitle}) بنجاح!`
+            : `Direct link copied for "${seriesTitle}"!`
+        );
+        return;
+      }
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') return;
+    }
+
+    // Clipboard fallback for non-secure contexts
+    try {
+      const textarea = document.createElement('textarea');
+      textarea.value = url;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+      onShowToast?.(
+        isAr
+          ? `تم نسخ رابط السلسلة (${seriesTitle}) بنجاح!`
+          : `Direct link copied for "${seriesTitle}"!`
+      );
+    } catch {
+      onShowToast?.(
+        isAr ? 'تعذّر نسخ الرابط تلقائياً.' : 'Unable to copy link automatically.'
+      );
+    }
+  };
 
   const getActiveIndex = (seriesId: string) => seriesActiveIndex[seriesId] || 0;
 
@@ -54,27 +189,45 @@ export const Portfolio: React.FC<PortfolioProps> = ({ currentLang, onOpenLightbo
         <p className="section-desc">{t.portfolio_desc}</p>
       </div>
 
-      {/* Filter Tabs */}
-      <div className="portfolio-filter reveal active" role="group" aria-label={t.portfolio_title}>
-        <button
-          type="button"
-          className={`filter-btn ${activeFilter === 'all' ? 'active' : ''}`}
-          aria-pressed={activeFilter === 'all'}
-          onClick={() => setActiveFilter('all')}
+      {/* Filter Tabs with subtle horizontal scroll hint on mobile */}
+      <div className="portfolio-filter-shell reveal active">
+        <div
+          ref={filterRef}
+          className="portfolio-filter"
+          role="group"
+          aria-label={t.portfolio_title}
+          onScroll={updateFilterScrollCue}
         >
-          {t.filter_all}
-        </button>
-        {visibleCategories.map((cat) => (
           <button
-            key={cat.id}
             type="button"
-            className={`filter-btn ${activeFilter === cat.id ? 'active' : ''}`}
-            aria-pressed={activeFilter === cat.id}
-            onClick={() => setActiveFilter(cat.id)}
+            className={`filter-btn ${activeFilter === 'all' ? 'active' : ''}`}
+            aria-pressed={activeFilter === 'all'}
+            onClick={() => setActiveFilter('all')}
           >
-            {currentLang === 'ar' ? cat.labelAr : cat.labelEn}
+            {t.filter_all}
           </button>
-        ))}
+          {visibleCategories.map((cat) => (
+            <button
+              key={cat.id}
+              type="button"
+              className={`filter-btn ${activeFilter === cat.id ? 'active' : ''}`}
+              aria-pressed={activeFilter === cat.id}
+              onClick={() => setActiveFilter(cat.id)}
+            >
+              {currentLang === 'ar' ? cat.labelAr : cat.labelEn}
+            </button>
+          ))}
+        </div>
+        {canScrollFiltersMore && (
+          <button
+            type="button"
+            className="portfolio-filter-hint"
+            onClick={handleScrollFiltersHint}
+            aria-label={currentLang === 'ar' ? 'عرض المزيد من التصنيفات' : 'Scroll categories'}
+          >
+            <i className="fas fa-chevron-right" aria-hidden="true"></i>
+          </button>
+        )}
       </div>
 
       {/* Series Cards Container */}
@@ -189,6 +342,18 @@ export const Portfolio: React.FC<PortfolioProps> = ({ currentLang, onOpenLightbo
                       >
                         <i className="fas fa-camera"></i>
                         <span>{t.portfolio_exif_btn}</span>
+                      </button>
+
+                      <div className="actionbar-divider"></div>
+
+                      <button
+                        type="button"
+                        className="actionbar-btn actionbar-btn-icon btn-tool-share"
+                        onClick={() => void handleShareSeries(series, currentIndex)}
+                        title={t.portfolio_share_btn}
+                        aria-label={t.portfolio_share_btn}
+                      >
+                        <i className="fas fa-share-alt" aria-hidden="true"></i>
                       </button>
 
                       <div className="actionbar-divider"></div>

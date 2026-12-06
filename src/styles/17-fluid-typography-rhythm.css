@@ -85,7 +85,7 @@ body[dir="rtl"] .nav-links a {
 }
 
 .section-header {
-  margin-block-end: clamp(1.65rem, 3.4vw, 2.75rem);
+  margin-block-end: clamp(1.25rem, 2.6vw, 2rem);
 }
 
 .section-label {

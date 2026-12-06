@@ -101,13 +101,25 @@ export async function fetchPublicSiteConfig(): Promise<{
     }
   };
 
-  const [theme, layout, seo, content, rawCatalog] = await Promise.all([
+  const [theme, rawLayout, seo, content, rawCatalog] = await Promise.all([
     readSingleton<SiteThemeConfig>('theme', DEFAULT_THEME_CONFIG),
     readSingleton<SiteLayoutConfig>('layout', DEFAULT_LAYOUT_CONFIG),
     readSingleton<SiteSeoConfig>('seo', DEFAULT_SEO_CONFIG),
     readSingleton<SiteContentOverrides>('content', DEFAULT_CONTENT_OVERRIDES),
     readSingleton<SiteCatalogConfig>('catalog', DEFAULT_CATALOG_CONFIG),
   ]);
+
+  const layout: SiteLayoutConfig = {
+    ...DEFAULT_LAYOUT_CONFIG,
+    ...rawLayout,
+    sectionOrder:
+      Array.isArray(rawLayout.sectionOrder) && rawLayout.sectionOrder.length > 0
+        ? rawLayout.sectionOrder
+        : DEFAULT_LAYOUT_CONFIG.sectionOrder,
+    hiddenSections: Array.isArray(rawLayout.hiddenSections)
+      ? rawLayout.hiddenSections
+      : DEFAULT_LAYOUT_CONFIG.hiddenSections,
+  };
 
   const catalog: SiteCatalogConfig = {
     portfolioCategories:
