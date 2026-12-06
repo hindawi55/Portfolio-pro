@@ -182,6 +182,7 @@ export const AdminDeveloperPanel: React.FC<AdminDeveloperPanelProps> = ({
   };
 
   const origin = typeof window !== 'undefined' ? window.location.origin : '';
+  const basePrefix = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
   const totalPhotos = portfolioSeries.reduce((acc, s) => acc + s.photos.length, 0);
 
   return (
@@ -330,7 +331,7 @@ export const AdminDeveloperPanel: React.FC<AdminDeveloperPanelProps> = ({
 
         <div className="admin-grouped-list">
           {ROUTE_SHORTCUTS.map((route) => {
-            const fullUrl = `${origin}${route.path}`;
+            const fullUrl = `${origin}${basePrefix}${route.path}`;
             return (
               <div key={route.id} className="admin-grouped-row">
                 <div className="admin-row-info">

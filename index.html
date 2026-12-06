@@ -14,6 +14,19 @@
 </head>
 <body dir="ltr">
     <div id="root"></div>
+    <script>
+      (function () {
+        try {
+          var params = new URLSearchParams(window.location.search);
+          var spaRoute = params.get('__spa_route');
+          if (spaRoute && spaRoute.charAt(0) === '/') {
+            var base = '%BASE_URL%'.replace(/\/+$/, '');
+            var target = base + spaRoute + (window.location.hash || '');
+            window.history.replaceState(null, '', target);
+          }
+        } catch (e) {}
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>

@@ -28,6 +28,26 @@ import { useSiteCMS } from './context/SiteCMSContext';
 import { SiteSectionId } from './types/cms';
 import { safeRun } from './utils/errorDiagnostics';
 
+const APP_BASE_PATH = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
+
+function getRelativeRoutePath(pathname: string): string {
+  const raw = pathname || '/';
+  let stripped = raw;
+  if (APP_BASE_PATH && raw.toLowerCase().startsWith(APP_BASE_PATH.toLowerCase())) {
+    stripped = raw.slice(APP_BASE_PATH.length) || '/';
+  }
+  const normalized = stripped.replace(/\/+$/, '') || '/';
+  return normalized.startsWith('/') ? normalized : `/${normalized}`;
+}
+
+function buildAppHref(subRoute: string = '/'): string {
+  const cleanSub = subRoute.startsWith('/') ? subRoute : `/${subRoute}`;
+  if (cleanSub === '/') {
+    return APP_BASE_PATH ? `${APP_BASE_PATH}/` : '/';
+  }
+  return `${APP_BASE_PATH}${cleanSub}`;
+}
+
 function resolveInitialLanguage(): Language {
   // Purge legacy persistent keys so old cached Arabic sessions never override the English default
   safeRun(
@@ -162,7 +182,7 @@ export const App: React.FC = () => {
         'handleNavigationRoutes',
         () => {
           const hash = (window.location.hash || '').toLowerCase();
-          const path = (window.location.pathname || '/').replace(/\/+$/, '') || '/';
+          const path = getRelativeRoutePath(window.location.pathname).toLowerCase();
 
           const isDeveloperRoute =
             path === '/developer' ||
@@ -182,7 +202,7 @@ export const App: React.FC = () => {
 
           if (isLegacyStudioRoute) {
             const subPath = path.startsWith('/studio/') ? path.slice('/studio'.length) : '';
-            history.replaceState(null, '', `/admin${subPath}${window.location.search}`);
+            history.replaceState(null, '', `${buildAppHref(`/admin${subPath}`)}${window.location.search}`);
           }
 
           if (isAdminRoute) {
@@ -366,7 +386,7 @@ export const App: React.FC = () => {
       'App.Router',
       'openClientSessionFromAdmin',
       () => {
-        const path = (window.location.pathname || '/').toLowerCase();
+        const path = getRelativeRoutePath(window.location.pathname).toLowerCase();
         const isWorkspacePath =
           path === '/admin' ||
           path.startsWith('/admin/') ||
@@ -374,7 +394,7 @@ export const App: React.FC = () => {
           path.startsWith('/studio/') ||
           path === '/developer' ||
           path.startsWith('/developer/');
-        const basePath = isWorkspacePath ? '/' : window.location.pathname;
+        const basePath = isWorkspacePath ? buildAppHref('/') : window.location.pathname;
         const targetUrl = `${basePath}${window.location.search}#portal?pin=${encodeURIComponent(trimmedPin)}`;
         history.replaceState(null, '', targetUrl);
       },
@@ -620,7 +640,7 @@ export const App: React.FC = () => {
                     'App.Router',
                     'clearPortalRoute',
                     () => {
-                      const path = (window.location.pathname || '/').toLowerCase();
+                      const path = getRelativeRoutePath(window.location.pathname).toLowerCase();
                       const hash = (window.location.hash || '').toLowerCase();
                       const isPortalPath =
                         path === '/panel' ||
@@ -637,7 +657,7 @@ export const App: React.FC = () => {
                         const params = new URLSearchParams(window.location.search);
                         params.delete('pin');
                         const nextSearch = params.toString() ? `?${params.toString()}` : '';
-                        history.replaceState(null, '', `/${nextSearch}`);
+                        history.replaceState(null, '', `${buildAppHref('/')}${nextSearch}`);
                       }
                     },
                     undefined,
@@ -703,7 +723,7 @@ export const App: React.FC = () => {
                 'App.Router',
                 'resetAdminRouteToRoot',
                 () => {
-                  const path = (window.location.pathname || '/').toLowerCase();
+                  const path = getRelativeRoutePath(window.location.pathname).toLowerCase();
                   const hash = (window.location.hash || '').toLowerCase();
                   if (
                     path === '/admin' ||
@@ -716,7 +736,7 @@ export const App: React.FC = () => {
                     hash.startsWith('#studio') ||
                     hash.startsWith('#developer')
                   ) {
-                    history.replaceState(null, '', '/' + window.location.search);
+                    history.replaceState(null, '', `${buildAppHref('/')}${window.location.search}`);
                   }
                 },
                 undefined,
