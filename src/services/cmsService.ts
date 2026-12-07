@@ -134,6 +134,15 @@ export async function fetchPublicSiteConfig(): Promise<{
       Array.isArray(rawCatalog.budgetTiers) && rawCatalog.budgetTiers.length > 0
         ? rawCatalog.budgetTiers
         : DEFAULT_CATALOG_CONFIG.budgetTiers,
+    aboutStats: Array.isArray(rawCatalog.aboutStats)
+      ? rawCatalog.aboutStats
+      : DEFAULT_CATALOG_CONFIG.aboutStats,
+    missionCards: Array.isArray(rawCatalog.missionCards)
+      ? rawCatalog.missionCards
+      : DEFAULT_CATALOG_CONFIG.missionCards,
+    serviceCards: Array.isArray(rawCatalog.serviceCards)
+      ? rawCatalog.serviceCards
+      : DEFAULT_CATALOG_CONFIG.serviceCards,
   };
 
   return { theme, layout, seo, content, catalog };

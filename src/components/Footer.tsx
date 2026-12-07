@@ -6,9 +6,14 @@ import { SiteSectionId } from '../types/cms';
 interface FooterProps {
   currentLang: Language;
   onOpenCVDossier?: () => void;
+  onOpenClientPortal?: () => void;
 }
 
-export const Footer: React.FC<FooterProps> = ({ currentLang, onOpenCVDossier }) => {
+export const Footer: React.FC<FooterProps> = ({
+  currentLang,
+  onOpenCVDossier,
+  onOpenClientPortal,
+}) => {
   const { layout, seo, getTranslation } = useSiteCMS();
   const t = getTranslation(currentLang);
 
@@ -76,6 +81,11 @@ export const Footer: React.FC<FooterProps> = ({ currentLang, onOpenCVDossier }) 
                 {t.nav_portfolio}
               </a>
             )}
+            {isSectionVisible('mission') && (
+              <a href="#mission" onClick={(e) => handleQuickNav(e, '#mission')}>
+                {t.nav_mission}
+              </a>
+            )}
             {isSectionVisible('services') && (
               <a href="#services" onClick={(e) => handleQuickNav(e, '#services')}>
                 {t.nav_services}
@@ -85,6 +95,16 @@ export const Footer: React.FC<FooterProps> = ({ currentLang, onOpenCVDossier }) 
               <a href="#contact" onClick={(e) => handleQuickNav(e, '#contact')}>
                 {t.nav_contact}
               </a>
+            )}
+            {layout.showClientPortalButton && onOpenClientPortal && (
+              <button
+                type="button"
+                className="footer-client-portal-link"
+                onClick={onOpenClientPortal}
+              >
+                <i className="fas fa-key" aria-hidden="true"></i>
+                <span>{t.footer_client_access || t.nav_client_portal}</span>
+              </button>
             )}
           </nav>
 

@@ -16,9 +16,12 @@ function cleanEditorialToken(value: string | undefined, fallback: string): strin
   return cleaned || fallback;
 }
 
+import { DEFAULT_CATALOG_CONFIG } from '../types/cms';
+
 export const About: React.FC<AboutProps> = ({ currentLang }) => {
-  const { getTranslation, layout } = useSiteCMS();
+  const { getTranslation, layout, catalog, content } = useSiteCMS();
   const t = getTranslation(currentLang);
+  const isAr = currentLang === 'ar';
   const rawId = useId();
   const telemetryArcId = `vf-lens-arc-${rawId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
 
@@ -509,20 +512,54 @@ export const About: React.FC<AboutProps> = ({ currentLang }) => {
           <h3>{t.about_heading}</h3>
           <p>{t.about_p1}</p>
           <p>{t.about_p2}</p>
-          <div className="about-stats">
-            <div className="stat-item">
-              <h4>{t.stat_years_val}</h4>
-              <span>{t.stat_years}</span>
-            </div>
-            <div className="stat-item">
-              <h4>{t.stat_projects_val}</h4>
-              <span>{t.stat_projects}</span>
-            </div>
-            <div className="stat-item">
-              <h4>{t.stat_workshops_val}</h4>
-              <span>{t.stat_workshops}</span>
-            </div>
-          </div>
+          {(() => {
+            const rawStats = catalog.aboutStats ?? DEFAULT_CATALOG_CONFIG.aboutStats ?? [];
+            const visibleStats = rawStats.filter((item) => item.visible !== false);
+            if (visibleStats.length === 0) return null;
+
+            const legacyKeyMap: Record<string, { val: keyof typeof t; label: keyof typeof t }> = {
+              'stat-years': { val: 'stat_years_val', label: 'stat_years' },
+              'stat-projects': { val: 'stat_projects_val', label: 'stat_projects' },
+              'stat-workshops': { val: 'stat_workshops_val', label: 'stat_workshops' },
+            };
+
+            return (
+              <div className="about-stats">
+                {visibleStats.map((stat) => {
+                  const defaultMatch = DEFAULT_CATALOG_CONFIG.aboutStats?.find(
+                    (d) => d.id === stat.id
+                  );
+                  const legacy = legacyKeyMap[stat.id];
+                  const langOverrides = content[currentLang] || {};
+                  const valText =
+                    legacy &&
+                    defaultMatch &&
+                    (isAr ? stat.valueAr === defaultMatch.valueAr : stat.valueEn === defaultMatch.valueEn) &&
+                    langOverrides[legacy.val]
+                      ? langOverrides[legacy.val]
+                      : isAr
+                      ? stat.valueAr
+                      : stat.valueEn;
+                  const labelText =
+                    legacy &&
+                    defaultMatch &&
+                    (isAr ? stat.labelAr === defaultMatch.labelAr : stat.labelEn === defaultMatch.labelEn) &&
+                    langOverrides[legacy.label]
+                      ? langOverrides[legacy.label]
+                      : isAr
+                      ? stat.labelAr
+                      : stat.labelEn;
+
+                  return (
+                    <div key={stat.id} className="stat-item">
+                      <h4>{valText}</h4>
+                      <span>{labelText}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            );
+          })()}
         </div>
       </div>
     </section>

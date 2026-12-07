@@ -1,14 +1,28 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Language } from '../types';
 import { useSiteCMS } from '../context/SiteCMSContext';
+import { resolveAssetUrl } from '../utils/assets';
 
 interface HeroProps {
   currentLang: Language;
 }
 
 export const Hero: React.FC<HeroProps> = ({ currentLang }) => {
-  const { getTranslation } = useSiteCMS();
+  const { getTranslation, layout } = useSiteCMS();
   const t = getTranslation(currentLang);
+  const bgRef = useRef<HTMLDivElement>(null);
+
+  const heroBgSrc = layout.heroBgUrl?.trim() ? resolveAssetUrl(layout.heroBgUrl.trim()) : '';
+  const heroBgOpacity =
+    typeof layout.heroBgOpacity === 'number'
+      ? Math.min(0.88, Math.max(0.1, layout.heroBgOpacity))
+      : 0.36;
+
+  useEffect(() => {
+    if (bgRef.current) {
+      bgRef.current.style.setProperty('--hero-bg-opacity', String(heroBgOpacity));
+    }
+  }, [heroBgOpacity]);
 
   const scrollTo = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     e.preventDefault();
@@ -18,7 +32,16 @@ export const Hero: React.FC<HeroProps> = ({ currentLang }) => {
 
   return (
     <section className="hero" id="home">
-      <div className="hero-bg">
+      <div ref={bgRef} className={`hero-bg ${heroBgSrc ? 'has-custom-photo' : ''}`}>
+        {heroBgSrc && (
+          <img
+            src={heroBgSrc}
+            alt=""
+            aria-hidden="true"
+            className="hero-bg-photo"
+            referrerPolicy="no-referrer"
+          />
+        )}
         <div className="hero-grid"></div>
       </div>
       <div className="hero-content">

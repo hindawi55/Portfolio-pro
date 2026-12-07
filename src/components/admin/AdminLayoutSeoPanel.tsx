@@ -30,6 +30,8 @@ export const AdminLayoutSeoPanel: React.FC<AdminLayoutSeoPanelProps> = ({
   const { layout, seo, saveLayout, saveSeo } = useSiteCMS();
   const [layoutDraft, setLayoutDraft] = useState<SiteLayoutConfig>(layout);
   const [seoDraft, setSeoDraft] = useState<SiteSeoConfig>(seo);
+  const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
+  const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
 
   const isAr = currentLang === 'ar';
@@ -57,6 +59,17 @@ export const AdminLayoutSeoPanel: React.FC<AdminLayoutSeoPanelProps> = ({
       const target = index + direction;
       if (target < 0 || target >= nextOrder.length) return prev;
       [nextOrder[index], nextOrder[target]] = [nextOrder[target], nextOrder[index]];
+      return { ...prev, sectionOrder: nextOrder };
+    });
+  };
+
+  const reorderSectionByDrop = (fromIndex: number, toIndex: number) => {
+    if (fromIndex === toIndex || fromIndex < 0 || toIndex < 0) return;
+    setLayoutDraft((prev) => {
+      const nextOrder = [...prev.sectionOrder];
+      if (fromIndex >= nextOrder.length || toIndex >= nextOrder.length) return prev;
+      const [moved] = nextOrder.splice(fromIndex, 1);
+      nextOrder.splice(toIndex, 0, moved);
       return { ...prev, sectionOrder: nextOrder };
     });
   };
@@ -114,12 +127,49 @@ export const AdminLayoutSeoPanel: React.FC<AdminLayoutSeoPanelProps> = ({
           {layoutDraft.sectionOrder.map((sectionId, idx) => {
             const meta = SECTION_LABELS[sectionId];
             const isHidden = layoutDraft.hiddenSections.includes(sectionId);
+            const isDragging = draggedIndex === idx;
+            const isDragOver = dragOverIndex === idx && draggedIndex !== idx;
             return (
               <div
                 key={sectionId}
-                className={`admin-grouped-row ${isHidden ? 'is-muted' : ''}`}
+                draggable
+                onDragStart={(e) => {
+                  setDraggedIndex(idx);
+                  e.dataTransfer.effectAllowed = 'move';
+                  e.dataTransfer.setData('text/plain', String(idx));
+                }}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  e.dataTransfer.dropEffect = 'move';
+                  if (dragOverIndex !== idx) setDragOverIndex(idx);
+                }}
+                onDragLeave={() => {
+                  if (dragOverIndex === idx) setDragOverIndex(null);
+                }}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  const fromRaw = e.dataTransfer.getData('text/plain');
+                  const fromIdx = draggedIndex ?? (fromRaw ? Number(fromRaw) : -1);
+                  reorderSectionByDrop(fromIdx, idx);
+                  setDraggedIndex(null);
+                  setDragOverIndex(null);
+                }}
+                onDragEnd={() => {
+                  setDraggedIndex(null);
+                  setDragOverIndex(null);
+                }}
+                className={`admin-grouped-row admin-draggable-row ${isHidden ? 'is-muted' : ''} ${
+                  isDragging ? 'is-dragging' : ''
+                } ${isDragOver ? 'is-drag-over' : ''}`}
               >
                 <div className="admin-row-info-inline">
+                  <span
+                    className="admin-drag-handle"
+                    title={isAr ? 'اسحب وأفلت لإعادة الترتيب' : 'Drag & drop to reorder'}
+                    aria-hidden="true"
+                  >
+                    <i className="fas fa-grip-vertical"></i>
+                  </span>
                   <span className="admin-order-index">{idx + 1}</span>
                   <i className={`fas ${meta.icon} text-gold`}></i>
                   <strong>{isAr ? meta.ar : meta.en}</strong>
@@ -238,7 +288,11 @@ export const AdminLayoutSeoPanel: React.FC<AdminLayoutSeoPanelProps> = ({
                 setLayoutDraft({ ...layoutDraft, showClientPortalButton: e.target.checked })
               }
             />
-            <span>{isAr ? 'إظهار رابط بوابة العملاء في التذييل' : 'Show Client Delivery Portal link in Footer'}</span>
+            <span>
+              {isAr
+                ? 'إظهار رابط بوابة العملاء في التذييل والقائمة الجانبية'
+                : 'Show Client Delivery Portal link in Footer & Mobile Drawer'}
+            </span>
           </label>
           <label className="admin-switch-item">
             <input

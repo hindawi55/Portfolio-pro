@@ -11,12 +11,17 @@ interface CVSectionProps {
 }
 
 const CV_CARDS_COUNT = 4;
-const AUTO_STEP_MS = 6500;
-const INTERACTION_RESUME_DELAY_MS = 14000;
-const GLIDE_DURATION_MS = 680;
+const AUTO_STEP_MS = 5000;
+const INTERACTION_RESUME_DELAY_MS = 10000;
+const GLIDE_DURATION_MS = 720;
 
 const easeInOutCubic = (t: number): number =>
   t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+const getVisibleCardsCount = (): number => {
+  if (typeof window === 'undefined') return 1;
+  return window.innerWidth >= 640 && window.innerWidth <= 1023 ? 2 : 1;
+};
 
 export const CVSection: React.FC<CVSectionProps> = ({
   currentLang,
@@ -27,11 +32,19 @@ export const CVSection: React.FC<CVSectionProps> = ({
   const [isExporting, setIsExporting] = useState(false);
   const [activeSlide, setActiveSlide] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
+  const activeSlideRef = useRef(0);
+  const isInViewRef = useRef(true);
   const resumeTimerRef = useRef<ReturnType<typeof globalThis.setTimeout> | null>(null);
   const glideRafRef = useRef<number | null>(null);
   const t = getTranslation(currentLang);
   const isAr = currentLang === 'ar';
+
+  const setActiveSlideSynced = useCallback((idx: number) => {
+    activeSlideRef.current = idx;
+    setActiveSlide(idx);
+  }, []);
 
   const cancelGlide = useCallback(() => {
     if (glideRafRef.current !== null) {
@@ -46,8 +59,10 @@ export const CVSection: React.FC<CVSectionProps> = ({
       const track = trackRef.current;
       if (!track) return;
       const cards = Array.from(track.children) as HTMLElement[];
-      const clampedIndex = ((index % CV_CARDS_COUNT) + CV_CARDS_COUNT) % CV_CARDS_COUNT;
-      const card = cards[clampedIndex];
+      const targetDotIndex = ((index % CV_CARDS_COUNT) + CV_CARDS_COUNT) % CV_CARDS_COUNT;
+      const maxIndex = Math.max(0, CV_CARDS_COUNT - getVisibleCardsCount());
+      const scrollCardIndex = Math.min(targetDotIndex, maxIndex);
+      const card = cards[scrollCardIndex];
       if (!card) return;
 
       cancelGlide();
@@ -60,7 +75,7 @@ export const CVSection: React.FC<CVSectionProps> = ({
       const targetLeft = startLeft + delta;
 
       if (Math.abs(delta) < 1) {
-        setActiveSlide(clampedIndex);
+        setActiveSlideSynced(targetDotIndex);
         return;
       }
 
@@ -82,9 +97,9 @@ export const CVSection: React.FC<CVSectionProps> = ({
       };
 
       glideRafRef.current = requestAnimationFrame(step);
-      setActiveSlide(clampedIndex);
+      setActiveSlideSynced(targetDotIndex);
     },
-    [cancelGlide, isAr]
+    [cancelGlide, isAr, setActiveSlideSynced]
   );
 
   const pauseAutoSlide = useCallback(
@@ -113,7 +128,20 @@ export const CVSection: React.FC<CVSectionProps> = ({
     };
   }, [cancelGlide]);
 
-  // Gentle auto-advance only on Tablet/Phone viewports and never while interacting
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        isInViewRef.current = entries[0]?.isIntersecting ?? true;
+      },
+      { threshold: 0.15 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  // Gentle auto-advance only on Tablet/Phone viewports while visible and not interacting
   useEffect(() => {
     if (isPaused) return;
     if (typeof window === 'undefined') return;
@@ -123,11 +151,12 @@ export const CVSection: React.FC<CVSectionProps> = ({
 
     const timer = globalThis.setInterval(() => {
       if (window.innerWidth > 1023) return;
-      setActiveSlide((prev) => {
-        const next = (prev + 1) % CV_CARDS_COUNT;
-        scrollToSlide(next);
-        return next;
-      });
+      if (document.visibilityState === 'hidden') return;
+      if (!isInViewRef.current) return;
+
+      const maxIndex = Math.max(0, CV_CARDS_COUNT - getVisibleCardsCount());
+      const next = activeSlideRef.current >= maxIndex ? 0 : activeSlideRef.current + 1;
+      scrollToSlide(next);
     }, AUTO_STEP_MS);
 
     return () => globalThis.clearInterval(timer);
@@ -157,8 +186,8 @@ export const CVSection: React.FC<CVSectionProps> = ({
       }
     });
 
-    setActiveSlide(closestIdx);
-  }, [isAr]);
+    setActiveSlideSynced(closestIdx);
+  }, [isAr, setActiveSlideSynced]);
 
   const handleDownloadPdf = async (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -190,7 +219,7 @@ export const CVSection: React.FC<CVSectionProps> = ({
   };
 
   return (
-    <section className="section cv-section" id="cv">
+    <section ref={sectionRef} className="section cv-section" id="cv">
       <div className="section-header reveal active">
         <div className="section-label">{t.cv_label}</div>
         <h2 className="section-title">{t.cv_title}</h2>
@@ -201,10 +230,16 @@ export const CVSection: React.FC<CVSectionProps> = ({
         {/* 4 Core Pillars of Executive Credentials (4-Col Grid on Desktop, Smart Tactile Carousel on Tablet/Phone) */}
         <div
           className="cv-carousel-wrapper"
-          onMouseEnter={() => pauseAutoSlide(false)}
-          onMouseLeave={() => setIsPaused(false)}
+          onPointerEnter={(e) => {
+            if (e.pointerType === 'mouse') pauseAutoSlide(false);
+          }}
+          onPointerLeave={(e) => {
+            if (e.pointerType === 'mouse') setIsPaused(false);
+          }}
           onTouchStart={() => pauseAutoSlide(true)}
-          onPointerDown={() => pauseAutoSlide(true)}
+          onPointerDown={(e) => {
+            if (e.pointerType !== 'mouse') pauseAutoSlide(true);
+          }}
           onFocusCapture={() => pauseAutoSlide(true)}
         >
           <div

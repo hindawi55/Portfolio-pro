@@ -23,6 +23,43 @@
   position: absolute;
   inset: 0;
   z-index: 0;
+  --hero-bg-opacity: 0.36;
+}
+
+.hero-bg-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: var(--hero-bg-opacity, 0.36);
+  filter: saturate(0.88) contrast(1.06);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.hero-bg.has-custom-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(9, 10, 13, 0.72) 0%,
+    rgba(9, 10, 13, 0.48) 48%,
+    rgba(9, 10, 13, 0.88) 100%
+  );
+  z-index: 1;
+  pointer-events: none;
+}
+
+[data-theme-mode='light'] .hero-bg.has-custom-photo::after {
+  background: linear-gradient(
+    to bottom,
+    rgba(248, 246, 242, 0.78) 0%,
+    rgba(248, 246, 242, 0.56) 48%,
+    rgba(248, 246, 242, 0.92) 100%
+  );
 }
 
 .hero-bg::before {
@@ -34,7 +71,7 @@
     rgba(var(--accent-rgb), 0.085) 0%,
     transparent 68%
   );
-  z-index: 1;
+  z-index: 2;
 }
 
 .hero-grid {
@@ -43,7 +80,7 @@
   background-image: linear-gradient(rgba(var(--accent-rgb), 0.028) 1px, transparent 1px),
     linear-gradient(90deg, rgba(var(--accent-rgb), 0.028) 1px, transparent 1px);
   background-size: 60px 60px;
-  z-index: 0;
+  z-index: 1;
 }
 
 .hero-content {
@@ -228,6 +265,7 @@
   padding-block: var(--space-section-block);
   padding-inline: clamp(1.25rem, 5vw, 3.75rem);
   position: relative;
+  overflow-x: clip;
   scroll-margin-top: calc(88px + var(--client-ribbon-h, 0px));
 }
 
@@ -250,10 +288,11 @@
   color: var(--accent);
   font-size: var(--text-micro);
   font-weight: 600;
-  letter-spacing: 3.5px;
+  letter-spacing: clamp(1.8px, 0.7vw, 3.5px);
   text-transform: uppercase;
   margin-block-end: clamp(0.55rem, 1.2vw, 0.85rem);
   position: relative;
+  max-width: 100%;
 }
 
 .section-label::before,
@@ -261,18 +300,18 @@
   content: '';
   position: absolute;
   top: 50%;
-  width: clamp(22px, 3vw, 40px);
+  width: clamp(14px, 3vw, 40px);
   height: 1px;
   background: var(--accent);
   opacity: 0.32;
 }
 
 .section-label::before {
-  inset-inline-end: calc(100% + 14px);
+  inset-inline-end: calc(100% + 10px);
 }
 
 .section-label::after {
-  inset-inline-start: calc(100% + 14px);
+  inset-inline-start: calc(100% + 10px);
 }
 
 .section-title {
@@ -1451,8 +1490,8 @@ body[dir='rtl'] .vf-monograph.is-focus-pulsing .vf-eye-af {
 
 .about-stats {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 14px 0;
   margin-block-start: clamp(1.75rem, 3.5vw, 2.5rem);
   padding-block: clamp(1.25rem, 3vw, 1.75rem);
   border-block: 1px solid var(--border);

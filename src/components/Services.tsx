@@ -1,60 +1,48 @@
 import React from 'react';
 import { Language } from '../types';
 import { useSiteCMS } from '../context/SiteCMSContext';
+import { DEFAULT_CATALOG_CONFIG } from '../types/cms';
 
 interface ServicesProps {
   currentLang: Language;
   onSelectService?: (genreId: string, serviceTitle: string) => void;
 }
 
-export const Services: React.FC<ServicesProps> = ({ currentLang, onSelectService }) => {
-  const { getTranslation } = useSiteCMS();
-  const t = getTranslation(currentLang);
+const LEGACY_SERVICE_KEYS: Record<
+  string,
+  {
+    title:
+      | 'service_1_title'
+      | 'service_2_title'
+      | 'service_3_title'
+      | 'service_4_title'
+      | 'service_5_title'
+      | 'service_6_title';
+    desc:
+      | 'service_1_desc'
+      | 'service_2_desc'
+      | 'service_3_desc'
+      | 'service_4_desc'
+      | 'service_5_desc'
+      | 'service_6_desc';
+  }
+> = {
+  'service-1': { title: 'service_1_title', desc: 'service_1_desc' },
+  'service-2': { title: 'service_2_title', desc: 'service_2_desc' },
+  'service-3': { title: 'service_3_title', desc: 'service_3_desc' },
+  'service-4': { title: 'service_4_title', desc: 'service_4_desc' },
+  'service-5': { title: 'service_5_title', desc: 'service_5_desc' },
+  'service-6': { title: 'service_6_title', desc: 'service_6_desc' },
+};
 
-  const serviceItems = [
-    {
-      id: 'service-1',
-      icon: 'fa-camera',
-      title: t.service_1_title,
-      desc: t.service_1_desc,
-      genreId: 'humanitarian',
-    },
-    {
-      id: 'service-2',
-      icon: 'fa-video',
-      title: t.service_2_title,
-      desc: t.service_2_desc,
-      genreId: 'editorial',
-    },
-    {
-      id: 'service-3',
-      icon: 'fa-chalkboard-teacher',
-      title: t.service_3_title,
-      desc: t.service_3_desc,
-      genreId: 'workshops',
-    },
-    {
-      id: 'service-4',
-      icon: 'fa-pen-nib',
-      title: t.service_4_title,
-      desc: t.service_4_desc,
-      genreId: 'editorial',
-    },
-    {
-      id: 'service-5',
-      icon: 'fa-users',
-      title: t.service_5_title,
-      desc: t.service_5_desc,
-      genreId: 'event',
-    },
-    {
-      id: 'service-6',
-      icon: 'fa-globe',
-      title: t.service_6_title,
-      desc: t.service_6_desc,
-      genreId: 'humanitarian',
-    },
-  ];
+export const Services: React.FC<ServicesProps> = ({ currentLang, onSelectService }) => {
+  const { getTranslation, catalog, content } = useSiteCMS();
+  const t = getTranslation(currentLang);
+  const isAr = currentLang === 'ar';
+  const langOverrides = content[currentLang] || {};
+
+  const rawServices = catalog.serviceCards ?? DEFAULT_CATALOG_CONFIG.serviceCards ?? [];
+  const serviceItems = rawServices.filter((item) => item.visible !== false);
 
   const handleCardActivate = (genreId: string, title: string) => {
     if (onSelectService) {
@@ -73,32 +61,59 @@ export const Services: React.FC<ServicesProps> = ({ currentLang, onSelectService
       </div>
 
       <div className="services-grid">
-        {serviceItems.map((item) => (
-          <div
-            key={item.id}
-            className="service-card reveal active"
-            role="button"
-            tabIndex={0}
-            aria-label={`${item.title} — ${t.service_request_cta}`}
-            onClick={() => handleCardActivate(item.genreId, item.title)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                handleCardActivate(item.genreId, item.title);
-              }
-            }}
-          >
-            <div className="service-icon">
-              <i className={`fas ${item.icon}`} aria-hidden="true"></i>
+        {serviceItems.map((item) => {
+          const defaultMatch = DEFAULT_CATALOG_CONFIG.serviceCards?.find((d) => d.id === item.id);
+          const legacy = LEGACY_SERVICE_KEYS[item.id];
+
+          const title =
+            legacy &&
+            defaultMatch &&
+            (isAr ? item.titleAr === defaultMatch.titleAr : item.titleEn === defaultMatch.titleEn) &&
+            langOverrides[legacy.title]
+              ? langOverrides[legacy.title]
+              : isAr
+              ? item.titleAr
+              : item.titleEn;
+
+          const desc =
+            legacy &&
+            defaultMatch &&
+            (isAr ? item.descAr === defaultMatch.descAr : item.descEn === defaultMatch.descEn) &&
+            langOverrides[legacy.desc]
+              ? langOverrides[legacy.desc]
+              : isAr
+              ? item.descAr
+              : item.descEn;
+
+          const iconClass = item.icon?.trim() || 'fa-camera';
+
+          return (
+            <div
+              key={item.id}
+              className="service-card reveal active"
+              role="button"
+              tabIndex={0}
+              aria-label={`${title} — ${t.service_request_cta}`}
+              onClick={() => handleCardActivate(item.genreId || 'humanitarian', title)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  handleCardActivate(item.genreId || 'humanitarian', title);
+                }
+              }}
+            >
+              <div className="service-icon">
+                <i className={`fas ${iconClass}`} aria-hidden="true"></i>
+              </div>
+              <h4>{title}</h4>
+              <p>{desc}</p>
+              <span className="service-book-cue">
+                <span>{t.service_request_cta}</span>
+                <i className="fas fa-arrow-right" aria-hidden="true"></i>
+              </span>
             </div>
-            <h4>{item.title}</h4>
-            <p>{item.desc}</p>
-            <span className="service-book-cue">
-              <span>{t.service_request_cta}</span>
-              <i className="fas fa-arrow-right" aria-hidden="true"></i>
-            </span>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </section>
   );

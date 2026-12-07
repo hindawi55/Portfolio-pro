@@ -71,8 +71,8 @@ const ADMIN_NAV_GROUPS: NavGroup[] = [
       {
         id: 'catalog',
         icon: 'fa-tags',
-        labelAr: 'الأسعار والتصنيفات',
-        labelEn: 'Pricing & Categories',
+        labelAr: 'الخدمات والأسعار والبطاقات',
+        labelEn: 'Services, Pricing & Cards',
       },
       {
         id: 'cv',

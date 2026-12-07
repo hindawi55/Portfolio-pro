@@ -8,26 +8,47 @@ import {
   SiteCatalogConfig,
 } from '../../types/cms';
 
+import {
+  AdminDynamicCardsSection,
+  DynamicCatalogTab,
+} from './AdminDynamicCardsSection';
+
 interface AdminCatalogPanelProps {
   currentLang: Language;
   onShowToast: (message: string) => void;
 }
 
+type CatalogSectionTab = 'pricing' | DynamicCatalogTab;
+
 const makeCleanSlug = (prefix: string): string =>
   `${prefix}-${Date.now().toString(36).slice(-5)}`;
+
+const normalizeCatalogDraft = (src: SiteCatalogConfig): SiteCatalogConfig => ({
+  ...src,
+  aboutStats: Array.isArray(src.aboutStats)
+    ? src.aboutStats
+    : DEFAULT_CATALOG_CONFIG.aboutStats,
+  missionCards: Array.isArray(src.missionCards)
+    ? src.missionCards
+    : DEFAULT_CATALOG_CONFIG.missionCards,
+  serviceCards: Array.isArray(src.serviceCards)
+    ? src.serviceCards
+    : DEFAULT_CATALOG_CONFIG.serviceCards,
+});
 
 export const AdminCatalogPanel: React.FC<AdminCatalogPanelProps> = ({
   currentLang,
   onShowToast,
 }) => {
   const { catalog, saveCatalog } = useSiteCMS();
-  const [draft, setDraft] = useState<SiteCatalogConfig>(catalog);
+  const [draft, setDraft] = useState<SiteCatalogConfig>(() => normalizeCatalogDraft(catalog));
+  const [activeSection, setActiveSection] = useState<CatalogSectionTab>('pricing');
   const [saving, setSaving] = useState(false);
 
   const isAr = currentLang === 'ar';
 
   useEffect(() => {
-    setDraft(catalog);
+    setDraft(normalizeCatalogDraft(catalog));
   }, [catalog]);
 
   /* ------------------ Portfolio Categories Helpers ------------------ */
@@ -185,6 +206,45 @@ export const AdminCatalogPanel: React.FC<AdminCatalogPanelProps> = ({
         descriptionEn: (item.descriptionEn || '').trim(),
         visible: item.visible !== false,
       })),
+      aboutStats: (draft.aboutStats || []).map((stat, idx) => ({
+        id:
+          stat.id
+            .trim()
+            .replace(/[^a-zA-Z0-9_-]/g, '-')
+            .slice(0, 40) || `stat-${idx + 1}`,
+        valueAr: stat.valueAr.trim() || '0',
+        valueEn: stat.valueEn.trim() || '0',
+        labelAr: stat.labelAr.trim() || 'إحصائية',
+        labelEn: stat.labelEn.trim() || 'Counter',
+        visible: stat.visible !== false,
+      })),
+      missionCards: (draft.missionCards || []).map((card, idx) => ({
+        id:
+          card.id
+            .trim()
+            .replace(/[^a-zA-Z0-9_-]/g, '-')
+            .slice(0, 40) || `mission-${idx + 1}`,
+        numberBadge: (card.numberBadge || '').trim() || String(idx + 1).padStart(2, '0'),
+        titleAr: card.titleAr.trim() || 'ركيزة',
+        titleEn: card.titleEn.trim() || 'Pillar',
+        descAr: (card.descAr || '').trim(),
+        descEn: (card.descEn || '').trim(),
+        visible: card.visible !== false,
+      })),
+      serviceCards: (draft.serviceCards || []).map((card, idx) => ({
+        id:
+          card.id
+            .trim()
+            .replace(/[^a-zA-Z0-9_-]/g, '-')
+            .slice(0, 40) || `service-${idx + 1}`,
+        icon: (card.icon || 'fa-camera').trim().replace(/[^a-zA-Z0-9 _-]/g, ''),
+        titleAr: card.titleAr.trim() || 'خدمة',
+        titleEn: card.titleEn.trim() || 'Service',
+        descAr: (card.descAr || '').trim(),
+        descEn: (card.descEn || '').trim(),
+        genreId: (card.genreId || 'humanitarian').trim(),
+        visible: card.visible !== false,
+      })),
     };
 
     setSaving(true);
@@ -192,12 +252,12 @@ export const AdminCatalogPanel: React.FC<AdminCatalogPanelProps> = ({
       await saveCatalog(cleaned);
       onShowToast(
         isAr
-          ? 'تم نشر التصنيفات وأنواع التغطية وشرائح الميزانية حياً بنجاح!'
-          : 'Categories, coverage genres & budget tiers published live!'
+          ? 'تم نشر التصنيفات والأسعار والخدمات والركائز سحابياً بنجاح!'
+          : 'Categories, pricing, services & mission cards published live!'
       );
     } catch {
       onShowToast(
-        isAr ? 'تعذّر حفظ بيانات الكتالوج والتسعير.' : 'Failed to save catalog & pricing.'
+        isAr ? 'تعذّر حفظ بيانات الكتالوج والبطاقات.' : 'Failed to save catalog & dynamic cards.'
       );
     } finally {
       setSaving(false);
@@ -205,18 +265,101 @@ export const AdminCatalogPanel: React.FC<AdminCatalogPanelProps> = ({
   };
 
   const handleRestoreDefaults = () => {
-    setDraft(DEFAULT_CATALOG_CONFIG);
+    setDraft(normalizeCatalogDraft(DEFAULT_CATALOG_CONFIG));
     onShowToast(
       isAr
-        ? 'تمت استعادة القيم الافتراضية في المسودة — اضغط حفظ لتطبيقها سحابياً.'
-        : 'Default catalog loaded into draft — click Publish to save to cloud.'
+        ? 'تمت استعادة كافة القيم الافتراضية في المسودة — اضغط حفظ لتطبيقها سحابياً.'
+        : 'Default catalog & cards loaded into draft — click Publish to save to cloud.'
     );
   };
 
   return (
     <form onSubmit={handleSaveCatalog} className="admin-panel-stack">
-      {/* 1. Portfolio Filter Categories */}
       <section className="admin-card-group">
+        <div className="admin-card-group-head">
+          <div>
+            <h3>
+              {isAr
+                ? 'إدارة الخدمات والأسعار والبطاقات الديناميكية'
+                : 'Dynamic Cards, Services & Pricing Manager'}
+            </h3>
+            <p>
+              {isAr
+                ? 'تحكم كامل في التصنيفات والباقات السعرية، إضافةً لبطاقات الخدمات وركائز الرسالة وإحصائيات النبذة.'
+                : 'Control portfolio categories, pricing tiers, interactive service cards, mission pillars & impact stats.'}
+            </p>
+          </div>
+          <button
+            type="button"
+            className="admin-btn-ghost admin-btn-sm"
+            onClick={handleRestoreDefaults}
+          >
+            <i className="fas fa-undo" aria-hidden="true"></i>
+            <span>{isAr ? 'استعادة كل الافتراضي' : 'Reset All Defaults'}</span>
+          </button>
+        </div>
+
+        <div className="admin-pill-strip" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeSection === 'pricing'}
+            className={`admin-sub-pill ${activeSection === 'pricing' ? 'active' : ''}`}
+            onClick={() => setActiveSection('pricing')}
+          >
+            <i className="fas fa-tags" aria-hidden="true"></i>
+            <span>{isAr ? 'التصنيفات والأسعار' : 'Categories & Pricing'}</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeSection === 'services'}
+            className={`admin-sub-pill ${activeSection === 'services' ? 'active' : ''}`}
+            onClick={() => setActiveSection('services')}
+          >
+            <i className="fas fa-briefcase" aria-hidden="true"></i>
+            <span>
+              {isAr ? 'بطاقات الخدمات' : 'Service Cards'} ({(draft.serviceCards || []).length})
+            </span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeSection === 'mission'}
+            className={`admin-sub-pill ${activeSection === 'mission' ? 'active' : ''}`}
+            onClick={() => setActiveSection('mission')}
+          >
+            <i className="fas fa-compass" aria-hidden="true"></i>
+            <span>
+              {isAr ? 'ركائز الرسالة' : 'Mission Pillars'} ({(draft.missionCards || []).length})
+            </span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeSection === 'stats'}
+            className={`admin-sub-pill ${activeSection === 'stats' ? 'active' : ''}`}
+            onClick={() => setActiveSection('stats')}
+          >
+            <i className="fas fa-chart-bar" aria-hidden="true"></i>
+            <span>
+              {isAr ? 'إحصائيات النبذة' : 'Impact Stats'} ({(draft.aboutStats || []).length})
+            </span>
+          </button>
+        </div>
+      </section>
+
+      {activeSection !== 'pricing' ? (
+        <AdminDynamicCardsSection
+          section={activeSection}
+          currentLang={currentLang}
+          draft={draft}
+          setDraft={setDraft}
+        />
+      ) : (
+        <>
+          {/* 1. Portfolio Filter Categories */}
+          <section className="admin-card-group">
         <div className="admin-card-group-head">
           <div>
             <h3>
@@ -579,6 +722,8 @@ export const AdminCatalogPanel: React.FC<AdminCatalogPanelProps> = ({
           ))}
         </div>
       </section>
+        </>
+      )}
 
       <div className="admin-save-bar">
         <button type="submit" className="admin-btn-primary" disabled={saving}>
@@ -589,8 +734,8 @@ export const AdminCatalogPanel: React.FC<AdminCatalogPanelProps> = ({
                 ? 'جاري الحفظ السحابي...'
                 : 'Publishing Catalog...'
               : isAr
-              ? 'حفظ ونشر الأسعار والتصنيفات سحابياً'
-              : 'Publish Categories & Pricing Live'}
+              ? 'حفظ ونشر كل التعديلات والبطاقات سحابياً'
+              : 'Publish All Cards & Catalog Live'}
           </span>
         </button>
       </div>

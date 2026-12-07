@@ -332,6 +332,13 @@ body[dir="ltr"] .mission-card::before {
   unicode-bidi: isolate;
 }
 
+@media (max-width: 400px) {
+  .contact-item-info span[dir="ltr"] {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
 .contact-channel-card:not(.is-static):hover .contact-item-info span,
 .contact-email-link:hover {
   color: var(--accent);
@@ -585,6 +592,33 @@ body[dir="ltr"] .mission-card::before {
 .footer-nav a:hover,
 .footer-nav a:focus-visible {
   color: var(--accent);
+}
+
+.footer-client-portal-link {
+  appearance: none;
+  background: rgba(var(--accent-rgb), 0.1);
+  border: 1px solid rgba(var(--accent-rgb), 0.3);
+  border-radius: 8px;
+  color: var(--accent);
+  font-family: inherit;
+  font-size: var(--text-caption);
+  font-weight: 600;
+  min-height: 44px;
+  padding-inline: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.footer-client-portal-link:hover,
+.footer-client-portal-link:focus-visible {
+  background: rgba(var(--accent-rgb), 0.18);
+  border-color: var(--accent);
+  color: var(--text-primary);
 }
 
 .footer-social {

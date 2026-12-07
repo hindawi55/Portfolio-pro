@@ -751,6 +751,7 @@ export const App: React.FC = () => {
         <Footer
           currentLang={currentLang}
           onOpenCVDossier={() => setIsCVDossierOpen(true)}
+          onOpenClientPortal={() => setIsClientPortalOpen(true)}
         />
       )}
 

@@ -4,6 +4,7 @@ import { translations, TranslationDictionary } from '../../data/translations';
 import { useSiteCMS } from '../../context/SiteCMSContext';
 import { SiteContentOverrides } from '../../types/cms';
 import { AdminPortraitStudioCard } from './AdminPortraitStudioCard';
+import { AdminHeroBgCard } from './AdminHeroBgCard';
 
 interface AdminContentPanelProps {
   currentLang: Language;
@@ -114,6 +115,7 @@ const CONTENT_GROUPS: ContentGroup[] = [
       { key: 'portfolio_exif_empty', labelAr: 'نص عدم توفر EXIF', labelEn: 'EXIF Not Embedded Text' },
       { key: 'portfolio_empty_category', labelAr: 'رسالة فراغ التصنيف', labelEn: 'Empty Category Message' },
       { key: 'portfolio_empty_photos', labelAr: 'رسالة فراغ صور السلسلة', labelEn: 'Empty Series Photos Message' },
+      { key: 'portfolio_share_btn', labelAr: 'زر مشاركة السلسلة', labelEn: 'Share Series Button' },
     ],
   },
   {
@@ -193,6 +195,7 @@ const CONTENT_GROUPS: ContentGroup[] = [
       { key: 'service_5_desc', labelAr: 'الخدمة 5 — الوصف', labelEn: 'Service 5 Desc', multiline: true },
       { key: 'service_6_title', labelAr: 'الخدمة 6 — العنوان', labelEn: 'Service 6 Title' },
       { key: 'service_6_desc', labelAr: 'الخدمة 6 — الوصف', labelEn: 'Service 6 Desc', multiline: true },
+      { key: 'service_request_cta', labelAr: 'رابط طلب تغطية مماثلة بالبطاقة', labelEn: 'Service Card Request CTA' },
     ],
   },
   {
@@ -269,6 +272,8 @@ const CONTENT_GROUPS: ContentGroup[] = [
       { key: 'booking_email_placeholder', labelAr: 'تلميح خانة البريد', labelEn: 'Booking: Email Placeholder' },
       { key: 'booking_timeline_placeholder', labelAr: 'تلميح خانة الإطار الزمني', labelEn: 'Booking: Timeline Placeholder' },
       { key: 'booking_submitting_btn', labelAr: 'نص زر الإرسال أثناء التحميل', labelEn: 'Booking: Submitting Label' },
+      { key: 'booking_availability_default', labelAr: 'النص الافتراضي لتوفر الحجز', labelEn: 'Default Availability Strip Text' },
+      { key: 'footer_client_access', labelAr: 'نص رابط بوابة العملاء بالتذييل', labelEn: 'Footer Client Portal Access Label' },
       { key: 'footer_tagline', labelAr: 'السطر التعريفي بالتذييل', labelEn: 'Footer Brand Tagline' },
       { key: 'footer_back_top', labelAr: 'زر العودة للأعلى بالتذييل', labelEn: 'Footer Back-to-Top Label' },
       { key: 'footer_copy', labelAr: 'نص حقوق الملكية بالتذييل', labelEn: 'Footer Copyright Text' },
@@ -372,6 +377,7 @@ export const AdminContentPanel: React.FC<AdminContentPanelProps> = ({
   return (
     <div className="admin-panel-stack">
       <AdminPortraitStudioCard currentLang={currentLang} onShowToast={onShowToast} />
+      <AdminHeroBgCard currentLang={currentLang} onShowToast={onShowToast} />
 
       <form onSubmit={handleSave} className="admin-panel-stack">
         <section className="admin-card-group">
