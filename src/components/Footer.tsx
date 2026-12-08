@@ -17,12 +17,19 @@ export const Footer: React.FC<FooterProps> = ({
   const { layout, seo, getTranslation } = useSiteCMS();
   const t = getTranslation(currentLang);
 
-  const brandText = currentLang === 'ar' ? layout.brandNameAr : layout.brandNameEn;
+  const rawBrandText = currentLang === 'ar' ? layout.brandNameAr : layout.brandNameEn;
+  const brandText =
+    typeof rawBrandText === 'string' && rawBrandText.trim()
+      ? rawBrandText
+      : currentLang === 'ar'
+      ? 'إنعام عثمان'
+      : 'ENAAM OSMAN';
   const brandParts = brandText.trim().split(/\s+/);
   const firstWord = brandParts[0] || (currentLang === 'ar' ? 'إنعام' : 'ENAAM');
   const restWords = brandParts.slice(1).join(' ');
 
-  const isSectionVisible = (id: SiteSectionId) => !layout.hiddenSections.includes(id);
+  const hiddenSections = Array.isArray(layout.hiddenSections) ? layout.hiddenSections : [];
+  const isSectionVisible = (id: SiteSectionId) => !hiddenSections.includes(id);
 
   const handleQuickNav = (e: React.MouseEvent<HTMLAnchorElement>, selector: string) => {
     e.preventDefault();

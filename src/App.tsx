@@ -276,8 +276,11 @@ export const App: React.FC = () => {
       'preloadPortfolioPhotos',
       () => {
         const urls: string[] = [];
-        portfolioSeries.forEach((series) => {
-          series.photos.forEach((photo) => {
+        const safeSeries = Array.isArray(portfolioSeries) ? portfolioSeries : [];
+        safeSeries.forEach((series) => {
+          const photos = Array.isArray(series?.photos) ? series.photos : [];
+          photos.forEach((photo) => {
+            if (!photo?.file) return;
             const url = getPhotoUrl(series.folder, photo.file);
             if (url && !preloadedUrlsRef.current.has(url)) {
               preloadedUrlsRef.current.add(url);
@@ -456,12 +459,14 @@ export const App: React.FC = () => {
               }}
             />
           ) : (
-            <Navigation
-              currentLang={currentLang}
-              onToggleLang={toggleLanguage}
-              onOpenCVDossier={() => setIsCVDossierOpen(true)}
-              onOpenClientPortal={() => setIsClientPortalOpen(true)}
-            />
+            <ErrorBoundary scope="section" moduleName="Navigation" currentLang={currentLang}>
+              <Navigation
+                currentLang={currentLang}
+                onToggleLang={toggleLanguage}
+                onOpenCVDossier={() => setIsCVDossierOpen(true)}
+                onOpenClientPortal={() => setIsClientPortalOpen(true)}
+              />
+            </ErrorBoundary>
           )}
         </>
       )}
@@ -514,8 +519,16 @@ export const App: React.FC = () => {
         ) : (
           /* Dynamic CMS-Controlled Public Website Layout */
           <>
-            {layout.sectionOrder
-              .filter((sectionId) => !layout.hiddenSections.includes(sectionId))
+            {(Array.isArray(layout.sectionOrder)
+              ? layout.sectionOrder
+              : (['hero', 'about', 'cv', 'portfolio', 'services', 'mission', 'contact'] as SiteSectionId[])
+            )
+              .filter(
+                (sectionId) =>
+                  !(Array.isArray(layout.hiddenSections) ? layout.hiddenSections : []).includes(
+                    sectionId
+                  )
+              )
               .map((sectionId: SiteSectionId) => {
                 switch (sectionId) {
                   case 'hero':
@@ -748,11 +761,13 @@ export const App: React.FC = () => {
       )}
 
       {!isAdminStudioOpen && !isClientIsolated && (
-        <Footer
-          currentLang={currentLang}
-          onOpenCVDossier={() => setIsCVDossierOpen(true)}
-          onOpenClientPortal={() => setIsClientPortalOpen(true)}
-        />
+        <ErrorBoundary scope="section" moduleName="Footer" currentLang={currentLang}>
+          <Footer
+            currentLang={currentLang}
+            onOpenCVDossier={() => setIsCVDossierOpen(true)}
+            onOpenClientPortal={() => setIsClientPortalOpen(true)}
+          />
+        </ErrorBoundary>
       )}
 
       <BackToTopLens

@@ -74,21 +74,23 @@ export const Portfolio: React.FC<PortfolioProps> = ({
         const deepLinkKey = `${seriesParam}|${params.get('photo') || ''}`;
         if (handledDeepLinkRef.current === deepLinkKey) return;
 
-        const targetSeries = portfolioSeries.find(
-          (item) => item.visible !== false && item.id === seriesParam
+        const safeSeriesList = Array.isArray(portfolioSeries) ? portfolioSeries : [];
+        const targetSeries = safeSeriesList.find(
+          (item) => item && item.visible !== false && item.id === seriesParam
         );
         if (!targetSeries) return;
 
         handledDeepLinkRef.current = deepLinkKey;
         setActiveFilter('all');
 
+        const targetPhotos = Array.isArray(targetSeries.photos) ? targetSeries.photos : [];
         const photoRaw = Number(params.get('photo'));
         if (
           Number.isFinite(photoRaw) &&
           photoRaw >= 1 &&
-          targetSeries.photos.length > 0
+          targetPhotos.length > 0
         ) {
-          const clampedIdx = Math.min(Math.floor(photoRaw) - 1, targetSeries.photos.length - 1);
+          const clampedIdx = Math.min(Math.floor(photoRaw) - 1, targetPhotos.length - 1);
           setSeriesActiveIndex((prev) => ({ ...prev, [targetSeries.id]: clampedIdx }));
         }
 
@@ -178,10 +180,12 @@ export const Portfolio: React.FC<PortfolioProps> = ({
     setSeriesActiveIndex((prev) => ({ ...prev, [seriesId]: nextIndex }));
   };
 
-  const filteredSeries = portfolioSeries.filter((series) => {
-    if (series.visible === false) return false;
+  const safeSeriesList = Array.isArray(portfolioSeries) ? portfolioSeries : [];
+  const filteredSeries = safeSeriesList.filter((series) => {
+    if (!series || series.visible === false) return false;
     if (activeFilter === 'all') return true;
-    return series.category === activeFilter || series.tags.includes(activeFilter);
+    const safeTags = Array.isArray(series.tags) ? series.tags : [];
+    return series.category === activeFilter || safeTags.includes(activeFilter);
   });
 
   return (
@@ -249,9 +253,10 @@ export const Portfolio: React.FC<PortfolioProps> = ({
           </div>
         )}
         {filteredSeries.map((series) => {
-          const safeMax = series.photos.length;
+          const safePhotos = Array.isArray(series.photos) ? series.photos : [];
+          const safeMax = safePhotos.length;
           const currentIndex = safeMax > 0 ? Math.min(getActiveIndex(series.id), safeMax - 1) : 0;
-          const currentPhoto = safeMax > 0 ? series.photos[currentIndex] || series.photos[0] : null;
+          const currentPhoto = safeMax > 0 ? safePhotos[currentIndex] || safePhotos[0] : null;
           const photoUrl = currentPhoto ? getPhotoUrl(series.folder, currentPhoto.file) : '';
           const caption = currentPhoto
             ? currentLang === 'ar'
@@ -281,7 +286,7 @@ export const Portfolio: React.FC<PortfolioProps> = ({
                   <span className="series-meta-item">
                     <i className="fas fa-camera"></i>
                     <span className="series-meta-count">
-                      {series.photos.length} {t.photos_count_suffix}
+                      {safeMax} {t.photos_count_suffix}
                     </span>
                   </span>
                 </div>
@@ -462,7 +467,7 @@ export const Portfolio: React.FC<PortfolioProps> = ({
                     <button
                       className="btn-series-nav btn-prev"
                       onClick={() =>
-                        handleSelectPhoto(series.id, currentIndex - 1, series.photos.length)
+                        handleSelectPhoto(series.id, currentIndex - 1, safeMax)
                       }
                       aria-label={t.btn_prev}
                     >
@@ -479,13 +484,13 @@ export const Portfolio: React.FC<PortfolioProps> = ({
                       </span>{' '}
                       /{' '}
                       <span className="total-num">
-                        {String(series.photos.length).padStart(2, '0')}
+                        {String(safeMax).padStart(2, '0')}
                       </span>
                     </div>
                     <button
                       className="btn-series-nav btn-next"
                       onClick={() =>
-                        handleSelectPhoto(series.id, currentIndex + 1, series.photos.length)
+                        handleSelectPhoto(series.id, currentIndex + 1, safeMax)
                       }
                       aria-label={t.btn_next}
                     >
@@ -504,7 +509,7 @@ export const Portfolio: React.FC<PortfolioProps> = ({
                     role="tablist"
                     aria-label={title}
                   >
-                    {series.photos.map((photo, pIdx) => (
+                    {safePhotos.map((photo, pIdx) => (
                       <button
                         type="button"
                         role="tab"
@@ -516,7 +521,7 @@ export const Portfolio: React.FC<PortfolioProps> = ({
                         }
                         key={pIdx}
                         className={`series-thumb-item ${pIdx === currentIndex ? 'active' : ''}`}
-                        onClick={() => handleSelectPhoto(series.id, pIdx, series.photos.length)}
+                        onClick={() => handleSelectPhoto(series.id, pIdx, safeMax)}
                         title={currentLang === 'ar' ? photo.captionAr : photo.captionEn}
                       >
                         <img

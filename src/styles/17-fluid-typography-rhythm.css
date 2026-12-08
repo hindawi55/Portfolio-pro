@@ -417,38 +417,49 @@ body[dir="ltr"] .lightbox-caption {
 
 [data-theme-mode="light"] .dossier-modal-overlay,
 [data-theme-mode="light"] .portal-modal-overlay,
-[data-theme-mode="light"] .error-fallback-overlay {
+[data-theme-mode="light"] .error-boundary-shell.scope-modal {
   background: rgba(248, 246, 242, 0.96);
 }
 
-[data-theme-mode="light"] .error-fallback-card {
+[data-theme-mode="light"] .error-boundary-shell.scope-app {
+  background: var(--bg-dark);
+}
+
+[data-theme-mode="light"] .error-boundary-card {
   background: var(--bg-card);
   border-color: var(--border);
   color: var(--text-primary);
   box-shadow: 0 20px 50px rgba(15, 23, 42, 0.12);
 }
 
-[data-theme-mode="light"] .error-fallback-title,
+[data-theme-mode="light"] .error-boundary-titles h3,
 [data-theme-mode="light"] .portal-lock-card h3 {
   color: var(--text-primary);
 }
 
-[data-theme-mode="light"] .error-fallback-desc,
-[data-theme-mode="light"] .error-fallback-details summary,
+[data-theme-mode="light"] .error-boundary-desc,
+[data-theme-mode="light"] .error-diag-meta,
 [data-theme-mode="light"] .portal-lock-card p {
   color: var(--text-secondary);
 }
 
-[data-theme-mode="light"] .error-btn-secondary {
+[data-theme-mode="light"] .error-btn-secondary,
+[data-theme-mode="light"] .error-btn-ghost {
   background: var(--bg-elevated);
   border-color: var(--border);
   color: var(--text-primary);
 }
 
-[data-theme-mode="light"] .error-fallback-details {
+[data-theme-mode="light"] .error-diag-panel {
   background: var(--bg-elevated);
   border-color: var(--border);
   color: var(--text-secondary);
+}
+
+[data-theme-mode="light"] .error-diag-stack {
+  background: rgba(15, 23, 42, 0.05);
+  border-color: var(--border);
+  color: #b91c1c;
 }
 
 [data-theme-mode="light"] .client-active-ribbon {

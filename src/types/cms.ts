@@ -271,27 +271,77 @@ export function normalizeSiteLayout(raw?: Partial<SiteLayoutConfig> | null): Sit
         ]
       : [...DEFAULT_LAYOUT_CONFIG.uiCustomization!.cvCardIcons];
 
+  const validSections = new Set<SiteSectionId>([
+    'hero',
+    'about',
+    'cv',
+    'portfolio',
+    'mission',
+    'services',
+    'contact',
+  ]);
+  const safeOrder = Array.isArray(source.sectionOrder)
+    ? source.sectionOrder.filter((id): id is SiteSectionId => validSections.has(id))
+    : [];
+  const safeHidden = Array.isArray(source.hiddenSections)
+    ? source.hiddenSections.filter((id): id is SiteSectionId => validSections.has(id))
+    : [...DEFAULT_LAYOUT_CONFIG.hiddenSections];
+
+  const rawLoader = source.loaderConfig;
+  const loaderSpeed =
+    rawLoader?.speed === 'fast' || rawLoader?.speed === 'cinematic' ? rawLoader.speed : 'normal';
+  const loaderFrequency =
+    rawLoader?.frequency === 'once_per_session' ? 'once_per_session' : 'always';
+
   return {
     ...DEFAULT_LAYOUT_CONFIG,
     ...source,
-    sectionOrder:
-      Array.isArray(source.sectionOrder) && source.sectionOrder.length > 0
-        ? source.sectionOrder
-        : [...DEFAULT_LAYOUT_CONFIG.sectionOrder],
-    hiddenSections: Array.isArray(source.hiddenSections)
-      ? source.hiddenSections
-      : [...DEFAULT_LAYOUT_CONFIG.hiddenSections],
+    brandNameAr:
+      typeof source.brandNameAr === 'string' && source.brandNameAr.trim()
+        ? source.brandNameAr
+        : DEFAULT_LAYOUT_CONFIG.brandNameAr,
+    brandNameEn:
+      typeof source.brandNameEn === 'string' && source.brandNameEn.trim()
+        ? source.brandNameEn
+        : DEFAULT_LAYOUT_CONFIG.brandNameEn,
+    defaultLang: source.defaultLang === 'ar' ? 'ar' : 'en',
+    showCvButton:
+      typeof source.showCvButton === 'boolean'
+        ? source.showCvButton
+        : DEFAULT_LAYOUT_CONFIG.showCvButton,
+    showClientPortalButton:
+      typeof source.showClientPortalButton === 'boolean'
+        ? source.showClientPortalButton
+        : DEFAULT_LAYOUT_CONFIG.showClientPortalButton,
+    sectionOrder: safeOrder.length > 0 ? safeOrder : [...DEFAULT_LAYOUT_CONFIG.sectionOrder],
+    hiddenSections: safeHidden,
     loaderConfig: {
-      ...DEFAULT_LAYOUT_CONFIG.loaderConfig!,
-      ...(source.loaderConfig || {}),
+      enabled:
+        typeof rawLoader?.enabled === 'boolean'
+          ? rawLoader.enabled
+          : DEFAULT_LAYOUT_CONFIG.loaderConfig!.enabled,
+      kickerText:
+        typeof rawLoader?.kickerText === 'string'
+          ? rawLoader.kickerText
+          : DEFAULT_LAYOUT_CONFIG.loaderConfig!.kickerText,
+      showFStop:
+        typeof rawLoader?.showFStop === 'boolean'
+          ? rawLoader.showFStop
+          : DEFAULT_LAYOUT_CONFIG.loaderConfig!.showFStop,
+      speed: loaderSpeed,
+      frequency: loaderFrequency,
     },
     featureSwitches: {
       ...DEFAULT_LAYOUT_CONFIG.featureSwitches!,
-      ...(source.featureSwitches || {}),
+      ...(source.featureSwitches && typeof source.featureSwitches === 'object'
+        ? source.featureSwitches
+        : {}),
     },
     uiCustomization: {
       ...DEFAULT_LAYOUT_CONFIG.uiCustomization!,
-      ...(source.uiCustomization || {}),
+      ...(source.uiCustomization && typeof source.uiCustomization === 'object'
+        ? source.uiCustomization
+        : {}),
       cvCardIcons,
     },
   };

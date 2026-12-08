@@ -32,13 +32,21 @@ export const Navigation: React.FC<NavigationProps> = ({
     ? 'التبديل إلى الوضع النهاري'
     : 'Switch to Light Mode';
 
-  const brandText = currentLang === 'ar' ? layout.brandNameAr : layout.brandNameEn;
+  const rawBrandText = currentLang === 'ar' ? layout.brandNameAr : layout.brandNameEn;
+  const brandText =
+    typeof rawBrandText === 'string' && rawBrandText.trim()
+      ? rawBrandText
+      : currentLang === 'ar'
+      ? 'إنعام عثمان'
+      : 'ENAAM OSMAN';
   const brandParts = brandText.trim().split(/\s+/);
   const firstWord = brandParts[0] || (currentLang === 'ar' ? 'إنعام' : 'ENAAM');
   const restWords = brandParts.slice(1).join(' ');
 
-  const isSectionVisible = (id: SiteSectionId) => !layout.hiddenSections.includes(id);
-  const waDigits = (seo.whatsappNumber || '249117789498').replace(/[^\d]/g, '');
+  const hiddenSections = Array.isArray(layout.hiddenSections) ? layout.hiddenSections : [];
+  const isSectionVisible = (id: SiteSectionId) => !hiddenSections.includes(id);
+  const rawWhatsapp = typeof seo.whatsappNumber === 'string' ? seo.whatsappNumber : '249117789498';
+  const waDigits = (rawWhatsapp || '249117789498').replace(/[^\d]/g, '');
 
   useEffect(() => {
     const handleScroll = () => {

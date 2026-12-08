@@ -49,6 +49,18 @@ export const Loader: React.FC<LoaderProps> = ({ currentLang }) => {
   const [parting, setParting] = useState(false);
   const [unmounted, setUnmounted] = useState(false);
   const skippedRef = useRef(false);
+  const exitTimerRef = useRef<number | null>(null);
+  const failsafeTimerRef = useRef<number | null>(null);
+  const activeRunStartedRef = useRef(false);
+  const seenBeforeMountRef = useRef<boolean | null>(null);
+  if (seenBeforeMountRef.current === null) {
+    try {
+      seenBeforeMountRef.current =
+        typeof window !== 'undefined' && sessionStorage.getItem(INTRO_SEEN_KEY) === '1';
+    } catch {
+      seenBeforeMountRef.current = false;
+    }
+  }
 
   const activeLang: Language =
     currentLang || (typeof document !== 'undefined' && document.documentElement.lang === 'ar' ? 'ar' : 'en');
@@ -56,16 +68,26 @@ export const Loader: React.FC<LoaderProps> = ({ currentLang }) => {
 
   const loaderCfg = layout.loaderConfig;
   const isLoaderEnabled = loaderCfg?.enabled !== false;
-  const loaderKickerText = (loaderCfg?.kickerText ?? '35MM').trim();
+  const rawKicker = typeof loaderCfg?.kickerText === 'string' ? loaderCfg.kickerText : '35MM';
+  const loaderKickerText = rawKicker.trim();
   const showFStop = loaderCfg?.showFStop !== false;
-  const loaderSpeed = loaderCfg?.speed || 'normal';
-  const loaderFrequency = loaderCfg?.frequency || 'always';
+  const loaderSpeed =
+    loaderCfg?.speed === 'fast' || loaderCfg?.speed === 'cinematic' ? loaderCfg.speed : 'normal';
+  const loaderFrequency =
+    loaderCfg?.frequency === 'once_per_session' ? 'once_per_session' : 'always';
+  const isHoldPreview =
+    typeof window !== 'undefined' && window.location.search.includes('intro=hold');
 
-  const brandDisplay =
-    activeLang === 'ar'
-      ? layout.brandNameAr || 'إنعام علي عثمان'
-      : (layout.brandNameEn || 'ENAAM ALI OSMAN').toUpperCase();
+  const safeBrandAr =
+    typeof layout.brandNameAr === 'string' && layout.brandNameAr.trim()
+      ? layout.brandNameAr
+      : 'إنعام علي عثمان';
+  const safeBrandEn =
+    typeof layout.brandNameEn === 'string' && layout.brandNameEn.trim()
+      ? layout.brandNameEn
+      : 'ENAAM ALI OSMAN';
 
+  const brandDisplay = activeLang === 'ar' ? safeBrandAr : safeBrandEn.toUpperCase();
   const subtitleDisplay = t.loader_subtitle;
 
   const triggerExit = useCallback(() => {
@@ -75,8 +97,35 @@ export const Loader: React.FC<LoaderProps> = ({ currentLang }) => {
     setProgress(100);
     setLocked(true);
     setParting(true);
-    window.setTimeout(() => setUnmounted(true), 760);
+    if (exitTimerRef.current !== null) {
+      window.clearTimeout(exitTimerRef.current);
+    }
+    exitTimerRef.current = window.setTimeout(() => {
+      setUnmounted(true);
+    }, 760);
   }, []);
+
+  useEffect(() => {
+    return () => {
+      if (exitTimerRef.current !== null) {
+        window.clearTimeout(exitTimerRef.current);
+      }
+      if (failsafeTimerRef.current !== null) {
+        window.clearTimeout(failsafeTimerRef.current);
+      }
+    };
+  }, []);
+
+  // Independent hard failsafe so a throttled tab or interrupted timer can never trap the visitor behind the curtain
+  useEffect(() => {
+    if (!isLoaderEnabled || isHoldPreview || unmounted) return;
+    if (failsafeTimerRef.current !== null) return;
+
+    failsafeTimerRef.current = window.setTimeout(() => {
+      failsafeTimerRef.current = null;
+      triggerExit();
+    }, 4600);
+  }, [isLoaderEnabled, isHoldPreview, unmounted, triggerExit]);
 
   useEffect(() => {
     if (!isLoaderEnabled) {
@@ -84,19 +133,19 @@ export const Loader: React.FC<LoaderProps> = ({ currentLang }) => {
       return;
     }
 
-    const seenInSession = (() => {
-      try {
-        return sessionStorage.getItem(INTRO_SEEN_KEY) === '1';
-      } catch {
-        return false;
-      }
-    })();
-
-    const isHoldPreview =
-      typeof window !== 'undefined' && window.location.search.includes('intro=hold');
+    const seenInSession = seenBeforeMountRef.current === true;
 
     if (loaderFrequency === 'once_per_session' && seenInSession && !isHoldPreview) {
-      setUnmounted(true);
+      if (activeRunStartedRef.current) {
+        triggerExit();
+      } else {
+        setUnmounted(true);
+      }
+      return;
+    }
+
+    // Do not tear down or restart an in-flight curtain sequence when Firestore syncs layout config
+    if (activeRunStartedRef.current || skippedRef.current) {
       return;
     }
 
@@ -117,6 +166,7 @@ export const Loader: React.FC<LoaderProps> = ({ currentLang }) => {
       return () => window.clearTimeout(pinTimer);
     }
 
+    activeRunStartedRef.current = true;
     let cancelled = false;
     let rafId = 0;
     let fontStartTimer: number | undefined;
@@ -124,7 +174,7 @@ export const Loader: React.FC<LoaderProps> = ({ currentLang }) => {
     let unmountTimer: number | undefined;
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
         triggerExit();
       }
     };
@@ -202,7 +252,7 @@ export const Loader: React.FC<LoaderProps> = ({ currentLang }) => {
       if (unmountTimer) window.clearTimeout(unmountTimer);
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [triggerExit, isLoaderEnabled, loaderFrequency, loaderSpeed]);
+  }, [triggerExit, isLoaderEnabled, loaderFrequency, loaderSpeed, isHoldPreview]);
 
   if (!isLoaderEnabled || unmounted) return null;
 
@@ -228,6 +278,9 @@ export const Loader: React.FC<LoaderProps> = ({ currentLang }) => {
       }`}
       id="loader"
       aria-hidden={parting}
+      onClick={!isHoldPreview && !parting ? triggerExit : undefined}
+      style={!isHoldPreview && !parting ? { cursor: 'pointer' } : undefined}
+      title={!isHoldPreview ? (activeLang === 'ar' ? 'انقر للمتابعة' : 'Tap to continue') : undefined}
     >
       <div className="loader-shutter-blade loader-shutter-top" aria-hidden="true" />
       <div className="loader-shutter-blade loader-shutter-bottom" aria-hidden="true" />
