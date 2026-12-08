@@ -28,8 +28,10 @@
 .lightbox-info {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
 }
 
 .lightbox-series-tag {
@@ -43,6 +45,9 @@
   border: 1px solid rgba(226, 177, 112, 0.32);
   font-weight: 600;
   white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .lightbox-series-title {

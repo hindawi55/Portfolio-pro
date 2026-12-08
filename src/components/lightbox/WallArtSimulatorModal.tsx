@@ -66,11 +66,6 @@ export const WallArtSimulatorModal: React.FC<WallArtSimulatorModalProps> = ({
             <i className="fas fa-couch text-gold"></i>
             <div className="wallart-title-block">
               <h4>{t.wallart_title}</h4>
-              <span className="wallart-modal-sub">
-                {currentLang === 'ar'
-                  ? 'محاكاة المعاينة الجدارية في صالة عرض متحفية راقية'
-                  : 'Curated Gallery Wall Simulation'}
-              </span>
             </div>
           </div>
 
@@ -159,7 +154,7 @@ export const WallArtSimulatorModal: React.FC<WallArtSimulatorModalProps> = ({
             <span className="control-label">
               {currentLang === 'ar' ? 'نوع الإطار المتحفي:' : 'Frame Material:'}
             </span>
-            <div className="control-btn-pills">
+            <div className="control-btn-pills pills-frames">
               <button
                 type="button"
                 className={`pill-btn ${frameType === 'black' ? 'active' : ''}`}
@@ -191,7 +186,7 @@ export const WallArtSimulatorModal: React.FC<WallArtSimulatorModalProps> = ({
             <span className="control-label">
               {currentLang === 'ar' ? 'المقاس الفني:' : 'Print Dimension:'}
             </span>
-            <div className="control-btn-pills">
+            <div className="control-btn-pills pills-sizes">
               <button
                 type="button"
                 className={`pill-btn ${frameSize === 'small' ? 'active' : ''}`}
@@ -217,9 +212,23 @@ export const WallArtSimulatorModal: React.FC<WallArtSimulatorModalProps> = ({
             target="_blank"
             rel="noopener noreferrer"
             className="btn-wallart-order"
+            aria-label={`${t.wallart_order_btn} — ${activeSizeLabel} · ${activeFrameLabel}`}
           >
-            <i className="fab fa-whatsapp"></i>
-            <span>{t.wallart_order_btn}</span>
+            <span className="wallart-cta-badge" aria-hidden="true">
+              <i className="fab fa-whatsapp"></i>
+            </span>
+            <span className="wallart-cta-text">{t.wallart_order_btn}</span>
+            <span className="wallart-cta-meta">
+              <span className="wallart-cta-spec">
+                {frameSize === 'small' ? 'A2' : '70×100'} · {activeFrameLabel}
+              </span>
+              <i
+                className={`fas ${
+                  currentLang === 'ar' ? 'fa-arrow-left' : 'fa-arrow-right'
+                } wallart-cta-arrow`}
+                aria-hidden="true"
+              ></i>
+            </span>
           </a>
         </div>
       </div>

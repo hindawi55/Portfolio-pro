@@ -237,15 +237,6 @@ export const CinemaLightbox: React.FC<CinemaLightboxProps> = ({
           />
         </div>
 
-        {allowExif && showExif && (
-          <LightboxExifDrawer
-            currentLang={currentLang}
-            photo={currentPhoto}
-            photoLocation={photoLocation}
-            onClose={() => setShowExif(false)}
-          />
-        )}
-
         <button
           type="button"
           className="lightbox-nav-btn lightbox-next"
@@ -328,6 +319,15 @@ export const CinemaLightbox: React.FC<CinemaLightboxProps> = ({
           </div>
         </div>
       </div>
+
+      {allowExif && showExif && (
+        <LightboxExifDrawer
+          currentLang={currentLang}
+          photo={currentPhoto}
+          photoLocation={photoLocation}
+          onClose={() => setShowExif(false)}
+        />
+      )}
 
       {showWallArt && (
         <WallArtSimulatorModal

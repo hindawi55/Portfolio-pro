@@ -211,14 +211,14 @@
    EXIF DRAWER (LUXE PRO BOTTOM SHEET & DESKTOP PANEL)
    ======================================================== */
 .lightbox-exif-backdrop {
-  position: absolute;
+  position: fixed;
   inset: 0;
   pointer-events: none;
-  z-index: 60;
+  z-index: 10150;
   display: flex;
   align-items: flex-end;
   justify-content: flex-start;
-  padding: 24px 30px 90px;
+  padding: 24px 30px 96px;
 }
 
 .lightbox-exif-drawer {
@@ -227,8 +227,11 @@
   border: 1px solid rgba(226, 177, 112, 0.35);
   border-radius: 16px;
   padding: 18px 22px;
-  width: 380px;
+  width: 390px;
   max-width: 90vw;
+  max-height: calc(100dvh - 140px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
@@ -272,8 +275,9 @@
 }
 
 .exif-close {
-  width: 30px;
-  height: 30px;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid var(--border);
@@ -283,6 +287,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   transition: all 0.2s ease;
 }
 
@@ -301,7 +306,7 @@
 .exif-item {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   gap: 14px;
   font-size: 0.85rem;
   padding: 2px 0;
@@ -313,6 +318,7 @@
   align-items: center;
   gap: 8px;
   font-size: 0.82rem;
+  flex-shrink: 0;
 }
 
 .exif-label i {
@@ -327,6 +333,24 @@
   font-weight: 600;
   text-align: end;
   font-size: 0.85rem;
+  min-width: 0;
+  word-break: break-word;
+}
+
+.exif-item.exif-item-fullwidth {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding-top: 10px;
+  margin-top: 2px;
+  border-top: 1px solid rgba(226, 177, 112, 0.16);
+}
+
+.exif-item.exif-item-fullwidth .exif-context-note {
+  text-align: start;
+  line-height: 1.6;
+  font-weight: 500;
+  font-size: 0.82rem;
 }
 
 /* Wall Art Simulator Modal (Scroll-Safe & Protected Architecture) */
@@ -629,34 +653,49 @@
 }
 
 .control-btn-pills {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
+  display: inline-grid;
+  grid-auto-flow: column;
+  align-items: stretch;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 13px;
+  background: rgba(22, 26, 35, 0.92);
+  border: 1px solid rgba(226, 177, 112, 0.22);
+}
+
+.control-btn-pills.pills-frames {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.control-btn-pills.pills-sizes {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .pill-btn {
-  background: rgba(22, 26, 35, 0.8);
-  border: 1px solid var(--border);
+  background: transparent;
+  border: 1px solid transparent;
   color: var(--text-secondary);
-  border-radius: 10px;
-  padding: 8px 16px;
+  border-radius: 9px;
+  padding: 6px 12px;
   font-family: 'Cairo', sans-serif;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  transition: all 0.25s ease;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  min-width: 0;
+  transition: all 0.22s ease;
   white-space: nowrap;
 }
 
 .pill-btn.active {
-  border-color: var(--accent);
+  border-color: rgba(var(--accent-rgb), 0.48);
   color: var(--accent);
-  background: rgba(226, 177, 112, 0.15);
-  box-shadow: 0 0 14px rgba(226, 177, 112, 0.2);
+  background: rgba(226, 177, 112, 0.16);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
 }
 
 .dot {
@@ -685,27 +724,88 @@
 
 .btn-wallart-order {
   width: 100%;
-  max-width: 460px;
-  min-height: 48px;
-  background: #25D366;
-  color: #fff;
+  max-width: 520px;
+  min-height: 52px;
+  padding-block: 6px;
+  padding-inline: 8px 12px;
+  background: linear-gradient(135deg, #0d161b 0%, #0f241f 100%);
+  color: #f8fafc;
+  border: 1px solid rgba(37, 211, 102, 0.42);
   font-family: 'Cairo', sans-serif;
   font-size: 0.92rem;
   font-weight: 700;
-  border-radius: 10px;
+  border-radius: 14px;
   text-decoration: none;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
   gap: 10px;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 18px rgba(37, 211, 102, 0.35);
+  transition: transform 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .btn-wallart-order:hover {
-  background: #1ebc59;
+  border-color: #25d366;
   transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(37, 211, 102, 0.45);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(37, 211, 102, 0.24);
+}
+
+.wallart-cta-badge {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  box-shadow: 0 4px 12px rgba(37, 211, 102, 0.38);
+  flex-shrink: 0;
+}
+
+.wallart-cta-text {
+  color: #ffffff;
+  white-space: nowrap;
+  letter-spacing: 0.01em;
+}
+
+.wallart-cta-meta {
+  margin-inline-start: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.wallart-cta-spec {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #cbd5e1;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 4px 10px;
+  border-radius: 8px;
+  white-space: nowrap;
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wallart-cta-arrow {
+  font-size: 0.85rem;
+  color: #4ade80;
+  flex-shrink: 0;
+  transition: transform 0.22s ease;
+}
+
+.btn-wallart-order:hover .wallart-cta-arrow {
+  transform: translateX(3px);
+}
+
+body[dir="rtl"] .btn-wallart-order:hover .wallart-cta-arrow {
+  transform: translateX(-3px);
 }
 
 /* ========================================================
@@ -906,22 +1006,222 @@
   color: #475569;
 }
 
+.wallart-modal-backdrop[data-modal-theme="light"] .control-btn-pills {
+  background: #ebe5da;
+  border-color: #dcd3c4;
+}
+
 .wallart-modal-backdrop[data-modal-theme="light"] .pill-btn {
-  background: #ffffff;
-  border-color: #dfd7ca;
-  color: #334155;
+  background: transparent;
+  border-color: transparent;
+  color: #475569;
 }
 
 .wallart-modal-backdrop[data-modal-theme="light"] .pill-btn.active {
-  border-color: var(--accent);
+  border-color: rgba(var(--accent-rgb), 0.42);
   color: var(--accent);
-  background: rgba(var(--accent-rgb), 0.1);
-  box-shadow: 0 2px 10px rgba(var(--accent-rgb), 0.14);
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
 }
 
 .wallart-modal-backdrop[data-modal-theme="light"] .wallart-action-footer {
   background: rgba(255, 255, 255, 0.98);
   border-top-color: #e5dfd3;
+}
+
+.wallart-modal-backdrop[data-modal-theme="light"] .btn-wallart-order {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  border-color: rgba(var(--accent-rgb), 0.38);
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.22);
+}
+
+.wallart-modal-backdrop[data-modal-theme="light"] .btn-wallart-order:hover {
+  border-color: #25d366;
+  box-shadow: 0 14px 30px rgba(15, 23, 42, 0.28);
+}
+
+.lightbox[data-modal-theme="light"] .exif-item.exif-item-fullwidth {
+  border-top-color: #e2e8f0;
+}
+
+/* Mobile Responsive Guarantees (Maintained after desktop rules to preserve cascade) */
+@media (max-width: 768px) {
+  .lightbox-exif-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.56);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 10150;
+    pointer-events: auto;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0;
+    animation: fadeIn 0.22s ease;
+  }
+
+  .lightbox[data-modal-theme="light"] .lightbox-exif-backdrop {
+    background: rgba(15, 23, 42, 0.22);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+  }
+
+  .lightbox-exif-drawer {
+    width: 100%;
+    max-width: 100%;
+    max-height: 82dvh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    border-top-left-radius: 22px;
+    border-top-right-radius: 22px;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    border: none;
+    border-top: 1px solid rgba(226, 177, 112, 0.4);
+    padding: 12px 18px calc(22px + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.85);
+    animation: sheetSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .exif-item {
+    gap: 10px;
+  }
+
+  .exif-value {
+    font-size: 0.79rem;
+  }
+
+  .exif-drag-bar {
+    display: block;
+    width: 44px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 2px;
+    margin: 0 auto 12px;
+  }
+
+  .exif-close {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+  }
+
+  .wallart-modal-backdrop {
+    padding: 10px 8px;
+  }
+
+  .wallart-modal {
+    border-radius: 18px;
+  }
+
+  .wallart-modal-header {
+    padding: 10px 14px;
+    gap: 10px;
+  }
+
+  .wallart-title-block h4 {
+    font-size: 0.94rem;
+  }
+
+  .wallart-stage-viewport {
+    min-height: 270px;
+    padding: 24px 14px 20px;
+  }
+
+  .wallart-spec-plaque {
+    padding: 5px 12px;
+    font-size: 0.72rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .wallart-controls-bar {
+    padding: 12px 14px;
+    gap: 10px;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .wallart-control-group {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  .control-label {
+    font-size: 0.78rem;
+  }
+
+  .control-btn-pills {
+    width: 100%;
+    display: grid;
+    gap: 3px;
+    padding: 3px;
+  }
+
+  .pill-btn {
+    min-height: 44px;
+    padding: 4px 6px;
+    font-size: clamp(0.68rem, 2.75vw, 0.78rem);
+    gap: 5px;
+  }
+
+  .pill-btn span:not(.dot) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    flex-shrink: 0;
+  }
+
+  .wallart-action-footer {
+    padding: 10px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .btn-wallart-order {
+    min-height: 48px;
+    font-size: 0.86rem;
+    padding-block: 5px;
+    padding-inline: 6px 10px;
+    gap: 8px;
+  }
+
+  .wallart-cta-badge {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    font-size: 1.12rem;
+  }
+
+  .wallart-cta-spec {
+    max-width: 104px;
+    font-size: 0.69rem;
+    padding: 3px 8px;
+  }
+}
+
+@media (max-width: 360px) {
+  .wallart-cta-spec {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .wallart-lighting-toggle {
+    width: 44px;
+    min-width: 44px;
+    padding-inline: 0;
+  }
+
+  .wallart-lighting-toggle span {
+    display: none;
+  }
 }
 
 
