@@ -54,6 +54,13 @@ export const Loader: React.FC<LoaderProps> = ({ currentLang }) => {
     currentLang || (typeof document !== 'undefined' && document.documentElement.lang === 'ar' ? 'ar' : 'en');
   const t = getTranslation(activeLang);
 
+  const loaderCfg = layout.loaderConfig;
+  const isLoaderEnabled = loaderCfg?.enabled !== false;
+  const loaderKickerText = (loaderCfg?.kickerText ?? '35MM').trim();
+  const showFStop = loaderCfg?.showFStop !== false;
+  const loaderSpeed = loaderCfg?.speed || 'normal';
+  const loaderFrequency = loaderCfg?.frequency || 'always';
+
   const brandDisplay =
     activeLang === 'ar'
       ? layout.brandNameAr || 'إنعام علي عثمان'
@@ -72,6 +79,27 @@ export const Loader: React.FC<LoaderProps> = ({ currentLang }) => {
   }, []);
 
   useEffect(() => {
+    if (!isLoaderEnabled) {
+      setUnmounted(true);
+      return;
+    }
+
+    const seenInSession = (() => {
+      try {
+        return sessionStorage.getItem(INTRO_SEEN_KEY) === '1';
+      } catch {
+        return false;
+      }
+    })();
+
+    const isHoldPreview =
+      typeof window !== 'undefined' && window.location.search.includes('intro=hold');
+
+    if (loaderFrequency === 'once_per_session' && seenInSession && !isHoldPreview) {
+      setUnmounted(true);
+      return;
+    }
+
     const prefersReducedMotion =
       typeof window !== 'undefined' &&
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -79,9 +107,6 @@ export const Loader: React.FC<LoaderProps> = ({ currentLang }) => {
     const isDirectPinLink =
       typeof window !== 'undefined' &&
       (window.location.search.includes('pin=') || window.location.hash.includes('pin='));
-
-    const isHoldPreview =
-      typeof window !== 'undefined' && window.location.search.includes('intro=hold');
 
     if (isDirectPinLink) {
       markIntroSeenInSession();
@@ -105,42 +130,24 @@ export const Loader: React.FC<LoaderProps> = ({ currentLang }) => {
     };
     window.addEventListener('keydown', handleKeyDown);
 
-    const seenInSession = (() => {
-      try {
-        return sessionStorage.getItem(INTRO_SEEN_KEY) === '1';
-      } catch {
-        return false;
-      }
-    })();
+    // Timing calibrated by Admin speed selector: fast | normal | cinematic
+    const speedTable = {
+      fast: { first: 950, repeat: 520, dwellFirst: 180, dwellRepeat: 120, exit: 480 },
+      normal: { first: 1950, repeat: 1150, dwellFirst: 350, dwellRepeat: 200, exit: 680 },
+      cinematic: { first: 2900, repeat: 1650, dwellFirst: 520, dwellRepeat: 280, exit: 760 },
+    }[loaderSpeed];
 
-    // Accessible reduced-motion mode: static clear frame with calm fade (unless ?intro=hold)
-    if (prefersReducedMotion) {
-      setProgress(100);
-      setLocked(true);
-      if (!isHoldPreview) {
-        const reducedHoldMs = seenInSession ? 650 : 1100;
-        lockTimer = window.setTimeout(() => {
-          if (cancelled || skippedRef.current) return;
-          markIntroSeenInSession();
-          setParting(true);
-          unmountTimer = window.setTimeout(() => {
-            if (!cancelled) setUnmounted(true);
-          }, 420);
-        }, reducedHoldMs);
-      }
-
-      return () => {
-        cancelled = true;
-        if (lockTimer) window.clearTimeout(lockTimer);
-        if (unmountTimer) window.clearTimeout(unmountTimer);
-        window.removeEventListener('keydown', handleKeyDown);
-      };
-    }
-
-    // Global production timing: 3.0s first visit (1.95s iris + 0.35s hold + 0.70s exit), 2.0s repeat visit
-    const calibrationMs = seenInSession ? 1150 : 1950;
-    const holdDwellMs = seenInSession ? 200 : 350;
-    const curtainExitMs = seenInSession ? 650 : 700;
+    const calibrationMs = prefersReducedMotion
+      ? 240
+      : seenInSession
+      ? speedTable.repeat
+      : speedTable.first;
+    const holdDwellMs = prefersReducedMotion
+      ? 80
+      : seenInSession
+      ? speedTable.dwellRepeat
+      : speedTable.dwellFirst;
+    const curtainExitMs = prefersReducedMotion ? 220 : speedTable.exit;
 
     const runSequence = () => {
       if (cancelled || skippedRef.current) return;
@@ -195,9 +202,9 @@ export const Loader: React.FC<LoaderProps> = ({ currentLang }) => {
       if (unmountTimer) window.clearTimeout(unmountTimer);
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [triggerExit]);
+  }, [triggerExit, isLoaderEnabled, loaderFrequency, loaderSpeed]);
 
-  if (unmounted) return null;
+  if (!isLoaderEnabled || unmounted) return null;
 
   const pctStr = `${String(progress).padStart(3, '0')}%`;
   const fStop = resolveFStopLabel(progress);
@@ -286,11 +293,13 @@ export const Loader: React.FC<LoaderProps> = ({ currentLang }) => {
       </div>
 
       <div className="loader-core">
-        <div className="loader-kicker" dir="ltr">
-          <span>35MM</span>
-          <span className="loader-kicker-dot">·</span>
-          <span className="loader-kicker-fstop">{fStop}</span>
-        </div>
+        {(loaderKickerText || showFStop) && (
+          <div className="loader-kicker" dir="ltr">
+            {loaderKickerText && <span>{loaderKickerText}</span>}
+            {loaderKickerText && showFStop && <span className="loader-kicker-dot">·</span>}
+            {showFStop && <span className="loader-kicker-fstop">{fStop}</span>}
+          </div>
+        )}
 
         <div
           className="loader-text"

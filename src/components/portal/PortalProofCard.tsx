@@ -42,8 +42,10 @@ export const PortalProofCard: React.FC<PortalProofCardProps> = ({
   onSaveNote,
   onDownloadSingle,
 }) => {
-  const { getTranslation } = useSiteCMS();
+  const { getTranslation, layout } = useSiteCMS();
   const t = getTranslation(currentLang);
+  const showWallArt = layout.featureSwitches?.showWallArtSimulator !== false;
+  const showExif = layout.featureSwitches?.showExifMetadata !== false;
   const photoUrl = getPhotoUrl(photo.folder, photo.file);
   const downloadTargetUrl = photo.masterUrl?.trim() || photoUrl;
   const title = currentLang === 'ar' ? photo.titleAr : photo.titleEn;
@@ -94,25 +96,29 @@ export const PortalProofCard: React.FC<PortalProofCardProps> = ({
 
       {/* Dedicated Proof Action Toolbar */}
       <div className="proof-card-actions" onClick={(e) => e.stopPropagation()}>
-        <button
-          type="button"
-          className="proof-action-btn"
-          onClick={() => onOpenLightbox(photoIndex, 'wallart')}
-          title={t.portal_view_wallart}
-        >
-          <i className="fas fa-couch"></i>
-          <span>{currentLang === 'ar' ? 'جدارية' : 'Wall Art'}</span>
-        </button>
+        {showWallArt && (
+          <button
+            type="button"
+            className="proof-action-btn"
+            onClick={() => onOpenLightbox(photoIndex, 'wallart')}
+            title={t.portal_view_wallart}
+          >
+            <i className="fas fa-couch"></i>
+            <span>{currentLang === 'ar' ? 'جدارية' : 'Wall Art'}</span>
+          </button>
+        )}
 
-        <button
-          type="button"
-          className="proof-action-btn"
-          onClick={() => onOpenLightbox(photoIndex, 'exif')}
-          title={t.portal_view_exif}
-        >
-          <i className="fas fa-camera"></i>
-          <span>EXIF</span>
-        </button>
+        {showExif && (
+          <button
+            type="button"
+            className="proof-action-btn"
+            onClick={() => onOpenLightbox(photoIndex, 'exif')}
+            title={t.portal_view_exif}
+          >
+            <i className="fas fa-camera"></i>
+            <span>EXIF</span>
+          </button>
+        )}
 
         <button
           type="button"

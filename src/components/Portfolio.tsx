@@ -26,8 +26,11 @@ export const Portfolio: React.FC<PortfolioProps> = ({
   const [canScrollFiltersMore, setCanScrollFiltersMore] = useState(false);
   const filterRef = useRef<HTMLDivElement>(null);
   const handledDeepLinkRef = useRef<string | null>(null);
-  const { portfolioSeries, catalog, getTranslation } = useSiteCMS();
+  const { portfolioSeries, catalog, layout, getTranslation } = useSiteCMS();
   const t = getTranslation(currentLang);
+  const showWallArt = layout.featureSwitches?.showWallArtSimulator !== false;
+  const showExif = layout.featureSwitches?.showExifMetadata !== false;
+  const showShare = layout.featureSwitches?.showPortfolioShareBtn !== false;
 
   const visibleCategories = useMemo(
     () => (catalog.portfolioCategories || []).filter((cat) => cat.visible !== false),
@@ -309,54 +312,63 @@ export const Portfolio: React.FC<PortfolioProps> = ({
                   {/* Dedicated Pro Photo Action Toolbar */}
                   <div className="series-photo-actionbar" onClick={(e) => e.stopPropagation()}>
                     <div className="photo-action-capsule">
-                      <button
-                        type="button"
-                        className="actionbar-btn btn-tool-wallart"
-                        onClick={() => onOpenLightbox(series, currentIndex, 'wallart')}
-                        title={
-                          currentLang === 'ar'
-                            ? 'معاينة كلوحة جدارية في صالة معيشة فاخرة'
-                            : 'Preview as framed wall art'
-                        }
-                      >
-                        <i className="fas fa-couch"></i>
-                        <span>{t.portfolio_wallart_btn}</span>
-                      </button>
+                      {showWallArt && (
+                        <>
+                          <button
+                            type="button"
+                            className="actionbar-btn btn-tool-wallart"
+                            onClick={() => onOpenLightbox(series, currentIndex, 'wallart')}
+                            title={
+                              currentLang === 'ar'
+                                ? 'معاينة كلوحة جدارية في صالة معيشة فاخرة'
+                                : 'Preview as framed wall art'
+                            }
+                          >
+                            <i className="fas fa-couch"></i>
+                            <span>{t.portfolio_wallart_btn}</span>
+                          </button>
+                          <div className="actionbar-divider"></div>
+                        </>
+                      )}
 
-                      <div className="actionbar-divider"></div>
+                      {showExif && (
+                        <>
+                          <button
+                            type="button"
+                            className={`actionbar-btn btn-tool-exif ${
+                              inlineExifSeriesId === series.id ? 'active' : ''
+                            }`}
+                            onClick={() =>
+                              setInlineExifSeriesId((prev) => (prev === series.id ? null : series.id))
+                            }
+                            title={
+                              currentLang === 'ar'
+                                ? 'بيانات الكاميرا والعدسة EXIF (عرض فوري)'
+                                : 'Toggle camera EXIF metadata'
+                            }
+                            aria-expanded={inlineExifSeriesId === series.id}
+                          >
+                            <i className="fas fa-camera"></i>
+                            <span>{t.portfolio_exif_btn}</span>
+                          </button>
+                          <div className="actionbar-divider"></div>
+                        </>
+                      )}
 
-                      <button
-                        type="button"
-                        className={`actionbar-btn btn-tool-exif ${
-                          inlineExifSeriesId === series.id ? 'active' : ''
-                        }`}
-                        onClick={() =>
-                          setInlineExifSeriesId((prev) => (prev === series.id ? null : series.id))
-                        }
-                        title={
-                          currentLang === 'ar'
-                            ? 'بيانات الكاميرا والعدسة EXIF (عرض فوري)'
-                            : 'Toggle camera EXIF metadata'
-                        }
-                        aria-expanded={inlineExifSeriesId === series.id}
-                      >
-                        <i className="fas fa-camera"></i>
-                        <span>{t.portfolio_exif_btn}</span>
-                      </button>
-
-                      <div className="actionbar-divider"></div>
-
-                      <button
-                        type="button"
-                        className="actionbar-btn actionbar-btn-icon btn-tool-share"
-                        onClick={() => void handleShareSeries(series, currentIndex)}
-                        title={t.portfolio_share_btn}
-                        aria-label={t.portfolio_share_btn}
-                      >
-                        <i className="fas fa-share-alt" aria-hidden="true"></i>
-                      </button>
-
-                      <div className="actionbar-divider"></div>
+                      {showShare && (
+                        <>
+                          <button
+                            type="button"
+                            className="actionbar-btn actionbar-btn-icon btn-tool-share"
+                            onClick={() => void handleShareSeries(series, currentIndex)}
+                            title={t.portfolio_share_btn}
+                            aria-label={t.portfolio_share_btn}
+                          >
+                            <i className="fas fa-share-alt" aria-hidden="true"></i>
+                          </button>
+                          <div className="actionbar-divider"></div>
+                        </>
+                      )}
 
                       <button
                         type="button"
@@ -373,7 +385,7 @@ export const Portfolio: React.FC<PortfolioProps> = ({
               )}
 
               {/* Inline Collapsible Technical EXIF Panel */}
-              {currentPhoto && inlineExifSeriesId === series.id && (
+              {currentPhoto && showExif && inlineExifSeriesId === series.id && (
                 <div className="series-inline-exif-drawer" role="region" aria-label="Camera EXIF">
                   <div className="inline-exif-header">
                     <div className="inline-exif-title">

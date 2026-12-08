@@ -1,8 +1,24 @@
 /**
- * Harmonized Design System Presets
- * Provides museum-grade 60-30-10 color palettes, bilingual typography pairings,
- * and safe vertical rhythm scales for the unified Design Tokens & Admin Studio Engine.
+ * Harmonized Design System Presets & Blueprint Schema
+ * Provides 10 museum-grade 60-30-10 color palettes, bilingual font library,
+ * smart pairing presets, and geometric px typography/spacing blueprint types.
  */
+
+export type ThemeSurfaceTokens = {
+  primary: string;
+  secondary: string;
+  bgDark: string;
+  bgCard: string;
+  bgElevated: string;
+  accent: string;
+  accentLight: string;
+  accentRgb: string;
+  textPrimary: string;
+  textSecondary: string;
+  textMuted: string;
+  border: string;
+  gradient1: string;
+};
 
 export interface ColorPalettePreset {
   id: string;
@@ -10,21 +26,39 @@ export interface ColorPalettePreset {
   nameEn: string;
   mode: 'dark' | 'light';
   swatches: [string, string, string];
-  tokens: {
-    primary: string;
-    secondary: string;
-    bgDark: string;
-    bgCard: string;
-    bgElevated: string;
-    accent: string;
-    accentLight: string;
-    accentRgb: string;
-    textPrimary: string;
-    textSecondary: string;
-    textMuted: string;
-    border: string;
-    gradient1: string;
-  };
+  tokens: ThemeSurfaceTokens;
+}
+
+export type HarmonyStrategy = 'analogous' | 'complementary' | 'monochromatic';
+
+export interface CustomPaletteConfig {
+  seedHex: string;
+  mode: 'dark' | 'light';
+  harmony: HarmonyStrategy;
+  swatches: [string, string, string];
+  tokens: ThemeSurfaceTokens;
+}
+
+export type FontPersonality = 'editorial' | 'geometric' | 'classic' | 'modern';
+
+export interface FontCatalogEntry {
+  id: string;
+  name: string;
+  nameAr: string;
+  lang: 'ar' | 'en';
+  personality: FontPersonality;
+  role: 'display' | 'body' | 'both';
+  cssFamily: string;
+  googleQuery: string;
+  recommendedPartners: string[];
+  crossLangPartners: string[];
+}
+
+export interface CustomFontSelection {
+  displayAr: string;
+  bodyAr: string;
+  displayEn: string;
+  bodyEn: string;
 }
 
 export interface TypographyPairingPreset {
@@ -56,11 +90,32 @@ export interface RhythmPreset {
   };
 }
 
+export type BlueprintRatioId = 'major-third' | 'perfect-fourth' | 'golden-ratio' | 'custom';
+
+export interface GeometricBlueprint {
+  enabled: boolean;
+  ratioId: BlueprintRatioId;
+  heroDisplayPx: number;
+  sectionHeadingPx: number;
+  cardHeadingPx: number;
+  bodyPx: number;
+  captionPx: number;
+  headingToBodyPx: number;
+  paragraphGapPx: number;
+  cardPaddingPx: number;
+  sectionBlockPx: number;
+  leadingAr: number;
+  leadingEn: number;
+}
+
 export interface SiteThemeConfig {
   paletteId: string;
   typographyId: string;
   rhythmId: 'compact' | 'balanced' | 'airy';
   customAccent?: string;
+  customPalette?: CustomPaletteConfig;
+  customFonts?: CustomFontSelection;
+  blueprint?: GeometricBlueprint;
 }
 
 export const COLOR_PALETTE_PRESETS: ColorPalettePreset[] = [
@@ -153,6 +208,50 @@ export const COLOR_PALETTE_PRESETS: ColorPalettePreset[] = [
     },
   },
   {
+    id: 'burgundy-velvet',
+    nameAr: 'الخمري المخملي والذهب الوردي',
+    nameEn: 'Velvet Burgundy & Rose Gold',
+    mode: 'dark',
+    swatches: ['#12080c', '#211017', '#e5a49c'],
+    tokens: {
+      primary: '#170a0f',
+      secondary: '#211017',
+      bgDark: '#12080c',
+      bgCard: '#1b0d13',
+      bgElevated: '#28141d',
+      accent: '#e5a49c',
+      accentLight: '#f6cbc5',
+      accentRgb: '229, 164, 156',
+      textPrimary: '#fdf7f7',
+      textSecondary: '#dfd0d2',
+      textMuted: '#a68c91',
+      border: '#3a1f2a',
+      gradient1: 'linear-gradient(135deg, #e5a49c 0%, #f6cbc5 50%, #c98077 100%)',
+    },
+  },
+  {
+    id: 'nordic-slate',
+    nameAr: 'الأردواز الاسكندنافي والثلج الدافئ',
+    nameEn: 'Nordic Slate & Warm Ice',
+    mode: 'dark',
+    swatches: ['#0c1015', '#17202b', '#8ecae6'],
+    tokens: {
+      primary: '#0f151c',
+      secondary: '#17202b',
+      bgDark: '#0c1015',
+      bgCard: '#131a23',
+      bgElevated: '#1c2633',
+      accent: '#8ecae6',
+      accentLight: '#bce3f5',
+      accentRgb: '142, 202, 230',
+      textPrimary: '#f8fafc',
+      textSecondary: '#cbd5e1',
+      textMuted: '#8d9cb0',
+      border: '#263445',
+      gradient1: 'linear-gradient(135deg, #8ecae6 0%, #bce3f5 50%, #5da8cc 100%)',
+    },
+  },
+  {
     id: 'monochrome-leica',
     nameAr: 'اللايكا الفضي الكلاسيكي',
     nameEn: 'Leica Graphite & Silver',
@@ -195,6 +294,224 @@ export const COLOR_PALETTE_PRESETS: ColorPalettePreset[] = [
       border: '#dfd7ca',
       gradient1: 'linear-gradient(135deg, #9a6b2f 0%, #c08a42 50%, #7c5422 100%)',
     },
+  },
+  {
+    id: 'alabaster-ink',
+    nameAr: 'المرمر الدافئ والحبر الصحفي',
+    nameEn: 'Alabaster & Editorial Ink',
+    mode: 'light',
+    swatches: ['#f6f7f9', '#ffffff', '#1e3a5f'],
+    tokens: {
+      primary: '#eef0f4',
+      secondary: '#e4e8ef',
+      bgDark: '#f6f7f9',
+      bgCard: '#ffffff',
+      bgElevated: '#eff2f6',
+      accent: '#1e3a5f',
+      accentLight: '#2f5485',
+      accentRgb: '30, 58, 95',
+      textPrimary: '#0f172a',
+      textSecondary: '#334155',
+      textMuted: '#64748b',
+      border: '#d5dde7',
+      gradient1: 'linear-gradient(135deg, #1e3a5f 0%, #2f5485 50%, #152944 100%)',
+    },
+  },
+  {
+    id: 'desert-sandstone',
+    nameAr: 'الرمال الدافئة والزيتون الداكن',
+    nameEn: 'Desert Sandstone & Deep Olive',
+    mode: 'light',
+    swatches: ['#f5f1e8', '#fcfaf5', '#4b5e3c'],
+    tokens: {
+      primary: '#ede7da',
+      secondary: '#e2dac9',
+      bgDark: '#f5f1e8',
+      bgCard: '#fcfaf5',
+      bgElevated: '#efe9dc',
+      accent: '#4b5e3c',
+      accentLight: '#647c51',
+      accentRgb: '75, 94, 60',
+      textPrimary: '#1c1917',
+      textSecondary: '#44403c',
+      textMuted: '#78716c',
+      border: '#dcd3c0',
+      gradient1: 'linear-gradient(135deg, #4b5e3c 0%, #647c51 50%, #37462b 100%)',
+    },
+  },
+];
+
+export const ARABIC_FONTS: FontCatalogEntry[] = [
+  {
+    id: 'cairo',
+    name: 'Cairo',
+    nameAr: 'كايرو (Cairo)',
+    lang: 'ar',
+    personality: 'editorial',
+    role: 'both',
+    cssFamily: "'Cairo', 'IBM Plex Sans Arabic', sans-serif",
+    googleQuery: 'Cairo:wght@400;500;600;700;800',
+    recommendedPartners: ['cairo', 'ibm-plex-arabic', 'almarai'],
+    crossLangPartners: ['inter', 'bebas-neue', 'plus-jakarta'],
+  },
+  {
+    id: 'ibm-plex-arabic',
+    name: 'IBM Plex Sans Arabic',
+    nameAr: 'آي بي إم بليكس عربي',
+    lang: 'ar',
+    personality: 'editorial',
+    role: 'both',
+    cssFamily: "'IBM Plex Sans Arabic', 'Cairo', sans-serif",
+    googleQuery: 'IBM+Plex+Sans+Arabic:wght@300;400;500;600;700',
+    recommendedPartners: ['ibm-plex-arabic', 'cairo'],
+    crossLangPartners: ['plus-jakarta', 'inter', 'space-grotesk'],
+  },
+  {
+    id: 'tajawal',
+    name: 'Tajawal',
+    nameAr: 'تجوّل (Tajawal)',
+    lang: 'ar',
+    personality: 'modern',
+    role: 'both',
+    cssFamily: "'Tajawal', 'Cairo', sans-serif",
+    googleQuery: 'Tajawal:wght@400;500;700;800',
+    recommendedPartners: ['tajawal', 'almarai'],
+    crossLangPartners: ['playfair', 'inter', 'outfit'],
+  },
+  {
+    id: 'readex-pro',
+    name: 'Readex Pro',
+    nameAr: 'ريدكس برو (Readex Pro)',
+    lang: 'ar',
+    personality: 'geometric',
+    role: 'both',
+    cssFamily: "'Readex Pro', 'Cairo', sans-serif",
+    googleQuery: 'Readex+Pro:wght@400;500;600;700',
+    recommendedPartners: ['readex-pro', 'cairo'],
+    crossLangPartners: ['outfit', 'space-grotesk', 'inter'],
+  },
+  {
+    id: 'amiri',
+    name: 'Amiri',
+    nameAr: 'أميري الكلاسيكي (Amiri)',
+    lang: 'ar',
+    personality: 'classic',
+    role: 'display',
+    cssFamily: "'Amiri', 'Cairo', serif",
+    googleQuery: 'Amiri:wght@400;700',
+    recommendedPartners: ['ibm-plex-arabic', 'tajawal', 'cairo'],
+    crossLangPartners: ['playfair', 'cormorant'],
+  },
+  {
+    id: 'almarai',
+    name: 'Almarai',
+    nameAr: 'المراعي الواضح (Almarai)',
+    lang: 'ar',
+    personality: 'modern',
+    role: 'body',
+    cssFamily: "'Almarai', 'Cairo', sans-serif",
+    googleQuery: 'Almarai:wght@400;700;800',
+    recommendedPartners: ['cairo', 'tajawal', 'changa'],
+    crossLangPartners: ['inter', 'plus-jakarta'],
+  },
+  {
+    id: 'changa',
+    name: 'Changa',
+    nameAr: 'تشانغا العريض (Changa)',
+    lang: 'ar',
+    personality: 'geometric',
+    role: 'display',
+    cssFamily: "'Changa', 'Cairo', sans-serif",
+    googleQuery: 'Changa:wght@500;600;700;800',
+    recommendedPartners: ['almarai', 'cairo', 'ibm-plex-arabic'],
+    crossLangPartners: ['bebas-neue', 'space-grotesk', 'outfit'],
+  },
+];
+
+export const ENGLISH_FONTS: FontCatalogEntry[] = [
+  {
+    id: 'bebas-neue',
+    name: 'Bebas Neue',
+    nameAr: 'بيباس نوي (Display)',
+    lang: 'en',
+    personality: 'editorial',
+    role: 'display',
+    cssFamily: "'Bebas Neue', 'Inter', sans-serif",
+    googleQuery: 'Bebas+Neue',
+    recommendedPartners: ['inter', 'plus-jakarta'],
+    crossLangPartners: ['cairo', 'changa'],
+  },
+  {
+    id: 'inter',
+    name: 'Inter',
+    nameAr: 'إنتر (Inter)',
+    lang: 'en',
+    personality: 'editorial',
+    role: 'both',
+    cssFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
+    googleQuery: 'Inter:wght@400;500;600;700',
+    recommendedPartners: ['inter', 'bebas-neue', 'playfair'],
+    crossLangPartners: ['cairo', 'ibm-plex-arabic'],
+  },
+  {
+    id: 'plus-jakarta',
+    name: 'Plus Jakarta Sans',
+    nameAr: 'بلس جاكارتا (Jakarta)',
+    lang: 'en',
+    personality: 'modern',
+    role: 'both',
+    cssFamily: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif",
+    googleQuery: 'Plus+Jakarta+Sans:wght@400;500;600;700;800',
+    recommendedPartners: ['plus-jakarta', 'bebas-neue'],
+    crossLangPartners: ['ibm-plex-arabic', 'cairo'],
+  },
+  {
+    id: 'playfair',
+    name: 'Playfair Display',
+    nameAr: 'بلايفير المتحفي (Serif)',
+    lang: 'en',
+    personality: 'classic',
+    role: 'display',
+    cssFamily: "'Playfair Display', Georgia, serif",
+    googleQuery: 'Playfair+Display:wght@500;600;700',
+    recommendedPartners: ['inter', 'plus-jakarta'],
+    crossLangPartners: ['amiri', 'tajawal'],
+  },
+  {
+    id: 'cormorant',
+    name: 'Cormorant Garamond',
+    nameAr: 'كورمورانت الكلاسيكي (Serif)',
+    lang: 'en',
+    personality: 'classic',
+    role: 'display',
+    cssFamily: "'Cormorant Garamond', Georgia, serif",
+    googleQuery: 'Cormorant+Garamond:wght@500;600;700',
+    recommendedPartners: ['inter', 'outfit'],
+    crossLangPartners: ['amiri', 'tajawal'],
+  },
+  {
+    id: 'outfit',
+    name: 'Outfit',
+    nameAr: 'أوتفيت الهندسي (Outfit)',
+    lang: 'en',
+    personality: 'geometric',
+    role: 'both',
+    cssFamily: "'Outfit', 'Inter', sans-serif",
+    googleQuery: 'Outfit:wght@400;500;600;700',
+    recommendedPartners: ['outfit', 'space-grotesk'],
+    crossLangPartners: ['readex-pro', 'tajawal'],
+  },
+  {
+    id: 'space-grotesk',
+    name: 'Space Grotesk',
+    nameAr: 'سبيس جروتيسك (Modern)',
+    lang: 'en',
+    personality: 'geometric',
+    role: 'display',
+    cssFamily: "'Space Grotesk', 'Inter', sans-serif",
+    googleQuery: 'Space+Grotesk:wght@500;600;700',
+    recommendedPartners: ['inter', 'plus-jakarta'],
+    crossLangPartners: ['ibm-plex-arabic', 'readex-pro'],
   },
 ];
 
@@ -302,6 +619,29 @@ export const RHYTHM_PRESETS: RhythmPreset[] = [
     },
   },
 ];
+
+export const DEFAULT_CUSTOM_FONTS: CustomFontSelection = {
+  displayAr: 'cairo',
+  bodyAr: 'cairo',
+  displayEn: 'bebas-neue',
+  bodyEn: 'inter',
+};
+
+export const DEFAULT_GEOMETRIC_BLUEPRINT: GeometricBlueprint = {
+  enabled: false,
+  ratioId: 'perfect-fourth',
+  heroDisplayPx: 78,
+  sectionHeadingPx: 54,
+  cardHeadingPx: 24,
+  bodyPx: 16,
+  captionPx: 14,
+  headingToBodyPx: 18,
+  paragraphGapPx: 20,
+  cardPaddingPx: 26,
+  sectionBlockPx: 52,
+  leadingAr: 1.85,
+  leadingEn: 1.68,
+};
 
 export const DEFAULT_THEME_CONFIG: SiteThemeConfig = {
   paletteId: 'obsidian-gold',

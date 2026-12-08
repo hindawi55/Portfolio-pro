@@ -1,7 +1,11 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { onAuthStateChanged, signInWithPopup, signOut, User } from 'firebase/auth';
 import { auth, checkFirestoreReachable, googleAuthProvider } from '../lib/firebase';
-import { DEFAULT_THEME_CONFIG, SiteThemeConfig } from '../data/themePresets';
+import {
+  COLOR_PALETTE_PRESETS,
+  DEFAULT_THEME_CONFIG,
+  SiteThemeConfig,
+} from '../data/themePresets';
 import { applySiteTheme } from '../utils/themeEngine';
 import { Language, PhotoSeries } from '../types';
 import { photoSeriesData } from '../data/portfolioData';
@@ -27,12 +31,33 @@ import {
 } from '../services/cmsService';
 import { safeRun } from '../utils/errorDiagnostics';
 
+const VISITOR_THEME_MODE_KEY = 'eao_visitor_theme_mode_v1';
+
+const resolveConfigThemeMode = (cfg: SiteThemeConfig): 'dark' | 'light' => {
+  if (cfg.paletteId === 'custom-603010' && cfg.customPalette?.mode) {
+    return cfg.customPalette.mode;
+  }
+  const found = COLOR_PALETTE_PRESETS.find((p) => p.id === cfg.paletteId);
+  return found?.mode || 'dark';
+};
+
+const readStoredVisitorThemeMode = (): 'dark' | 'light' | null => {
+  try {
+    if (typeof window === 'undefined') return null;
+    const saved = window.localStorage.getItem(VISITOR_THEME_MODE_KEY);
+    return saved === 'light' || saved === 'dark' ? saved : null;
+  } catch {
+    return null;
+  }
+};
+
 interface SiteCMSContextValue {
   user: User | null;
   isAdmin: boolean;
   authReady: boolean;
   cloudLoaded: boolean;
   theme: SiteThemeConfig;
+  activeThemeMode: 'dark' | 'light';
   layout: SiteLayoutConfig;
   seo: SiteSeoConfig;
   content: SiteContentOverrides;
@@ -42,6 +67,7 @@ interface SiteCMSContextValue {
   signInAdmin: () => Promise<boolean>;
   signOutAdmin: () => Promise<void>;
   refreshCloudData: () => Promise<void>;
+  toggleThemeMode: () => 'dark' | 'light';
   previewTheme: (nextTheme: SiteThemeConfig) => void;
   saveTheme: (nextTheme: SiteThemeConfig) => Promise<void>;
   saveLayout: (nextLayout: SiteLayoutConfig) => Promise<void>;
@@ -61,6 +87,9 @@ export const SiteCMSProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [cloudLoaded, setCloudLoaded] = useState(false);
 
   const [theme, setTheme] = useState<SiteThemeConfig>(DEFAULT_THEME_CONFIG);
+  const [visitorModeOverride, setVisitorModeOverride] = useState<'dark' | 'light' | null>(() =>
+    readStoredVisitorThemeMode()
+  );
   const [layout, setLayout] = useState<SiteLayoutConfig>(DEFAULT_LAYOUT_CONFIG);
   const [seo, setSeo] = useState<SiteSeoConfig>(DEFAULT_SEO_CONFIG);
   const [content, setContent] = useState<SiteContentOverrides>(DEFAULT_CONTENT_OVERRIDES);
@@ -68,10 +97,25 @@ export const SiteCMSProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [portfolioSeries, setPortfolioSeries] = useState<PhotoSeries[]>(photoSeriesData);
   const [cvDossier, setCVDossier] = useState<CVData>(cvData);
 
-  // Apply harmonized design tokens whenever theme changes
+  const baseThemeMode = resolveConfigThemeMode(theme);
+  const activeThemeMode: 'dark' | 'light' = visitorModeOverride ?? baseThemeMode;
+
+  const effectiveTheme: SiteThemeConfig = React.useMemo(() => {
+    if (activeThemeMode === baseThemeMode) {
+      return theme;
+    }
+    return {
+      ...theme,
+      paletteId: activeThemeMode === 'light' ? 'editorial-ivory' : 'obsidian-gold',
+      customAccent: undefined,
+      customPalette: undefined,
+    };
+  }, [theme, activeThemeMode, baseThemeMode]);
+
+  // Apply harmonized design tokens whenever effective theme (or visitor light/dark mode) updates
   useEffect(() => {
-    applySiteTheme(theme);
-  }, [theme]);
+    applySiteTheme(effectiveTheme);
+  }, [effectiveTheme]);
 
   // Synchronize HTML document title & meta description with SEO config
   useEffect(() => {
@@ -151,11 +195,29 @@ export const SiteCMSProvider: React.FC<{ children: React.ReactNode }> = ({ child
     setIsAdmin(false);
   }, []);
 
+  const toggleThemeMode = useCallback((): 'dark' | 'light' => {
+    const nextMode: 'dark' | 'light' = activeThemeMode === 'light' ? 'dark' : 'light';
+    setVisitorModeOverride(nextMode);
+    try {
+      window.localStorage.setItem(VISITOR_THEME_MODE_KEY, nextMode);
+    } catch {
+      // Ignore storage quota / private-browsing errors
+    }
+    return nextMode;
+  }, [activeThemeMode]);
+
   const previewTheme = useCallback((nextTheme: SiteThemeConfig) => {
+    setVisitorModeOverride(null);
     setTheme(nextTheme);
   }, []);
 
   const saveTheme = useCallback(async (nextTheme: SiteThemeConfig) => {
+    setVisitorModeOverride(null);
+    try {
+      window.localStorage.removeItem(VISITOR_THEME_MODE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
     setTheme(nextTheme);
     await saveSiteConfig('theme', nextTheme);
   }, []);
@@ -201,6 +263,7 @@ export const SiteCMSProvider: React.FC<{ children: React.ReactNode }> = ({ child
         authReady,
         cloudLoaded,
         theme,
+        activeThemeMode,
         layout,
         seo,
         content,
@@ -210,6 +273,7 @@ export const SiteCMSProvider: React.FC<{ children: React.ReactNode }> = ({ child
         signInAdmin,
         signOutAdmin,
         refreshCloudData,
+        toggleThemeMode,
         previewTheme,
         saveTheme,
         saveLayout,

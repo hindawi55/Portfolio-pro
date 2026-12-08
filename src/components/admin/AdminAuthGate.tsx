@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Language } from '../../types';
 import { useSiteCMS } from '../../context/SiteCMSContext';
-import { COLOR_PALETTE_PRESETS } from '../../data/themePresets';
 import { FALLBACK_IMAGE_URL, resolveAssetUrl } from '../../utils/assets';
 import { LanguageDualLabel } from '../LanguageDualLabel';
 
@@ -44,7 +43,7 @@ export const AdminAuthGate: React.FC<AdminAuthGateProps> = ({
   onClose,
   onShowToast,
 }) => {
-  const { user, isAdmin, authReady, layout, theme, previewTheme, signInAdmin, signOutAdmin } =
+  const { user, isAdmin, authReady, layout, activeThemeMode, toggleThemeMode, signInAdmin, signOutAdmin } =
     useSiteCMS();
   const [signingIn, setSigningIn] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
@@ -54,9 +53,7 @@ export const AdminAuthGate: React.FC<AdminAuthGateProps> = ({
     ? layout.brandNameAr || 'إنعام علي عثمان'
     : layout.brandNameEn || 'ENAAM ALI OSMAN';
 
-  const currentPalette =
-    COLOR_PALETTE_PRESETS.find((p) => p.id === theme.paletteId) || COLOR_PALETTE_PRESETS[0];
-  const isLightMode = currentPalette.mode === 'light';
+  const isLightMode = activeThemeMode === 'light';
 
   const portraitSrc = layout.portraitUrl?.trim()
     ? resolveAssetUrl(layout.portraitUrl.trim())
@@ -68,10 +65,7 @@ export const AdminAuthGate: React.FC<AdminAuthGateProps> = ({
       : 38;
 
   const handleToggleThemeMode = () => {
-    previewTheme({
-      ...theme,
-      paletteId: isLightMode ? 'obsidian-gold' : 'editorial-ivory',
-    });
+    toggleThemeMode();
   };
 
   const handleGoogleLogin = async () => {

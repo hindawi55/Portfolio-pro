@@ -393,6 +393,37 @@
   margin-top: 2px;
 }
 
+.wallart-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.wallart-lighting-toggle {
+  min-height: 44px;
+  padding-inline: 14px;
+  border-radius: 10px;
+  background: rgba(var(--accent-rgb), 0.12);
+  border: 1px solid rgba(var(--accent-rgb), 0.36);
+  color: var(--accent);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.22s ease;
+}
+
+.wallart-lighting-toggle:hover {
+  background: rgba(var(--accent-rgb), 0.22);
+  border-color: var(--accent);
+}
+
 .wallart-modal-close {
   width: 44px;
   height: 44px;
@@ -406,7 +437,6 @@
   justify-content: center;
   cursor: pointer;
   transition: all 0.22s ease;
-  margin-inline-start: 16px;
 }
 
 .wallart-modal-close:hover {
@@ -786,4 +816,112 @@
   margin-top: 3px;
   flex-shrink: 0;
 }
+
+/* Wall Art Simulator — Sunlit Museum Gallery Daylight Mode */
+.wallart-modal-backdrop[data-modal-theme="light"] {
+  background: rgba(244, 241, 234, 0.92);
+}
+
+.wallart-modal-backdrop[data-modal-theme="light"] .wallart-modal {
+  background: #ffffff;
+  border-color: #dfd7ca;
+  box-shadow: 0 28px 80px rgba(15, 23, 42, 0.16);
+}
+
+.wallart-modal-backdrop[data-modal-theme="light"] .wallart-modal-header {
+  background: rgba(255, 255, 255, 0.98);
+  border-bottom-color: #e5dfd3;
+}
+
+.wallart-modal-backdrop[data-modal-theme="light"] .wallart-title-block h4 {
+  color: #0f172a;
+}
+
+.wallart-modal-backdrop[data-modal-theme="light"] .wallart-modal-sub {
+  color: #475569;
+}
+
+.wallart-modal-backdrop[data-modal-theme="light"] .wallart-modal-close {
+  background: #f3efe8;
+  border-color: #dfd7ca;
+  color: #0f172a;
+}
+
+.wallart-modal-backdrop[data-modal-theme="light"] .wallart-modal-close:hover {
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #ffffff;
+}
+
+.wallart-modal-backdrop[data-modal-theme="light"] .wallart-stage-viewport {
+  background: radial-gradient(ellipse at 50% 10%, #ffffff 0%, #f3efe8 58%, #e6dfd3 100%);
+  border-bottom-color: #e5dfd3;
+}
+
+.wallart-modal-backdrop[data-modal-theme="light"] .wallart-gallery-light {
+  background: radial-gradient(
+    ellipse at top,
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(255, 248, 230, 0.42) 48%,
+    transparent 75%
+  );
+}
+
+.wallart-modal-backdrop[data-modal-theme="light"] .wallart-frame-wrapper.frame-black,
+.wallart-modal-backdrop[data-modal-theme="light"] .wallart-frame-wrapper.frame-wood,
+.wallart-modal-backdrop[data-modal-theme="light"] .wallart-frame-wrapper.frame-gold {
+  box-shadow:
+    0 24px 55px -12px rgba(15, 23, 42, 0.34),
+    0 12px 24px -10px rgba(15, 23, 42, 0.22);
+}
+
+.wallart-modal-backdrop[data-modal-theme="light"] .wallart-gallery-floor-shadow {
+  background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.22) 0%, transparent 75%);
+}
+
+.wallart-modal-backdrop[data-modal-theme="light"] .wallart-gallery-baseboard {
+  background: linear-gradient(180deg, rgba(154, 107, 47, 0.25) 0%, #d6cfc2 100%);
+}
+
+.wallart-modal-backdrop[data-modal-theme="light"] .wallart-spec-plaque {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: #dfd7ca;
+  color: #334155;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+}
+
+.wallart-modal-backdrop[data-modal-theme="light"] .plaque-dot {
+  color: #94a3b8;
+}
+
+.wallart-modal-backdrop[data-modal-theme="light"] .plaque-paper {
+  color: #475569;
+}
+
+.wallart-modal-backdrop[data-modal-theme="light"] .wallart-controls-bar {
+  background: #f8f6f2;
+}
+
+.wallart-modal-backdrop[data-modal-theme="light"] .control-label {
+  color: #475569;
+}
+
+.wallart-modal-backdrop[data-modal-theme="light"] .pill-btn {
+  background: #ffffff;
+  border-color: #dfd7ca;
+  color: #334155;
+}
+
+.wallart-modal-backdrop[data-modal-theme="light"] .pill-btn.active {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: rgba(var(--accent-rgb), 0.1);
+  box-shadow: 0 2px 10px rgba(var(--accent-rgb), 0.14);
+}
+
+.wallart-modal-backdrop[data-modal-theme="light"] .wallart-action-footer {
+  background: rgba(255, 255, 255, 0.98);
+  border-top-color: #e5dfd3;
+}
+
 

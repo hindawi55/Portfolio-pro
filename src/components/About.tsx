@@ -439,56 +439,63 @@ export const About: React.FC<AboutProps> = ({ currentLang }) => {
             </div>
 
             {/* Single Unified Compact Control Bar: Optical f/1.4 Focus Trigger + Film Look Switch */}
-            <div className="vf-controls-bar">
-              <button
-                type="button"
-                className={`vf-focus-cue ${focusLocked ? 'is-locked' : ''}`}
-                aria-pressed={focusLocked}
-                onClick={toggleFocusLock}
-              >
-                <i
-                  className={`fas ${focusLocked ? 'fa-crosshairs' : 'fa-bullseye'}`}
-                  aria-hidden="true"
-                ></i>
-                <span>
-                  {focusLocked ? t.about_focus_reset_btn : t.about_focus_btn}
-                </span>
-              </button>
-
-              <div className="vf-darkroom-group">
-                <span className="vf-darkroom-label">
-                  <i className="fas fa-adjust" aria-hidden="true"></i>
-                  <span className="vf-darkroom-label-text">{t.about_film_label}</span>
-                </span>
-
-                <div
-                  className="vf-seg-track"
-                  role="group"
-                  aria-label={
-                    currentLang === 'ar'
-                      ? 'تبديل نمط الصورة بين الألوان والأبيض والأسود'
-                      : 'Switch portrait between Color and B&W'
-                  }
-                >
+            {(layout.featureSwitches?.showAboutLensFocus !== false ||
+              layout.featureSwitches?.showAboutFilmSwitch !== false) && (
+              <div className="vf-controls-bar">
+                {layout.featureSwitches?.showAboutLensFocus !== false && (
                   <button
                     type="button"
-                    className={`vf-seg-btn ${filmMode === 'color' ? 'is-active' : ''}`}
-                    aria-pressed={filmMode === 'color'}
-                    onClick={() => handleFilmModeChange('color')}
+                    className={`vf-focus-cue ${focusLocked ? 'is-locked' : ''}`}
+                    aria-pressed={focusLocked}
+                    onClick={toggleFocusLock}
                   >
-                    {t.about_film_color}
+                    <i
+                      className={`fas ${focusLocked ? 'fa-crosshairs' : 'fa-bullseye'}`}
+                      aria-hidden="true"
+                    ></i>
+                    <span>
+                      {focusLocked ? t.about_focus_reset_btn : t.about_focus_btn}
+                    </span>
                   </button>
-                  <button
-                    type="button"
-                    className={`vf-seg-btn ${filmMode === 'mono' ? 'is-active' : ''}`}
-                    aria-pressed={filmMode === 'mono'}
-                    onClick={() => handleFilmModeChange('mono')}
-                  >
-                    {t.about_film_mono}
-                  </button>
-                </div>
+                )}
+
+                {layout.featureSwitches?.showAboutFilmSwitch !== false && (
+                  <div className="vf-darkroom-group">
+                    <span className="vf-darkroom-label">
+                      <i className="fas fa-adjust" aria-hidden="true"></i>
+                      <span className="vf-darkroom-label-text">{t.about_film_label}</span>
+                    </span>
+
+                    <div
+                      className="vf-seg-track"
+                      role="group"
+                      aria-label={
+                        currentLang === 'ar'
+                          ? 'تبديل نمط الصورة بين الألوان والأبيض والأسود'
+                          : 'Switch portrait between Color and B&W'
+                      }
+                    >
+                      <button
+                        type="button"
+                        className={`vf-seg-btn ${filmMode === 'color' ? 'is-active' : ''}`}
+                        aria-pressed={filmMode === 'color'}
+                        onClick={() => handleFilmModeChange('color')}
+                      >
+                        {t.about_film_color}
+                      </button>
+                      <button
+                        type="button"
+                        className={`vf-seg-btn ${filmMode === 'mono' ? 'is-active' : ''}`}
+                        aria-pressed={filmMode === 'mono'}
+                        onClick={() => handleFilmModeChange('mono')}
+                      >
+                        {t.about_film_mono}
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
-            </div>
+            )}
 
             {/* Clean Unboxed Museum Colophon */}
             <figcaption className="vf-colophon">
@@ -512,7 +519,7 @@ export const About: React.FC<AboutProps> = ({ currentLang }) => {
           <h3>{t.about_heading}</h3>
           <p>{t.about_p1}</p>
           <p>{t.about_p2}</p>
-          {(() => {
+          {layout.featureSwitches?.showAboutStats !== false && (() => {
             const rawStats = catalog.aboutStats ?? DEFAULT_CATALOG_CONFIG.aboutStats ?? [];
             const visibleStats = rawStats.filter((item) => item.visible !== false);
             if (visibleStats.length === 0) return null;

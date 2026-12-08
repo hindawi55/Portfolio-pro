@@ -10,6 +10,48 @@ export type SiteSectionId =
   | 'services'
   | 'contact';
 
+export interface LoaderSettings {
+  enabled: boolean;
+  kickerText: string;
+  showFStop: boolean;
+  speed: 'fast' | 'normal' | 'cinematic';
+  frequency: 'always' | 'once_per_session';
+}
+
+export interface FeatureVisibilitySwitches {
+  showHeaderThemeToggle: boolean;
+  showHeroPrimaryBtn: boolean;
+  showHeroSecondaryBtn: boolean;
+  showHeroScrollCue: boolean;
+  showAboutLensFocus: boolean;
+  showAboutFilmSwitch: boolean;
+  showAboutStats: boolean;
+  showCvPdfBtn: boolean;
+  showWallArtSimulator: boolean;
+  showExifMetadata: boolean;
+  showPortfolioShareBtn: boolean;
+  lockLightboxDarkMode: boolean;
+  lockWallArtDarkMode: boolean;
+  showBookingWhatsappBtn: boolean;
+  showBookingEmailBtn: boolean;
+  showPortalDemoSample: boolean;
+  showFooterSocials: boolean;
+  showFooterBackToTop: boolean;
+}
+
+export interface SiteUiCustomization {
+  cvCardIcons: [string, string, string, string];
+  heroPrimaryBtnIcon: string;
+  heroSecondaryBtnIcon: string;
+  footerPortalBtnIcon: string;
+  portalDemoPin: string;
+  portalDemoLabelAr: string;
+  portalDemoLabelEn: string;
+  wallartSmallSpec: string;
+  wallartLargeSpec: string;
+  wallartPaperSpec: string;
+}
+
 export interface SiteLayoutConfig {
   sectionOrder: SiteSectionId[];
   hiddenSections: SiteSectionId[];
@@ -27,6 +69,9 @@ export interface SiteLayoutConfig {
   availabilityEnabled?: boolean;
   availabilityTextEn?: string;
   availabilityTextAr?: string;
+  loaderConfig?: LoaderSettings;
+  featureSwitches?: FeatureVisibilitySwitches;
+  uiCustomization?: SiteUiCustomization;
 }
 
 export interface SiteSeoConfig {
@@ -172,7 +217,85 @@ export const DEFAULT_LAYOUT_CONFIG: SiteLayoutConfig = {
   availabilityEnabled: true,
   availabilityTextEn: 'Available for Field Missions · Sudan & Regional · Response < 24h',
   availabilityTextAr: 'متاحة للمهمات الميدانية · السودان والإقليم · الرد خلال 24 ساعة',
+  loaderConfig: {
+    enabled: true,
+    kickerText: '35MM',
+    showFStop: true,
+    speed: 'normal',
+    frequency: 'always',
+  },
+  featureSwitches: {
+    showHeaderThemeToggle: true,
+    showHeroPrimaryBtn: true,
+    showHeroSecondaryBtn: true,
+    showHeroScrollCue: true,
+    showAboutLensFocus: true,
+    showAboutFilmSwitch: true,
+    showAboutStats: true,
+    showCvPdfBtn: true,
+    showWallArtSimulator: true,
+    showExifMetadata: true,
+    showPortfolioShareBtn: true,
+    lockLightboxDarkMode: false,
+    lockWallArtDarkMode: false,
+    showBookingWhatsappBtn: true,
+    showBookingEmailBtn: true,
+    showPortalDemoSample: true,
+    showFooterSocials: true,
+    showFooterBackToTop: true,
+  },
+  uiCustomization: {
+    cvCardIcons: ['fa-graduation-cap', 'fa-award', 'fa-camera', 'fa-handshake'],
+    heroPrimaryBtnIcon: 'fa-images',
+    heroSecondaryBtnIcon: 'fa-envelope',
+    footerPortalBtnIcon: 'fa-key',
+    portalDemoPin: '202601',
+    portalDemoLabelAr: 'جلسة تجريبية',
+    portalDemoLabelEn: 'UNICEF Demo',
+    wallartSmallSpec: '50 × 70 cm (A2 Exhibition Print)',
+    wallartLargeSpec: '70 × 100 cm (Grand Collector Edition)',
+    wallartPaperSpec: 'Hahnemühle 308gsm Cotton Rag',
+  },
 };
+
+export function normalizeSiteLayout(raw?: Partial<SiteLayoutConfig> | null): SiteLayoutConfig {
+  const source = raw || {};
+  const rawIcons = source.uiCustomization?.cvCardIcons;
+  const cvCardIcons: [string, string, string, string] =
+    Array.isArray(rawIcons) && rawIcons.length === 4
+      ? [
+          rawIcons[0] || DEFAULT_LAYOUT_CONFIG.uiCustomization!.cvCardIcons[0],
+          rawIcons[1] || DEFAULT_LAYOUT_CONFIG.uiCustomization!.cvCardIcons[1],
+          rawIcons[2] || DEFAULT_LAYOUT_CONFIG.uiCustomization!.cvCardIcons[2],
+          rawIcons[3] || DEFAULT_LAYOUT_CONFIG.uiCustomization!.cvCardIcons[3],
+        ]
+      : [...DEFAULT_LAYOUT_CONFIG.uiCustomization!.cvCardIcons];
+
+  return {
+    ...DEFAULT_LAYOUT_CONFIG,
+    ...source,
+    sectionOrder:
+      Array.isArray(source.sectionOrder) && source.sectionOrder.length > 0
+        ? source.sectionOrder
+        : [...DEFAULT_LAYOUT_CONFIG.sectionOrder],
+    hiddenSections: Array.isArray(source.hiddenSections)
+      ? source.hiddenSections
+      : [...DEFAULT_LAYOUT_CONFIG.hiddenSections],
+    loaderConfig: {
+      ...DEFAULT_LAYOUT_CONFIG.loaderConfig!,
+      ...(source.loaderConfig || {}),
+    },
+    featureSwitches: {
+      ...DEFAULT_LAYOUT_CONFIG.featureSwitches!,
+      ...(source.featureSwitches || {}),
+    },
+    uiCustomization: {
+      ...DEFAULT_LAYOUT_CONFIG.uiCustomization!,
+      ...(source.uiCustomization || {}),
+      cvCardIcons,
+    },
+  };
+}
 
 export const DEFAULT_SEO_CONFIG: SiteSeoConfig = {
   siteTitleEn: 'Enaam Ali Osman | Documentary Photographer',

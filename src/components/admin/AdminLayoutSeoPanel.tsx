@@ -3,15 +3,19 @@ import { Language } from '../../types';
 import { useSiteCMS } from '../../context/SiteCMSContext';
 import {
   DEFAULT_LAYOUT_CONFIG,
+  normalizeSiteLayout,
   SiteLayoutConfig,
   SiteSectionId,
   SiteSeoConfig,
 } from '../../types/cms';
+import { AdminControlMatrixPanel, ControlMatrixSection } from './AdminControlMatrixPanel';
 
 interface AdminLayoutSeoPanelProps {
   currentLang: Language;
   onShowToast: (message: string) => void;
 }
+
+type LayoutSubTab = 'structure' | ControlMatrixSection;
 
 const SECTION_LABELS: Record<SiteSectionId, { ar: string; en: string; icon: string }> = {
   hero: { ar: 'القسم الافتتاحي (Hero)', en: 'Hero Showcase', icon: 'fa-star' },
@@ -28,7 +32,10 @@ export const AdminLayoutSeoPanel: React.FC<AdminLayoutSeoPanelProps> = ({
   onShowToast,
 }) => {
   const { layout, seo, saveLayout, saveSeo } = useSiteCMS();
-  const [layoutDraft, setLayoutDraft] = useState<SiteLayoutConfig>(layout);
+  const [activeSubTab, setActiveSubTab] = useState<LayoutSubTab>('structure');
+  const [layoutDraft, setLayoutDraft] = useState<SiteLayoutConfig>(() =>
+    normalizeSiteLayout(layout)
+  );
   const [seoDraft, setSeoDraft] = useState<SiteSeoConfig>(seo);
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
@@ -37,7 +44,7 @@ export const AdminLayoutSeoPanel: React.FC<AdminLayoutSeoPanelProps> = ({
   const isAr = currentLang === 'ar';
 
   useEffect(() => {
-    setLayoutDraft(layout);
+    setLayoutDraft(normalizeSiteLayout(layout));
   }, [layout]);
 
   useEffect(() => {
@@ -95,10 +102,35 @@ export const AdminLayoutSeoPanel: React.FC<AdminLayoutSeoPanelProps> = ({
     }
   };
 
+  const subTabs: { id: LayoutSubTab; icon: string; ar: string; en: string }[] = [
+    { id: 'structure', icon: 'fa-layer-group', ar: 'ترتيب الأقسام، الهوية و SEO', en: 'Structure, Brand & SEO' },
+    { id: 'loader', icon: 'fa-aperture', ar: 'الشاشة الافتتاحية (Loader)', en: 'Splash Loader' },
+    { id: 'switches', icon: 'fa-sliders-h', ar: 'مفاتيح الأزرار والميزات', en: 'Feature & Button Switches' },
+    { id: 'icons', icon: 'fa-icons', ar: 'الأيقونات ومواصفات العرض', en: 'Icons, Specs & Demo' },
+  ];
+
   return (
     <form onSubmit={handleSaveAll} className="admin-panel-stack">
-      {/* Section Visibility & Ordering */}
-      <section className="admin-card-group">
+      <div className="admin-pill-strip" role="tablist" aria-label={isAr ? 'أقسام الهيكل والتحكم' : 'Layout & Control Tabs'}>
+        {subTabs.map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            role="tab"
+            aria-selected={activeSubTab === tab.id}
+            className={`admin-sub-pill ${activeSubTab === tab.id ? 'active' : ''}`}
+            onClick={() => setActiveSubTab(tab.id)}
+          >
+            <i className={`fas ${tab.icon === 'fa-aperture' ? 'fa-camera-retro' : tab.icon}`} aria-hidden="true"></i>{' '}
+            <span>{isAr ? tab.ar : tab.en}</span>
+          </button>
+        ))}
+      </div>
+
+      {activeSubTab === 'structure' ? (
+        <>
+          {/* Section Visibility & Ordering */}
+          <section className="admin-card-group">
         <div className="admin-card-group-head">
           <div>
             <h3>{isAr ? 'مدير هيكل الصفحة وترتيب الأقسام' : 'Page Structure & Section Order'}</h3>
@@ -310,7 +342,7 @@ export const AdminLayoutSeoPanel: React.FC<AdminLayoutSeoPanelProps> = ({
           </label>
         </div>
 
-        <div className="admin-form-grid" style={{ marginTop: '14px' }}>
+        <div className="admin-form-grid admin-form-grid--spaced">
           <div className="admin-field">
             <label htmlFor="availabilityTextEn">
               {isAr ? 'نص التفرغ الميداني (EN)' : 'Live Availability Text (English)'}
@@ -471,8 +503,17 @@ export const AdminLayoutSeoPanel: React.FC<AdminLayoutSeoPanelProps> = ({
               onChange={(e) => setSeoDraft({ ...seoDraft, ogImageUrl: e.target.value })}
             />
           </div>
-        </div>
-      </section>
+          </div>
+        </section>
+      </>
+      ) : (
+        <AdminControlMatrixPanel
+          section={activeSubTab}
+          currentLang={currentLang}
+          layoutDraft={layoutDraft}
+          setLayoutDraft={setLayoutDraft}
+        />
+      )}
 
       <div className="admin-save-bar">
         <button type="submit" className="admin-btn-primary" disabled={saving}>

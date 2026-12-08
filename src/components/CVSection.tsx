@@ -253,7 +253,10 @@ export const CVSection: React.FC<CVSectionProps> = ({
             <div className="cv-summary-card">
               <div className="summary-card-header">
                 <div className="summary-icon-box">
-                  <i className="fas fa-graduation-cap" aria-hidden="true"></i>
+                  <i
+                    className={`fas ${layout.uiCustomization?.cvCardIcons?.[0] || 'fa-graduation-cap'}`}
+                    aria-hidden="true"
+                  ></i>
                 </div>
                 <span className="summary-tag">{t.cv_card1_tag}</span>
               </div>
@@ -268,7 +271,10 @@ export const CVSection: React.FC<CVSectionProps> = ({
             <div className="cv-summary-card">
               <div className="summary-card-header">
                 <div className="summary-icon-box">
-                  <i className="fas fa-award" aria-hidden="true"></i>
+                  <i
+                    className={`fas ${layout.uiCustomization?.cvCardIcons?.[1] || 'fa-award'}`}
+                    aria-hidden="true"
+                  ></i>
                 </div>
                 <span className="summary-tag">{t.cv_card2_tag}</span>
               </div>
@@ -283,7 +289,10 @@ export const CVSection: React.FC<CVSectionProps> = ({
             <div className="cv-summary-card">
               <div className="summary-card-header">
                 <div className="summary-icon-box">
-                  <i className="fas fa-camera" aria-hidden="true"></i>
+                  <i
+                    className={`fas ${layout.uiCustomization?.cvCardIcons?.[2] || 'fa-camera'}`}
+                    aria-hidden="true"
+                  ></i>
                 </div>
                 <span className="summary-tag">{t.cv_card3_tag}</span>
               </div>
@@ -298,7 +307,10 @@ export const CVSection: React.FC<CVSectionProps> = ({
             <div className="cv-summary-card">
               <div className="summary-card-header">
                 <div className="summary-icon-box">
-                  <i className="fas fa-handshake" aria-hidden="true"></i>
+                  <i
+                    className={`fas ${layout.uiCustomization?.cvCardIcons?.[3] || 'fa-handshake'}`}
+                    aria-hidden="true"
+                  ></i>
                 </div>
                 <span className="summary-tag">{t.cv_card4_tag}</span>
               </div>
@@ -352,18 +364,20 @@ export const CVSection: React.FC<CVSectionProps> = ({
               <i className="fas fa-file-contract" aria-hidden="true"></i>
               <span>{t.cv_banner_btn_open}</span>
             </button>
-            <button
-              type="button"
-              className="btn btn-outline cv-btn-pdf"
-              onClick={handleDownloadPdf}
-              disabled={isExporting}
-              title={t.cv_banner_btn_pdf}
-            >
-              <i className={`fas ${isExporting ? 'fa-spinner fa-spin' : 'fa-download'}`} aria-hidden="true"></i>
-              <span>
-                {isExporting ? t.cv_banner_btn_pdf_loading : t.cv_banner_btn_pdf}
-              </span>
-            </button>
+            {layout.featureSwitches?.showCvPdfBtn !== false && (
+              <button
+                type="button"
+                className="btn btn-outline cv-btn-pdf"
+                onClick={handleDownloadPdf}
+                disabled={isExporting}
+                title={t.cv_banner_btn_pdf}
+              >
+                <i className={`fas ${isExporting ? 'fa-spinner fa-spin' : 'fa-download'}`} aria-hidden="true"></i>
+                <span>
+                  {isExporting ? t.cv_banner_btn_pdf_loading : t.cv_banner_btn_pdf}
+                </span>
+              </button>
+            )}
           </div>
         </div>
       </div>

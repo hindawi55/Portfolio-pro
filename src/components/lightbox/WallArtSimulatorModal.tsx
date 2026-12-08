@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Language } from '../../types';
 import { useSiteCMS } from '../../context/SiteCMSContext';
 import { DEFAULT_LAYOUT_CONFIG, DEFAULT_SEO_CONFIG } from '../../types/cms';
@@ -24,8 +24,15 @@ export const WallArtSimulatorModal: React.FC<WallArtSimulatorModalProps> = ({
   onChangeFrameSize,
   onClose,
 }) => {
-  const { getTranslation, seo, layout } = useSiteCMS();
+  const { getTranslation, seo, layout, activeThemeMode } = useSiteCMS();
+  const [wallLightingOverride, setWallLightingOverride] = useState<'dark' | 'light' | null>(null);
   const t = getTranslation(currentLang);
+  const lockDarkroom = layout.featureSwitches?.lockWallArtDarkMode === true;
+  const resolvedWallTheme: 'dark' | 'light' = lockDarkroom
+    ? 'dark'
+    : wallLightingOverride ?? activeThemeMode;
+  const isWallLight = resolvedWallTheme === 'light';
+
   const waDigits = (seo.whatsappNumber || DEFAULT_SEO_CONFIG.whatsappNumber).replace(/[^\d]/g, '');
   const brandName =
     currentLang === 'ar'
@@ -48,7 +55,11 @@ export const WallArtSimulatorModal: React.FC<WallArtSimulatorModalProps> = ({
       : `Hello ${brandName}, I would like to order a fine art print:\n- Artwork: "${caption}"\n- Frame: ${activeFrameLabel}\n- Dimension: ${activeSizeLabel}`;
 
   return (
-    <div className="wallart-modal-backdrop" onClick={onClose}>
+    <div
+      className="wallart-modal-backdrop"
+      data-modal-theme={resolvedWallTheme}
+      onClick={onClose}
+    >
       <div className="wallart-modal" onClick={(e) => e.stopPropagation()}>
         <div className="wallart-modal-header">
           <div className="wallart-modal-title">
@@ -62,14 +73,45 @@ export const WallArtSimulatorModal: React.FC<WallArtSimulatorModalProps> = ({
               </span>
             </div>
           </div>
-          <button
-            type="button"
-            className="wallart-modal-close"
-            onClick={onClose}
-            aria-label="Close"
-          >
-            <i className="fas fa-times"></i>
-          </button>
+
+          <div className="wallart-header-actions">
+            {!lockDarkroom && (
+              <button
+                type="button"
+                className={`wallart-lighting-toggle ${isWallLight ? 'is-light' : ''}`}
+                onClick={() => setWallLightingOverride(isWallLight ? 'dark' : 'light')}
+                aria-label={
+                  isWallLight
+                    ? currentLang === 'ar'
+                      ? 'إضاءة الغرفة الداكنة'
+                      : 'Switch to Darkroom Wall'
+                    : currentLang === 'ar'
+                    ? 'إضاءة الجدار النهاري'
+                    : 'Switch to Daylight Gallery Wall'
+                }
+              >
+                <i className={`fas ${isWallLight ? 'fa-moon' : 'fa-sun'}`} aria-hidden="true"></i>
+                <span>
+                  {isWallLight
+                    ? currentLang === 'ar'
+                      ? 'جدار داكن'
+                      : 'Darkroom'
+                    : currentLang === 'ar'
+                    ? 'جدار نهاري'
+                    : 'Daylight'}
+                </span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              className="wallart-modal-close"
+              onClick={onClose}
+              aria-label="Close"
+            >
+              <i className="fas fa-times"></i>
+            </button>
+          </div>
         </div>
 
         {/* Virtual Gallery Living Room Scene */}
@@ -95,11 +137,18 @@ export const WallArtSimulatorModal: React.FC<WallArtSimulatorModalProps> = ({
             <div className="wallart-spec-plaque">
               <span className="plaque-dim">
                 {frameSize === 'small'
-                  ? '50 × 70 cm (A2 Exhibition Print)'
-                  : '70 × 100 cm (Grand Collector Edition)'}
+                  ? layout.uiCustomization?.wallartSmallSpec || '50 × 70 cm (A2 Exhibition Print)'
+                  : layout.uiCustomization?.wallartLargeSpec ||
+                    '70 × 100 cm (Grand Collector Edition)'}
               </span>
-              <span className="plaque-dot">·</span>
-              <span className="plaque-paper">Hahnemühle 308gsm Cotton Rag</span>
+              {(layout.uiCustomization?.wallartPaperSpec ?? 'Hahnemühle 308gsm Cotton Rag').trim() && (
+                <>
+                  <span className="plaque-dot">·</span>
+                  <span className="plaque-paper">
+                    {layout.uiCustomization?.wallartPaperSpec ?? 'Hahnemühle 308gsm Cotton Rag'}
+                  </span>
+                </>
+              )}
             </div>
           </div>
         </div>

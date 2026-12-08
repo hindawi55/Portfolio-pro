@@ -17,6 +17,7 @@ import { auth, BOOTSTRAPPED_OWNER_EMAIL, db } from '../lib/firebase';
 import { handleFirestoreError, OperationType } from '../lib/firestoreErrors';
 import { PhotoSeries } from '../types';
 import { DEFAULT_THEME_CONFIG, SiteThemeConfig } from '../data/themePresets';
+import { normalizeSiteTheme } from '../utils/designEngine';
 import { photoSeriesData } from '../data/portfolioData';
 import { cvData, CVData } from '../data/cvData';
 import { ClientSession, sampleClientSessions } from '../data/clientPortalData';
@@ -28,6 +29,7 @@ import {
   DEFAULT_CONTENT_OVERRIDES,
   DEFAULT_LAYOUT_CONFIG,
   DEFAULT_SEO_CONFIG,
+  normalizeSiteLayout,
   ProofFeedbackRecord,
   SiteCatalogConfig,
   SiteContentOverrides,
@@ -101,7 +103,7 @@ export async function fetchPublicSiteConfig(): Promise<{
     }
   };
 
-  const [theme, rawLayout, seo, content, rawCatalog] = await Promise.all([
+  const [rawTheme, rawLayout, seo, content, rawCatalog] = await Promise.all([
     readSingleton<SiteThemeConfig>('theme', DEFAULT_THEME_CONFIG),
     readSingleton<SiteLayoutConfig>('layout', DEFAULT_LAYOUT_CONFIG),
     readSingleton<SiteSeoConfig>('seo', DEFAULT_SEO_CONFIG),
@@ -109,17 +111,8 @@ export async function fetchPublicSiteConfig(): Promise<{
     readSingleton<SiteCatalogConfig>('catalog', DEFAULT_CATALOG_CONFIG),
   ]);
 
-  const layout: SiteLayoutConfig = {
-    ...DEFAULT_LAYOUT_CONFIG,
-    ...rawLayout,
-    sectionOrder:
-      Array.isArray(rawLayout.sectionOrder) && rawLayout.sectionOrder.length > 0
-        ? rawLayout.sectionOrder
-        : DEFAULT_LAYOUT_CONFIG.sectionOrder,
-    hiddenSections: Array.isArray(rawLayout.hiddenSections)
-      ? rawLayout.hiddenSections
-      : DEFAULT_LAYOUT_CONFIG.hiddenSections,
-  };
+  const theme: SiteThemeConfig = normalizeSiteTheme(rawTheme);
+  const layout: SiteLayoutConfig = normalizeSiteLayout(rawLayout);
 
   const catalog: SiteCatalogConfig = {
     portfolioCategories:

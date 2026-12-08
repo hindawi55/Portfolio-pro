@@ -2,12 +2,14 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Language } from '../../types';
 import { useSiteCMS } from '../../context/SiteCMSContext';
 import { DEFAULT_THEME_CONFIG } from '../../data/themePresets';
+import { normalizeSiteTheme } from '../../utils/designEngine';
 import {
   DEFAULT_CATALOG_CONFIG,
   DEFAULT_CONTENT_OVERRIDES,
   DEFAULT_LAYOUT_CONFIG,
   DEFAULT_SEO_CONFIG,
   FullTemplateExportBundle,
+  normalizeSiteLayout,
   ThemeBackupRecord,
 } from '../../types/cms';
 import {
@@ -99,8 +101,8 @@ export const AdminBackupPanel: React.FC<AdminBackupPanelProps> = ({
     setBusyAction(`restore-${snap.id}`);
     try {
       await Promise.all([
-        saveTheme(snap.theme || DEFAULT_THEME_CONFIG),
-        saveLayout(snap.layout || DEFAULT_LAYOUT_CONFIG),
+        saveTheme(normalizeSiteTheme(snap.theme)),
+        saveLayout(normalizeSiteLayout(snap.layout)),
         saveSeo(snap.seo || DEFAULT_SEO_CONFIG),
         saveContent(snap.content || DEFAULT_CONTENT_OVERRIDES),
       ]);
@@ -168,8 +170,8 @@ export const AdminBackupPanel: React.FC<AdminBackupPanelProps> = ({
         throw new Error('Invalid template backup structure.');
       }
       await Promise.all([
-        saveTheme({ ...DEFAULT_THEME_CONFIG, ...parsed.theme }),
-        saveLayout({ ...DEFAULT_LAYOUT_CONFIG, ...parsed.layout }),
+        saveTheme(normalizeSiteTheme(parsed.theme)),
+        saveLayout(normalizeSiteLayout(parsed.layout)),
         saveSeo({ ...DEFAULT_SEO_CONFIG, ...(parsed.seo || {}) }),
         saveContent({ ...DEFAULT_CONTENT_OVERRIDES, ...(parsed.content || {}) }),
         ...(parsed.catalog ? [saveCatalog({ ...DEFAULT_CATALOG_CONFIG, ...parsed.catalog })] : []),

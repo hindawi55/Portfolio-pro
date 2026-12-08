@@ -27,16 +27,24 @@ export const CinemaLightbox: React.FC<CinemaLightboxProps> = ({
   const [showWallArt, setShowWallArt] = useState(initialMode === 'wallart');
   const [frameType, setFrameType] = useState<'black' | 'wood' | 'gold'>('black');
   const [frameSize, setFrameSize] = useState<'small' | 'large'>('small');
-
-  useEffect(() => {
-    if (initialMode === 'exif') setShowExif(true);
-    if (initialMode === 'wallart') setShowWallArt(true);
-  }, [initialMode]);
+  const [modalLightingOverride, setModalLightingOverride] = useState<'dark' | 'light' | null>(null);
 
   const stageRef = useRef<HTMLDivElement>(null);
   const touchStartRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
-  const { getTranslation } = useSiteCMS();
+  const { getTranslation, layout, activeThemeMode } = useSiteCMS();
   const t = getTranslation(currentLang);
+  const allowWallArt = layout.featureSwitches?.showWallArtSimulator !== false;
+  const allowExif = layout.featureSwitches?.showExifMetadata !== false;
+  const lockDarkroom = layout.featureSwitches?.lockLightboxDarkMode === true;
+  const resolvedModalTheme: 'dark' | 'light' = lockDarkroom
+    ? 'dark'
+    : modalLightingOverride ?? activeThemeMode;
+  const isModalLight = resolvedModalTheme === 'light';
+
+  useEffect(() => {
+    if (initialMode === 'exif' && allowExif) setShowExif(true);
+    if (initialMode === 'wallart' && allowWallArt) setShowWallArt(true);
+  }, [initialMode, allowExif, allowWallArt]);
 
   const totalPhotos = series?.photos.length || 0;
   const currentPhoto = series && series.photos[currentIndex] ? series.photos[currentIndex] : null;
@@ -128,6 +136,7 @@ export const CinemaLightbox: React.FC<CinemaLightboxProps> = ({
     <div
       className="lightbox active"
       id="lightbox"
+      data-modal-theme={resolvedModalTheme}
       role="dialog"
       aria-modal="true"
       aria-label="Fullscreen Gallery"
@@ -148,6 +157,34 @@ export const CinemaLightbox: React.FC<CinemaLightboxProps> = ({
             <span id="lightboxCurrentIdx">{String(currentIndex + 1).padStart(2, '0')}</span> /{' '}
             <span id="lightboxTotalIdx">{String(totalPhotos).padStart(2, '0')}</span>
           </div>
+
+          {!lockDarkroom && (
+            <button
+              type="button"
+              className={`lightbox-btn lightbox-btn-theme ${isModalLight ? 'is-light' : ''}`}
+              onClick={() => setModalLightingOverride(isModalLight ? 'dark' : 'light')}
+              aria-label={
+                isModalLight
+                  ? currentLang === 'ar'
+                    ? 'التبديل لغرفة العرض الداكنة'
+                    : 'Switch to Darkroom Backdrop'
+                  : currentLang === 'ar'
+                  ? 'التبديل للإضاءة النهارية'
+                  : 'Switch to Daylight Backdrop'
+              }
+              title={
+                isModalLight
+                  ? currentLang === 'ar'
+                    ? 'غرفة العرض الداكنة'
+                    : 'Darkroom View'
+                  : currentLang === 'ar'
+                  ? 'إضاءة المعرض النهارية'
+                  : 'Daylight View'
+              }
+            >
+              <i className={`fas ${isModalLight ? 'fa-moon' : 'fa-sun'}`} aria-hidden="true"></i>
+            </button>
+          )}
 
           <div className="lightbox-header-spacer"></div>
 
@@ -200,7 +237,7 @@ export const CinemaLightbox: React.FC<CinemaLightboxProps> = ({
           />
         </div>
 
-        {showExif && (
+        {allowExif && showExif && (
           <LightboxExifDrawer
             currentLang={currentLang}
             photo={currentPhoto}
@@ -220,30 +257,36 @@ export const CinemaLightbox: React.FC<CinemaLightboxProps> = ({
         </button>
       </div>
 
-      {/* Sleek Floating 2-Action Capsule Bar */}
-      <div className="lightbox-floating-capsule-bar" role="toolbar" aria-label="Photo Actions">
-        <button
-          type="button"
-          className={`capsule-action-item ${showWallArt ? 'active' : ''}`}
-          onClick={() => setShowWallArt(true)}
-          title={t.lightbox_wallart}
-        >
-          <i className="fas fa-couch"></i>
-          <span>{currentLang === 'ar' ? 'جدارية' : 'Wall Art'}</span>
-        </button>
+      {/* Sleek Floating Action Capsule Bar */}
+      {(allowWallArt || allowExif) && (
+        <div className="lightbox-floating-capsule-bar" role="toolbar" aria-label="Photo Actions">
+          {allowWallArt && (
+            <button
+              type="button"
+              className={`capsule-action-item ${showWallArt ? 'active' : ''}`}
+              onClick={() => setShowWallArt(true)}
+              title={t.lightbox_wallart}
+            >
+              <i className="fas fa-couch"></i>
+              <span>{currentLang === 'ar' ? 'جدارية' : 'Wall Art'}</span>
+            </button>
+          )}
 
-        <span className="capsule-action-sep">|</span>
+          {allowWallArt && allowExif && <span className="capsule-action-sep">|</span>}
 
-        <button
-          type="button"
-          className={`capsule-action-item ${showExif ? 'active' : ''}`}
-          onClick={() => setShowExif(!showExif)}
-          title={t.lightbox_exif}
-        >
-          <i className="fas fa-camera-retro"></i>
-          <span>EXIF</span>
-        </button>
-      </div>
+          {allowExif && (
+            <button
+              type="button"
+              className={`capsule-action-item ${showExif ? 'active' : ''}`}
+              onClick={() => setShowExif(!showExif)}
+              title={t.lightbox_exif}
+            >
+              <i className="fas fa-camera-retro"></i>
+              <span>EXIF</span>
+            </button>
+          )}
+        </div>
+      )}
 
       {/* Bottom Bar: Caption & Filmstrip */}
       <div className="lightbox-footer">

@@ -485,25 +485,29 @@ export const BookingInquiryForm: React.FC<BookingInquiryFormProps> = ({
             <span>{submittingCloud ? t.booking_submitting_btn : t.form_submit}</span>
           </button>
 
-          <button
-            type="button"
-            onClick={(e) => void handleWhatsAppSubmit(e)}
-            className="btn btn-secondary-luxe btn-whatsapp-direct"
-            title={t.btn_send_whatsapp}
-          >
-            <i className="fab fa-whatsapp" aria-hidden="true"></i>
-            <span>{t.btn_send_whatsapp}</span>
-          </button>
+          {layout.featureSwitches?.showBookingWhatsappBtn !== false && (
+            <button
+              type="button"
+              onClick={(e) => void handleWhatsAppSubmit(e)}
+              className="btn btn-secondary-luxe btn-whatsapp-direct"
+              title={t.btn_send_whatsapp}
+            >
+              <i className="fab fa-whatsapp" aria-hidden="true"></i>
+              <span>{t.btn_send_whatsapp}</span>
+            </button>
+          )}
 
-          <button
-            type="button"
-            onClick={handleEmailSubmit}
-            className="btn btn-secondary-luxe"
-            title={t.booking_email_btn}
-          >
-            <i className="fas fa-envelope" aria-hidden="true"></i>
-            <span>{t.booking_email_btn}</span>
-          </button>
+          {layout.featureSwitches?.showBookingEmailBtn !== false && (
+            <button
+              type="button"
+              onClick={handleEmailSubmit}
+              className="btn btn-secondary-luxe"
+              title={t.booking_email_btn}
+            >
+              <i className="fas fa-envelope" aria-hidden="true"></i>
+              <span>{t.booking_email_btn}</span>
+            </button>
+          )}
         </div>
       </form>
     </div>

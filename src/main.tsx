@@ -9,7 +9,16 @@ import { applySiteTheme } from './utils/themeEngine';
 import './index.css';
 
 installGlobalErrorGuards();
-applySiteTheme(DEFAULT_THEME_CONFIG);
+try {
+  const savedVisitorMode = window.localStorage.getItem('eao_visitor_theme_mode_v1');
+  if (savedVisitorMode === 'light') {
+    applySiteTheme({ ...DEFAULT_THEME_CONFIG, paletteId: 'editorial-ivory' });
+  } else {
+    applySiteTheme(DEFAULT_THEME_CONFIG);
+  }
+} catch {
+  applySiteTheme(DEFAULT_THEME_CONFIG);
+}
 
 try {
   const rootEl = document.getElementById('root');

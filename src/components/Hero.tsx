@@ -30,6 +30,14 @@ export const Hero: React.FC<HeroProps> = ({ currentLang }) => {
     if (el) el.scrollIntoView({ behavior: 'smooth' });
   };
 
+  const switches = layout.featureSwitches;
+  const uiCustom = layout.uiCustomization;
+  const showPrimaryBtn = switches?.showHeroPrimaryBtn !== false;
+  const showSecondaryBtn = switches?.showHeroSecondaryBtn !== false;
+  const showScrollCue = switches?.showHeroScrollCue !== false;
+  const primaryIcon = uiCustom?.heroPrimaryBtnIcon || 'fa-images';
+  const secondaryIcon = uiCustom?.heroSecondaryBtnIcon || 'fa-envelope';
+
   return (
     <section className="hero" id="home">
       <div ref={bgRef} className={`hero-bg ${heroBgSrc ? 'has-custom-photo' : ''}`}>
@@ -50,29 +58,37 @@ export const Hero: React.FC<HeroProps> = ({ currentLang }) => {
           <span className="highlight">{t.hero_name_ar}</span> <span>{t.hero_name_en}</span>
         </h1>
         <p className="hero-subtitle">{t.hero_subtitle}</p>
-        <div className="hero-cta">
-          <a
-            href="#portfolio"
-            onClick={(e) => scrollTo(e, '#portfolio')}
-            className="btn btn-primary"
-          >
-            <i className="fas fa-images"></i>
-            <span>{t.btn_works}</span>
-          </a>
-          <a
-            href="#contact"
-            onClick={(e) => scrollTo(e, '#contact')}
-            className="btn btn-outline"
-          >
-            <i className="fas fa-envelope"></i>
-            <span>{t.btn_contact}</span>
-          </a>
+        {(showPrimaryBtn || showSecondaryBtn) && (
+          <div className="hero-cta">
+            {showPrimaryBtn && (
+              <a
+                href="#portfolio"
+                onClick={(e) => scrollTo(e, '#portfolio')}
+                className="btn btn-primary"
+              >
+                <i className={`fas ${primaryIcon}`} aria-hidden="true"></i>
+                <span>{t.btn_works}</span>
+              </a>
+            )}
+            {showSecondaryBtn && (
+              <a
+                href="#contact"
+                onClick={(e) => scrollTo(e, '#contact')}
+                className="btn btn-outline"
+              >
+                <i className={`fas ${secondaryIcon}`} aria-hidden="true"></i>
+                <span>{t.btn_contact}</span>
+              </a>
+            )}
+          </div>
+        )}
+      </div>
+      {showScrollCue && (
+        <div className="hero-scroll">
+          <span>{t.scroll}</span>
+          <div className="scroll-line"></div>
         </div>
-      </div>
-      <div className="hero-scroll">
-        <span>{t.scroll}</span>
-        <div className="scroll-line"></div>
-      </div>
+      )}
     </section>
   );
 };

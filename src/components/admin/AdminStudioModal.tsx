@@ -109,14 +109,14 @@ const ADMIN_NAV_GROUPS: NavGroup[] = [
       {
         id: 'theme',
         icon: 'fa-palette',
-        labelAr: 'الألوان والخطوط السائلة',
-        labelEn: 'Colors & Typography',
+        labelAr: 'التصميم والهندسة البصرية',
+        labelEn: 'Design & Blueprint',
       },
       {
         id: 'layout',
         icon: 'fa-layer-group',
-        labelAr: 'هيكل الموقع و SEO',
-        labelEn: 'Layout & SEO',
+        labelAr: 'الهيكل، الأزرار و SEO',
+        labelEn: 'Layout, Controls & SEO',
       },
       {
         id: 'backups',

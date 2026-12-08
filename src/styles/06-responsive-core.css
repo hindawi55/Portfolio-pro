@@ -357,12 +357,19 @@
     border-color: rgba(226, 177, 112, 0.45);
     background: rgba(226, 177, 112, 0.14);
   }
-  .nav-drawer-lang-btn {
+  .nav-drawer-utility-row {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
     width: 100%;
+  }
+  .nav-drawer-lang-btn {
+    flex: 1;
+    min-width: 0;
     min-height: 44px;
     border-radius: 10px;
-    background: rgba(226, 177, 112, 0.1);
-    border: 1px solid rgba(226, 177, 112, 0.35);
+    background: rgba(var(--accent-rgb), 0.1);
+    border: 1px solid rgba(var(--accent-rgb), 0.35);
     color: var(--accent-light);
     font-size: 0.88rem;
     font-weight: 700;
@@ -374,7 +381,28 @@
     transition: background-color 0.2s ease, border-color 0.2s ease;
   }
   .nav-drawer-lang-btn:hover {
-    background: rgba(226, 177, 112, 0.2);
+    background: rgba(var(--accent-rgb), 0.2);
+    border-color: var(--accent);
+  }
+  .nav-drawer-theme-btn {
+    min-height: 44px;
+    padding-inline: 14px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(var(--accent-rgb), 0.35);
+    color: var(--accent);
+    font-size: 0.84rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  }
+  .nav-drawer-theme-btn:hover {
+    background: rgba(var(--accent-rgb), 0.18);
     border-color: var(--accent);
   }
   .vf-stage {

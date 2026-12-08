@@ -103,14 +103,14 @@ body[dir="ltr"] .mission-card::before {
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: 12px;
-  padding: 40px 28px 34px;
-  text-align: center;
+  padding: clamp(26px, 3.5vw, 34px) clamp(22px, 3vw, 28px);
+  text-align: start;
   transition: border-color 0.32s ease, transform 0.32s ease, box-shadow 0.32s ease;
   position: relative;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   cursor: pointer;
 }
 
@@ -154,15 +154,17 @@ body[dir="ltr"] .mission-card::before {
 }
 
 .service-icon {
-  width: 64px;
-  height: 64px;
+  width: 60px;
+  height: 60px;
   border: 1px solid var(--accent);
   border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: 0 auto 20px;
-  font-size: 1.4rem;
+  margin-inline: 0;
+  margin-block-start: 0;
+  margin-block-end: 20px;
+  font-size: 1.35rem;
   color: var(--accent);
   position: relative;
   z-index: 1;

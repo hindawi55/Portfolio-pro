@@ -102,64 +102,71 @@ export const Footer: React.FC<FooterProps> = ({
                 className="footer-client-portal-link"
                 onClick={onOpenClientPortal}
               >
-                <i className="fas fa-key" aria-hidden="true"></i>
+                <i
+                  className={`fas ${layout.uiCustomization?.footerPortalBtnIcon || 'fa-key'}`}
+                  aria-hidden="true"
+                ></i>
                 <span>{t.footer_client_access || t.nav_client_portal}</span>
               </button>
             )}
           </nav>
 
-          <div className="footer-social">
-            {seo.instagramUrl?.trim() && (
-              <a
-                href={seo.instagramUrl.trim()}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Instagram"
-              >
-                <i className="fab fa-instagram" aria-hidden="true"></i>
-              </a>
-            )}
-            {seo.facebookUrl?.trim() && (
-              <a
-                href={seo.facebookUrl.trim()}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Facebook"
-              >
-                <i className="fab fa-facebook-f" aria-hidden="true"></i>
-              </a>
-            )}
-            {seo.linkedinUrl?.trim() && (
-              <a
-                href={seo.linkedinUrl.trim()}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="LinkedIn"
-              >
-                <i className="fab fa-linkedin-in" aria-hidden="true"></i>
-              </a>
-            )}
-            {seo.contactEmail?.trim() && (
-              <a href={`mailto:${seo.contactEmail.trim()}`} aria-label="Email">
-                <i className="fas fa-envelope" aria-hidden="true"></i>
-              </a>
-            )}
-          </div>
+          {layout.featureSwitches?.showFooterSocials !== false && (
+            <div className="footer-social">
+              {seo.instagramUrl?.trim() && (
+                <a
+                  href={seo.instagramUrl.trim()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Instagram"
+                >
+                  <i className="fab fa-instagram" aria-hidden="true"></i>
+                </a>
+              )}
+              {seo.facebookUrl?.trim() && (
+                <a
+                  href={seo.facebookUrl.trim()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Facebook"
+                >
+                  <i className="fab fa-facebook-f" aria-hidden="true"></i>
+                </a>
+              )}
+              {seo.linkedinUrl?.trim() && (
+                <a
+                  href={seo.linkedinUrl.trim()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="LinkedIn"
+                >
+                  <i className="fab fa-linkedin-in" aria-hidden="true"></i>
+                </a>
+              )}
+              {seo.contactEmail?.trim() && (
+                <a href={`mailto:${seo.contactEmail.trim()}`} aria-label="Email">
+                  <i className="fas fa-envelope" aria-hidden="true"></i>
+                </a>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Band 2: Compact Copyright Colophon + Integrated Back-to-Top Anchor */}
         <div className="footer-bottom">
           <p className="footer-copy">{t.footer_copy}</p>
 
-          <button
-            type="button"
-            className="footer-back-top"
-            onClick={handleScrollTop}
-            aria-label={t.footer_back_top}
-          >
-            <span>{t.footer_back_top}</span>
-            <i className="fas fa-arrow-up" aria-hidden="true"></i>
-          </button>
+          {layout.featureSwitches?.showFooterBackToTop !== false && (
+            <button
+              type="button"
+              className="footer-back-top"
+              onClick={handleScrollTop}
+              aria-label={t.footer_back_top}
+            >
+              <span>{t.footer_back_top}</span>
+              <i className="fas fa-arrow-up" aria-hidden="true"></i>
+            </button>
+          )}
         </div>
       </div>
     </footer>

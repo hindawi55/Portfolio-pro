@@ -509,6 +509,22 @@ body[dir="rtl"] .loader-bar-inner {
   font-size: 0.85rem;
 }
 
+.capsule-theme-btn {
+  width: 38px;
+  min-width: 38px;
+  padding: 0;
+  color: var(--accent);
+}
+
+.capsule-theme-btn i {
+  font-size: 0.92rem;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.capsule-theme-btn:hover i {
+  transform: rotate(18deg) scale(1.08);
+}
+
 .capsule-divider {
   width: 1px;
   height: 18px;

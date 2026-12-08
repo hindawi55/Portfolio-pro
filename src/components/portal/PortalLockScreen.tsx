@@ -31,9 +31,14 @@ export const PortalLockScreen: React.FC<PortalLockScreenProps> = ({
   onAutofillPin,
   onShowToast,
 }) => {
-  const { getTranslation } = useSiteCMS();
+  const { getTranslation, layout } = useSiteCMS();
   const t = getTranslation(currentLang);
   const isAr = currentLang === 'ar';
+  const showDemoSample = layout.featureSwitches?.showPortalDemoSample !== false;
+  const demoPin = (layout.uiCustomization?.portalDemoPin || '202601').trim();
+  const demoLabel = isAr
+    ? layout.uiCustomization?.portalDemoLabelAr || 'جلسة تجريبية'
+    : layout.uiCustomization?.portalDemoLabelEn || 'UNICEF Demo';
 
   const [showRecovery, setShowRecovery] = useState(false);
   const [showDemoPreview, setShowDemoPreview] = useState(false);
@@ -148,45 +153,47 @@ export const PortalLockScreen: React.FC<PortalLockScreenProps> = ({
             </div>
           </form>
 
-          {/* Single clean 6-digit demo session preview */}
-          <div className="portal-demo-bar">
-            <button
-              type="button"
-              className="portal-demo-toggle"
-              onClick={() => setShowDemoPreview((prev) => !prev)}
-              aria-expanded={showDemoPreview}
-            >
-              <i className={`fas ${showDemoPreview ? 'fa-chevron-up' : 'fa-eye'}`}></i>
-              <span>
-                {isAr
-                  ? showDemoPreview
-                    ? 'إخفاء المعاينة'
-                    : 'معاينة تجريبية'
-                  : showDemoPreview
-                  ? 'Hide Preview'
-                  : 'Sample Preview'}
-              </span>
-            </button>
+          {/* Optional Sample Preview Drawer controlled from Studio OS */}
+          {showDemoSample && demoPin && (
+            <div className="portal-demo-bar">
+              <button
+                type="button"
+                className="portal-demo-toggle"
+                onClick={() => setShowDemoPreview((prev) => !prev)}
+                aria-expanded={showDemoPreview}
+              >
+                <i className={`fas ${showDemoPreview ? 'fa-chevron-up' : 'fa-eye'}`}></i>
+                <span>
+                  {isAr
+                    ? showDemoPreview
+                      ? 'إخفاء المعاينة'
+                      : 'معاينة تجريبية'
+                    : showDemoPreview
+                    ? 'Hide Preview'
+                    : 'Sample Preview'}
+                </span>
+              </button>
 
-            {showDemoPreview && (
-              <div className="portal-demo-drawer">
-                <span className="demo-label">{t.portal_demo_hint}</span>
-                <div className="demo-chips">
-                  <button
-                    type="button"
-                    className="demo-chip"
-                    disabled={isLockedOut || unlocking}
-                    onClick={() => onAutofillPin('202601')}
-                  >
-                    <i className="fas fa-hand-holding-heart"></i>
-                    <span>
-                      {isAr ? '202601 · جلسة تجريبية' : '202601 · UNICEF Demo'}
-                    </span>
-                  </button>
+              {showDemoPreview && (
+                <div className="portal-demo-drawer">
+                  <span className="demo-label">{t.portal_demo_hint}</span>
+                  <div className="demo-chips">
+                    <button
+                      type="button"
+                      className="demo-chip"
+                      disabled={isLockedOut || unlocking}
+                      onClick={() => onAutofillPin(demoPin)}
+                    >
+                      <i className="fas fa-hand-holding-heart"></i>
+                      <span>
+                        {demoPin} · {demoLabel}
+                      </span>
+                    </button>
+                  </div>
                 </div>
-              </div>
-            )}
-          </div>
+              )}
+            </div>
+          )}
         </>
       )}
     </div>

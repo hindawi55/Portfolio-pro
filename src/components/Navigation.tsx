@@ -20,8 +20,17 @@ export const Navigation: React.FC<NavigationProps> = ({
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const navRef = useRef<HTMLElement>(null);
-  const { layout, seo, getTranslation } = useSiteCMS();
+  const { layout, seo, getTranslation, activeThemeMode, toggleThemeMode } = useSiteCMS();
   const t = getTranslation(currentLang);
+  const showThemeToggle = layout.featureSwitches?.showHeaderThemeToggle !== false;
+  const isLightMode = activeThemeMode === 'light';
+  const themeToggleLabel = isLightMode
+    ? currentLang === 'ar'
+      ? 'التبديل إلى الوضع الداكن'
+      : 'Switch to Dark Mode'
+    : currentLang === 'ar'
+    ? 'التبديل إلى الوضع النهاري'
+    : 'Switch to Light Mode';
 
   const brandText = currentLang === 'ar' ? layout.brandNameAr : layout.brandNameEn;
   const brandParts = brandText.trim().split(/\s+/);
@@ -255,18 +264,44 @@ export const Navigation: React.FC<NavigationProps> = ({
             </a>
           </div>
 
-          <button
-            type="button"
-            className="nav-drawer-lang-btn"
-            onClick={() => {
-              onToggleLang();
-              setIsMenuOpen(false);
-            }}
-            aria-label={currentLang === 'ar' ? 'Switch to English' : 'التحويل إلى العربية'}
-            title={currentLang === 'ar' ? 'Switch to English' : 'التحويل إلى العربية'}
-          >
-            <LanguageDualLabel currentLang={currentLang} />
-          </button>
+          <div className="nav-drawer-utility-row">
+            <button
+              type="button"
+              className="nav-drawer-lang-btn"
+              onClick={() => {
+                onToggleLang();
+                setIsMenuOpen(false);
+              }}
+              aria-label={currentLang === 'ar' ? 'Switch to English' : 'التحويل إلى العربية'}
+              title={currentLang === 'ar' ? 'Switch to English' : 'التحويل إلى العربية'}
+            >
+              <LanguageDualLabel currentLang={currentLang} />
+            </button>
+
+            {showThemeToggle && (
+              <button
+                type="button"
+                className={`nav-drawer-theme-btn ${isLightMode ? 'is-light' : ''}`}
+                onClick={toggleThemeMode}
+                aria-label={themeToggleLabel}
+                title={themeToggleLabel}
+              >
+                <i
+                  className={`fas ${isLightMode ? 'fa-moon' : 'fa-sun'}`}
+                  aria-hidden="true"
+                ></i>
+                <span>
+                  {isLightMode
+                    ? currentLang === 'ar'
+                      ? 'داكن'
+                      : 'Dark'
+                    : currentLang === 'ar'
+                    ? 'نهاري'
+                    : 'Light'}
+                </span>
+              </button>
+            )}
+          </div>
         </li>
       </ul>
 
@@ -332,6 +367,26 @@ export const Navigation: React.FC<NavigationProps> = ({
           >
             <LanguageDualLabel currentLang={currentLang} />
           </button>
+
+          {showThemeToggle && (
+            <>
+              <div className="capsule-divider"></div>
+              <button
+                type="button"
+                className={`capsule-btn capsule-theme-btn ${isLightMode ? 'is-light' : ''}`}
+                id="themeToggle"
+                onClick={toggleThemeMode}
+                aria-label={themeToggleLabel}
+                title={themeToggleLabel}
+                aria-pressed={isLightMode}
+              >
+                <i
+                  className={`fas ${isLightMode ? 'fa-moon' : 'fa-sun'}`}
+                  aria-hidden="true"
+                ></i>
+              </button>
+            </>
+          )}
 
           <div className="capsule-divider"></div>
 
